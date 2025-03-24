@@ -1,0 +1,73 @@
+#pragma once
+#include "Interfaces/ISelectable.h"
+#include "CoreLogic/City/City.h"
+#include "CoreLogic/Villagers/VillagerBehaviour.h"
+#include "CoreLogic/Villagers/VillagerProperties.h"
+#include "CoreLogic/Villagers/VillagerTask.h"
+#include "Construction/Interfaces/AffectedByTime.h"
+#include "Villager.generated.h"
+
+
+UCLASS(Blueprintable)
+class GAMECORE_API AVillager final : public APawn, public ISelectable, public IAffectedByTime
+{
+	GENERATED_BODY()
+
+public:
+	AVillager();
+
+	UFUNCTION(BlueprintCallable)
+	virtual UUIData* GetInfo() override;
+
+	FORCEINLINE ATile* GetCurrentTile() const { return CurrentTile; }
+
+	//Task Management
+	void ForceAssignTask(const FVillagerTask& Task, const TArray<ATile*>& Path);
+	void TaskComplete();
+
+	void IncreaseFrustration(const uint16 Amount);
+	FORCEINLINE uint16 GetHappiness() const { return VillagerProperties.Happiness; }
+	FORCEINLINE uint16 GetWeightCarried() const { return VillagerProperties.CurrentWeightCarried; }
+	FORCEINLINE uint16 GetFrustration() const { return Frustration; }
+
+private:
+	FVillagerProperties VillagerProperties;
+	FVillagerBehaviour Behaviour;
+	UPROPERTY()
+	TObjectPtr<UCity> City;
+
+	//Pathfinding
+	UPROPERTY()
+	TArray<TObjectPtr<ATile>> CurrentPath; //Stack of PathTiles (final target is first entry)
+	UPROPERTY()
+	TObjectPtr<ATile> CurrentTile;
+	FVector CurrentTargetPos; // 2 * CurrentPath.Pop() - CurLocation = next tileborder (if curloc is tileborder)
+
+	//Task Management
+	FVillagerTask CurrentTask;
+	TMap<ETaskType, int8> TaskPriorityMap;
+
+	UPROPERTY()
+	uint16 Belief;
+
+	UPROPERTY()
+	uint16 Frustration;
+
+	bool IsSleeping;
+
+	void MoveTowards(FVector Target, float DeltaTime);
+	void VerifyPath(ATile* RemovedTile);
+	virtual void Tick(const float DeltaSeconds) override;
+};
+
+
+
+UCLASS(BlueprintType)
+class GAMECORE_API UVillagerInfo : public UGeneralObjectInfo
+{
+	GENERATED_BODY()
+
+public:
+	UVillagerInfo();
+	//TODO Implement
+};

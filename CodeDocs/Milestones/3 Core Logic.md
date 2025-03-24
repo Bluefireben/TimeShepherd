@@ -1,0 +1,11 @@
+- [ ] Task Delegation System
+- [ ] Villagers performing given Tasks
+- [ ] Buildings communicate tasks to City
+- [ ] Task selection in Building UI -> Requires advanced Building-Widgets
+- [ ] Resource UI
+- [ ] Villager Placeholder-Assets
+- [ ] Villager Random-Generation API, backing algorithm not required yet
+- [ ] Multiple default Soundtracks
+- [ ] Villager Selection with basic Widgets
+- [ ] Religion Distribution with exposed API for events and update loop
+- [ ] Advanced Clocktower implementation: City-Merging on overlap, Objects influenced by multiple Clocktowers, advanced Clocktower-Widget when selected, display TickSpeed, Upgrade Menu Stub, Villagers in City Stub, Buildings in City Stub (Last two as delegated calls to global UI to display Buildings/Villagers with the City selected as filter)

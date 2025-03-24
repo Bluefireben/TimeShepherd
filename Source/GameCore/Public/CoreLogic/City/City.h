@@ -1,0 +1,108 @@
+#pragma once
+#include "GameFramework/Actor.h"
+
+#include "CoreLogic/Villagers/Job.h"
+#include "CoreLogic/Villagers/VillagerTask.h"
+#include "Resources/ResourceAmount.h"
+#include "CityResources.h"
+#include "Council.h"
+#include "Construction/Buildings/Building.h"
+#include "City.generated.h"
+
+struct FResourceRetrievalTicket;
+class UConstructionManager;
+class AClockTower;
+class ATile;
+class AVillager;
+
+UCLASS(Blueprintable)
+class GAMECORE_API UCity final : public UObject
+{
+	GENERATED_BODY()
+	//TODO Maybe store the GridSquares/Tiles relevant to the city in here to accelerate Construction => simply move around index to find topLeft, BuildingSquares etc
+	//Depends on the implementation of the procedural generation
+public:
+	UCity();
+
+	//Tasks
+
+	void AddTask(const FVillagerTask& Task);
+	void RemoveTask(const FVillagerTask& Task);
+
+	//Modify City Properties
+
+	FORCEINLINE uint16 GetAmountOfInhabitants() const { return Inhabitants.Num(); }
+	FORCEINLINE void AddResourceStorage(FStationaryResourceStorage* NewStorage) { CityResources.AddSource(NewStorage); }
+	FORCEINLINE void RemoveResourceStorage(FStationaryResourceStorage* OldStorage) { CityResources.AddSource(OldStorage); }
+
+	void UpdateFaith(const AVillager* Villager, uint32 NewAmount);
+	void IncreaseFrustration(const uint16 Amount);
+
+	//Resource Management
+	bool CanAfford(const FResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
+	FORCEINLINE TArray<FResourceRetrievalTicket> RequestResources(ATile* SourcePosition, FResourcePackage& RequiredAmount)
+	{
+		return CityResources.RequestResources(SourcePosition, RequiredAmount);
+	}
+
+	bool PayResources(const FResourcePackage& Cost) { return CityResources.PayResources(Cost); }
+
+	/**
+	 * @brief Calculates the task with the highest priority concerning this villager and assigns him to the task, does NOT set the villager's values however
+	 * @return A Tuple consisting of the assigned task and the path leading to it from the villager's current square
+	 */
+	TTuple<FVillagerTask, TArray<ATile*>> GetTask(AVillager* Villager);
+
+private:
+	FCouncil CityCouncil;
+
+	UPROPERTY()
+	TArray<TObjectPtr<ATile>> CityTiles;
+	UPROPERTY()
+	TArray<ABuilding*> CityBuildings;
+
+	TMap<FVillagerTask, uint8> Tasks;
+	TArray<AVillager*> Inhabitants;
+	FCityResources CityResources;
+	UPROPERTY()
+	TObjectPtr<AClockTower> CityClock;
+
+	//Stat Display Properties
+	UPROPERTY()
+	TMap<AVillager*, uint32> VillagerFaith;
+	UPROPERTY()
+	uint32 TotalFaith;
+	TArray<TMap<AVillager*, uint32>> VillagerFanaticism; //TODO Use index or Map of Map? Custom DataStructure? <- prob this
+	TTuple<uint32, uint32, uint32> TotalFanaticismValues;
+
+	//Change-based-update Properties
+	TMap<FJob, uint16> JobDistribution;
+
+	//Tick-based-update Properties
+	const float TimeBetweenPropertyUpdates = 1;
+	float RemainingTimeUntilNextPropertyUpdate = TimeBetweenPropertyUpdates;
+
+	float AvgHappiness;
+	uint16 LowestHappiness;
+	TArray<AVillager*> VillagersWithLowestHappiness; //TODO if enough properties, refactor into external struct
+
+	void UpdateTickBasedProperties(); //TODO Look into this
+
+	/**
+	 * @brief Calculates a "RoutingTable" for the given tasks
+	 * @return A Map containing a matching of Tasks to their respective paths and pathlengths
+	 */
+	static TMap<FVillagerTask, TTuple<TArray<ATile*>, uint32>> BreadthFirstSearch(ATile* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight);
+
+
+	/**
+	 * @return A priority value calculated based on the distance given
+	 */
+	static uint16 GetPriorityValueOfTravelDistance(const float Distance);
+
+	/**
+	 * @brief Calculates a multiplier used to avoid Villagers pathing to tasks that would be done by the time they arrive
+	 * @return The "Too late multiplier": 0 if the task will probably be done by the time of arrival, 0.1 if the task is almost done, 1 otherwise
+	 */
+	static float GetTooLateMultiplier(const uint16 Distance, const FVillagerTask& TaskToBeDone);
+};

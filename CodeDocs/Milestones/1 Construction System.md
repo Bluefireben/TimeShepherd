@@ -1,0 +1,8 @@
+- [x] Building and Road Placement
+- [x] Easy Building Creation using BuildingDataAssets
+- [x] Building Selection with basic Widgets
+- [x] Connection between Tiles
+- [x] All Tiles show the correct textures during hovering and after placement
+- [x] Unconnected and connected Placeholder-Assets for Buildings
+- [x] Construction Sites contain Logic to place Buildings once complete, the Construction process will follow in Milestone 3
+- [x] Basic Clocktower implementation

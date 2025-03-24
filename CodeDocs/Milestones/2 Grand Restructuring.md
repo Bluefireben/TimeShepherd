@@ -1,0 +1,12 @@
+- [x] Organize all files in folders
+- [x] Remove Cyclic dependencies between modules
+- [x] Define clean APIs
+- [x] Refactor all includes to conform to the IWYU-Standard
+- [x] Every file should be compilable by themselves (IWYU-Standard)
+- [x] Remove all unnecessary includes
+- [x] Refactor all Logs to use the custom Logs
+- [x] Declare and use proper Log-Categories
+- [x] Decide whether to use asserts or error-logs to deal with error cases, decorate relevant cases with the chosen catch-mechanism
+- [ ] Decide where to store game relevant information (e.g. GameState/GameMode/PlayerState etc.) and refactor existing code to conform to the decision
+- [x] Refactor all utility DataStructures to use the same conventions
+- [ ] Migrate everything from GitLab to Perforce
