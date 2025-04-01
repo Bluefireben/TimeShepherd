@@ -1,5 +1,6 @@
 #include "CoreLogic/City/ResourceManagement/ResourceGraph.h"
 #include "boost/graph/successive_shortest_path_nonnegative_weights.hpp"
+#include "boost/graph/find_flow_cost.hpp"
 
 void FResourceGraph::CalculateMinCostFlow()
 {
@@ -15,11 +16,12 @@ void FResourceGraph::CalculateMinCostFlow()
 	{
 		auto CurVertex = boost::add_vertex(Graph);
 		WorkBuildingVertices.Add(WorkBuilding, CurVertex);
-
-		const auto SourceOrSink = TurnOver >= 0 ? Source : Sink;
-		const auto SourceOrSinkEdge = boost::add_edge(CurVertex, SourceOrSink, Graph).first;
-		Graph[SourceOrSinkEdge].capacity = TurnOver >= 0 ? TurnOver : -TurnOver;
-		Graph[SourceOrSinkEdge].cost = 0;
+		
+		const auto CurEdge = TurnOver >= 0 ? boost::add_edge(CurVertex, Sink, Graph).first
+			: boost::add_edge(Source, CurVertex, Graph).first;
+		
+		Graph[CurEdge].capacity =  FMath::Abs(TurnOver);
+		Graph[CurEdge].cost = 0;
 	}
 
 	const auto WorkBuildingsArray = WorkBuildings.Array();
@@ -29,19 +31,22 @@ void FResourceGraph::CalculateMinCostFlow()
 	for (int X = 0; X < WorkBuildingsNum; X++)
 	{
 		const auto WorkBuilding = WorkBuildingsArray[X].Key;
-		const auto CurVertex = WorkBuildingVertices[WorkBuilding];
+		const auto CurVertex = WorkBuildingVertices[WorkBuilding]; //TODO Split into consumers and producers -> reduce edges
 		for (int Y = WorkBuildingsNum - 1; Y > X; Y--) //Iterate from end until last uniterated index -> avoid duplicates
 		{
 			const auto [OtherWorkBuilding, OtherTurnOver] = WorkBuildingsArray[Y];
 			const auto Path = WorkBuilding->GetPath(OtherWorkBuilding);
 			if (Path.IsEmpty()) continue;
-			const auto CurEdge = boost::add_edge(CurVertex, WorkBuildingVertices[OtherWorkBuilding], Graph).first;
-			Graph[CurEdge].capacity = OtherTurnOver;
-			Graph[CurEdge].cost = Path.Num();
+			const auto CurEdgeDir1 = boost::add_edge(CurVertex, WorkBuildingVertices[OtherWorkBuilding], Graph).first;
+			const auto CurEdgeDir2 = boost::add_edge(CurVertex, WorkBuildingVertices[OtherWorkBuilding], Graph).first;
+			Graph[CurEdgeDir1].capacity = OtherTurnOver;
+			Graph[CurEdgeDir2].capacity = OtherTurnOver;
+			Graph[CurEdgeDir1].cost = Path.Num();
+			Graph[CurEdgeDir2].cost = Path.Num();
 		}
 	}
 
-	boost::successive_shortest_path_nonnegative_weights(Graph, Source, Sink);
+	boost::successive_shortest_path_nonnegative_weights<FGraph>(Graph, Source, Sink);
 
 
 
