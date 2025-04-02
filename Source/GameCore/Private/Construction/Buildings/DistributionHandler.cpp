@@ -7,7 +7,6 @@ void FDistributionQueue::AssignItem()
 
 void FDistributionHandler::CalibrateDistribution(const TMap<AWorkBuilding*, TTuple<EResourceType, float>>& ReservedProduction)
 {
-
 	//TODO Implement
 }
 

@@ -46,7 +46,7 @@ enum class ETileType : uint8
 UENUM()
 enum class ERoadType : uint8
 {
-	NoConnection, //TODO Name
+	Detached,
 	DeadEnd, //Default: TopRight
 	Straight, //Default: TopRight-BottomLeft
 	AdjacentCurve, //Default: TopRight-Right

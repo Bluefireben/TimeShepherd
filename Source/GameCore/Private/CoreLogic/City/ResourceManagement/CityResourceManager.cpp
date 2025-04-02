@@ -7,7 +7,13 @@ void FCityResourceManager::RegisterBuilding(const AWorkBuilding* NewWorkBuilding
 
 	for (auto [ResourceType, Amount] : TurnOver)
 	{
-		ResourceGraphs[ResourceType].WorkBuildings.Add(NewWorkBuilding, Amount);
+		if (Amount > 0)
+		{
+			ResourceGraphs[ResourceType].Producers.Add(NewWorkBuilding, Amount);
+		} else
+		{
+			ResourceGraphs[ResourceType].Consumers.Add(NewWorkBuilding, Amount);
+		}
 	}
 	//Find Circuit
 	//Add to Circuit
