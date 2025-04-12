@@ -7,7 +7,10 @@ public class GameCore : ModuleRules
 	public GameCore(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-
+		
+		PublicIncludePaths.Add(@"C:\Program Files (x86)\Microsoft SDKs\MPI\Include");
+		PublicAdditionalLibraries.Add(@"C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x64\msmpi.lib");
+		
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
 			"Core", "CoreUObject",

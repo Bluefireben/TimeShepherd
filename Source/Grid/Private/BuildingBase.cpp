@@ -23,4 +23,3 @@ void ABuildingBase::BeginPlay()
 	Super::BeginPlay();
 
 }
-

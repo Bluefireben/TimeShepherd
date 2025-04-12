@@ -1,10 +1,9 @@
 #pragma once
-#include "BuildingWithInput.h"
 #include "WorkBuilding.h"
 #include "TheLab.generated.h"
 
 UCLASS()
-class ATheLab : public AWorkBuilding, public IBuildingWithInput
+class ATheLab : public AWorkBuilding
 {
 	GENERATED_BODY()
 

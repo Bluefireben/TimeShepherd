@@ -1,9 +1,17 @@
 #pragma once
 #include "Building.h"
 #include "DistributionHandler.h"
+#include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Villagers/VillagerTask.h"
 #include "RecipeAssets/RecipeData.h"
+#include "Resources/ResourceTypes.h"
 #include "WorkBuilding.generated.h"
+
+class AInputTile;
+class AOutputTile;
+
+typedef TMap<EResourceType, int32> FThroughputMap;
+DECLARE_DELEGATE_OneParam(FOnThroughputChange, FThroughputMap)
 
 class AVillager;
 
@@ -22,10 +30,24 @@ public:
 	//Returns a mapping of ResourceTypes to their respective turnover
 	//Negative numbers represent consumption
 	//Positive represent production
-	TMap<EResourceType, int32> GetResourceTurnover() const;
+	TMap<EResourceType, int32> GetResourceThroughput() const;
 	void ReserveProduction(const TMap<AWorkBuilding*, TTuple<EResourceType, float>>& ReservedProduction);
 
+	//Throughput Handling
+	void RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight);
+	void RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight);
+	
+	void SelectRecipe(const URecipeData* NewRecipe);
+	void DeselectRecipe(const URecipeData* RemovedRecipe);
+
+
 private:
+	TMap<EResourceType, int32> ResourceThroughput;
+	UPROPERTY()
+	AInputTile* InputTile;
+	FStationaryResourceStorage InputStorage;
+	FOnThroughputChange OnThroughputChange;
+	
 	FVillagerTask* CurrentTask;
 	float CurrentEfficiency;
 	uint8 Priority;

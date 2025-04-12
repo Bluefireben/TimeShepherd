@@ -1,16 +1,11 @@
 #include "CoreLogic/City/ResourceManagement/ResourceGraph.h"
-#include "Construction/Buildings/WorkBuilding.h"
 #pragma push_macro("check")
-#undef check
+#include <ranges>
 #include "boost/graph/successive_shortest_path_nonnegative_weights.hpp"
-#include "boost/graph/find_flow_cost.hpp"
-#include "boost/property_map/function_property_map.hpp"
-#include "boost/safe_numerics/concept/integer.hpp"
-#include "Runtime/TraceLog/standalone_epilogue.h"
 #pragma pop_macro("check")
-
+/*
 void FResourceGraph::AddBidirectionalEdge(FVertex u, FVertex v,
-                                          double capacity, double cost,
+                                          int32_t capacity, int32_t cost,
                                           boost::unordered_map<FEdge, FEdge>& reverseMap)
 {
 	const auto ForwardEdge = boost::add_edge(u, v, Graph).first;
@@ -22,131 +17,107 @@ void FResourceGraph::AddBidirectionalEdge(FVertex u, FVertex v,
 	reverseMap[ForwardEdge] = ReverseEdge;
 	reverseMap[ReverseEdge] = ForwardEdge;
 }
+*/
 
-void FResourceGraph::CalculateMinCostFlow()
+std::list<std::tuple<void*, void*, int32_t>> FResourceGraph::CalculateMinCostFlow()
 {
-	Graph = FGraph(); //Reset Graph
-	boost::unordered_map<FEdge, FEdge> ReverseEdgeMap;
-
-	Source = boost::add_vertex(Graph);
-	Sink = boost::add_vertex(Graph);
-
-	TMap<const AWorkBuilding*, FVertex> WorkBuildingVertices;
-
-	//Connect Producers and Consumers to Source and Sink
-	for (auto [Producer, Production] : Producers)
-	{
-		auto CurVertex = boost::add_vertex(Graph);
-		WorkBuildingVertices.Add(Producer, CurVertex);
-
-		AddBidirectionalEdge(Source, CurVertex, Production, 0, ReverseEdgeMap);
-	}
-
-	for (auto [Consumer, Demand] : Consumers)
-	{
-		auto CurVertex = boost::add_vertex(Graph);
-		WorkBuildingVertices.Add(Consumer, CurVertex);
-
-		AddBidirectionalEdge(CurVertex, Sink, Demand, 0, ReverseEdgeMap);
-	}
-
-	const auto ProducersArray = Producers.Array();
-	const auto ConsumersArray = Consumers.Array();
-
-	//Connect Producers and Consumers with each other
-	for (const auto [Producer, Production] : Producers)
-	{
-		const auto ProducerVertex = WorkBuildingVertices[Producer];
-		for (const auto [Consumer, Demand] : Consumers)
-		{
-			const auto ConsumerVertex = WorkBuildingVertices[Consumer];
-			const auto Path = Producer->GetPath(Consumer); //TODO Store elsewhere to avoid include?
-			if (Path.IsEmpty()) continue;
-			AddBidirectionalEdge(ProducerVertex, ConsumerVertex, Production, Path.Num(), ReverseEdgeMap);
-		}
-	}
-
-	std::vector<double> capacities(num_edges(Graph));
-	std::vector<double> costs(num_edges(Graph));
-	std::vector<double> residuals(num_edges(Graph));
-
-	auto edges = boost::edges(Graph);
-	for (auto eit = edges.first; eit != edges.second; ++eit)
-	{
-		size_t idx = boost::get(boost::edge_index, Graph, *eit);
-		capacities[idx] = Graph[*eit].capacity;
-		residuals[idx] = Graph[*eit].residual_capacity;
-		costs[idx] = Graph[*eit].cost;
-	}
-
-	auto capacity_map = boost::make_iterator_property_map(capacities.begin(), boost::get(boost::edge_index, Graph));
-	auto residual_map = boost::make_iterator_property_map(residuals.begin(), boost::get(boost::edge_index, Graph));
-	auto weight_map = boost::make_iterator_property_map(costs.begin(), boost::get(boost::edge_index, Graph));
-	auto reverse_edge_map = boost::make_assoc_property_map(ReverseEdgeMap);
-
-	boost::successive_shortest_path_nonnegative_weights(
-		Graph,
-		Source,
-		Sink,
-		boost::capacity_map(capacity_map)
-		.residual_capacity_map(residual_map)
-		.weight_map(weight_map)
-		.reverse_edge_map(reverse_edge_map)
-	);
+	FixIndexMap();
+	
+	std::vector<double> Capacities(num_edges(Graph));
+	std::vector<double> Costs(num_edges(Graph));
+	std::vector<double> Residuals(num_edges(Graph));
+	
 
 	for (auto [EdgeIterator, EdgeIteratorEnd] = boost::edges(Graph); EdgeIterator != EdgeIteratorEnd; ++EdgeIterator)
 	{
 		const auto Edge = *EdgeIterator;
+		//const size_t Idx = boost::get(boost::edge_index, Graph, Edge);
+		//Capacities[Idx] = Graph[Edge].capacity;
+		//Residuals[Idx] = Graph[Edge].residual_capacity;
+		//Costs[Idx] = Graph[Edge].cost;
+	}
 
-		FVertex u = boost::source(Edge, Graph);
-		FVertex v = boost::target(Edge, Graph);
-		if (u == Source || v == Source || u == Sink || v == Sink)
-			continue;
+	//boost::get(boost::edge_index, Graph
+	auto CapacityMap = boost::make_iterator_property_map(Capacities.begin(), boost::get(boost::edge_index, Graph));
+	const auto ResidualMap = boost::make_iterator_property_map(Residuals.begin(), boost::get(boost::edge_index, Graph));
+	const auto WeightMap = boost::make_iterator_property_map(Costs.begin(), boost::get(boost::edge_index, Graph));
+	const auto AssocReverseEdgeMap = boost::make_assoc_property_map(ReverseEdgeMap);
+	
+	std::vector<FGraph::edge_descriptor> PredecessorContainer(BuildingVertices.size());
+	std::ranges::fill(PredecessorContainer, FGraph::edge_descriptor());
+	const auto PredecessorMap = boost::make_iterator_property_map(PredecessorContainer.begin(), IndexMap);
 
-		const auto Flow = Graph[Edge].capacity - Graph[Edge].residual_capacity;
-		if (Flow == 0) continue;
+	std::vector<double> DistanceContainer(BuildingVertices.size());
+	std::ranges::fill(DistanceContainer, 0);
+	const auto DistanceMap = boost::make_iterator_property_map(DistanceContainer.begin(), IndexMap);
 
-		// Find the buildings connected by this edge
-		const AWorkBuilding* CurProducer = nullptr;
-		const AWorkBuilding* CurConsumer = nullptr;
-		//TODO Split WorkBuildingVertices into COnsumer and Producer
-		for (const auto& [Producer, Vertex] : WorkBuildingVertices)
+	
+	boost::successive_shortest_path_nonnegative_weights(
+		Graph,
+		Source,
+		Sink,
+		boost::capacity_map(CapacityMap)
+		.residual_capacity_map(ResidualMap)
+		.weight_map(WeightMap)
+		.reverse_edge_map(AssocReverseEdgeMap)
+		.vertex_index_map(IndexMap)
+		.predecessor_map(PredecessorMap)
+		.distance_map(DistanceMap)
+	);
+
+	std::list<std::tuple<void*, void*, int32_t>> FlowMap;
+
+	/*
+	for (const auto Producer : Producers | std::views::keys)
+	{
+		const auto Vertex = BuildingVertices.at(Producer);
+		for (auto [EdgeIterator, EdgeIteratorEnd] = boost::out_edges(Vertex, Graph); EdgeIterator != EdgeIteratorEnd; ++EdgeIterator)
 		{
-			if (Vertex == u) CurProducer = Producer;
-		}
+			const auto Edge = *EdgeIterator;
+			
+			const auto Flow = Graph[Edge].capacity - Graph[Edge].residual_capacity;
+			if (Flow == 0) continue;
+			
+			const auto Consumer = ReverseVerticesMap.at(boost::target(Edge, Graph));
 
-		for (const auto& [Consumer, Vertex] : WorkBuildingVertices)
-		{
-			if (Vertex == v) CurConsumer = Consumer;
+			FlowMap.emplace_back(const_cast<void*>(Producer), const_cast<void*>(Consumer), Flow);
 		}
 	}
+	*/
+	return FlowMap;
 }
 
-void FResourceGraph::AddBuilding(AWorkBuilding* WorkBuilding, const int32 Throughput)
+void FResourceGraph::AddBuilding(const void* WorkBuilding, const int32_t Throughput)
 {
-	(Throughput > 0 ? Producers : Consumers).Add(WorkBuilding, Throughput);
-	
+	(Throughput > 0 ? Producers : Consumers)[WorkBuilding] = Throughput;
+	const auto BuildingVertex = boost::add_vertex(Graph);
+	BuildingVertices[WorkBuilding] = BuildingVertex;
+	ReverseVerticesMap[BuildingVertex] = WorkBuilding;
+	const auto CurIndex = OpenVertexIndices.empty() ? NextIndex++ :
+		[=, this]{const auto OpenIndex = OpenVertexIndices.front(); OpenVertexIndices.pop_front(); return OpenIndex;}();
+	boost::put(IndexMap, BuildingVertex, CurIndex);
 	ConnectBuilding(WorkBuilding, Throughput > 0 ? EProductionType::Producer : EProductionType::Consumer);
 }
 
-void FResourceGraph::RemoveBuilding(const AWorkBuilding* WorkBuilding)
+void FResourceGraph::RemoveBuilding(const void* WorkBuilding)
 {
 	const auto TargetVertex = BuildingVertices[WorkBuilding];
 	
-	Producers.Remove(WorkBuilding);
-	Consumers.Remove(WorkBuilding);
-	BuildingVertices.Remove(WorkBuilding);
-	ReverseVerticesMap.Remove(TargetVertex);
+	Producers.erase(WorkBuilding);
+	Consumers.erase(WorkBuilding);
+	BuildingVertices.erase(WorkBuilding);
+	ReverseVerticesMap.erase(TargetVertex);
 
+	OpenVertexIndices.emplace_back(boost::get(boost::vertex_index, Graph, TargetVertex));
 	ClearVertex(WorkBuilding);
 	boost::remove_vertex(TargetVertex, Graph);
 }
 
-void FResourceGraph::UpdateBuildingThroughput(AWorkBuilding* WorkBuilding, const TMap<EResourceType, int32>& Throughput)
+void FResourceGraph::UpdateBuildingThroughput(const void* WorkBuilding, const std::unordered_map<EResourceType, int32_t>& Throughput)
 {
-	//Assume resource type in map and throughput != 0, otherwise Manage would've just removed the building
-	const auto NewThroughput = Throughput[ResourceType];
-	const auto ProductionType = Producers.Contains(WorkBuilding) ? EProductionType::Producer : EProductionType::Consumer;
+	//Assume resource type in map and throughput != 0, otherwise Manager would've just removed the building
+	const auto NewThroughput = Throughput.at(ResourceType);
+	const auto ProductionType = Producers.contains(WorkBuilding) ? EProductionType::Producer : EProductionType::Consumer;
 	if (ProductionType == EProductionType::Producer)
 	{
 		const auto CachedThroughput = Producers[WorkBuilding];
@@ -156,8 +127,8 @@ void FResourceGraph::UpdateBuildingThroughput(AWorkBuilding* WorkBuilding, const
 			UpdateThroughputCommon(WorkBuilding, ProductionType, NewThroughput);
 		} else //Swap From Producer to Consumer
 		{
-			Producers.Remove(WorkBuilding);
-			Consumers.Add(WorkBuilding, -NewThroughput);
+			Producers.erase(WorkBuilding);
+			Consumers[WorkBuilding] = -NewThroughput;
 			ClearVertex(WorkBuilding);
 			ConnectBuilding(WorkBuilding, EProductionType::Consumer);
 		}
@@ -170,16 +141,23 @@ void FResourceGraph::UpdateBuildingThroughput(AWorkBuilding* WorkBuilding, const
 			UpdateThroughputCommon(WorkBuilding, ProductionType, NewThroughput);
 		} else //Swap From Consumer to Producer
 		{
-			Consumers.Remove(WorkBuilding);
-			Producers.Add(WorkBuilding, -NewThroughput);
+			Consumers.erase(WorkBuilding);
+			Producers[WorkBuilding] = -NewThroughput;
 			ClearVertex(WorkBuilding);
 			ConnectBuilding(WorkBuilding, EProductionType::Producer);
 		}
 	}
 }
 
-void FResourceGraph::UpdateThroughputCommon(const AWorkBuilding* WorkBuilding, const EProductionType ProductionType,
-                                            const int32 NewThroughput)
+void FResourceGraph::UpdateDistance(const void* Producer, const void* Consumer, const int32_t NewDistance)
+{
+	const auto TargetEdge = boost::edge(BuildingVertices.at(Producer), BuildingVertices.at(Consumer), Graph).first;
+	auto& TargetEdgeProperties = boost::get(boost::edge_bundle, Graph)[TargetEdge];
+	//TargetEdgeProperties.cost = NewDistance;
+}
+
+void FResourceGraph::UpdateThroughputCommon(const void* WorkBuilding, const EProductionType ProductionType,
+                                            const int32_t NewThroughput)
 {
 	const auto BuildingVertex = BuildingVertices[WorkBuilding];
 	const auto TargetEdge = ProductionType == EProductionType::Producer
@@ -187,10 +165,10 @@ void FResourceGraph::UpdateThroughputCommon(const AWorkBuilding* WorkBuilding, c
 		                        : boost::edge(BuildingVertex, Sink, Graph).first;
 
 	auto& TargetEdgeProperties = boost::get(boost::edge_bundle, Graph)[TargetEdge];
-	TargetEdgeProperties.capacity = NewThroughput;
+	//TargetEdgeProperties.capacity = NewThroughput;
 }
 
-void FResourceGraph::ClearVertex(const AWorkBuilding* WorkBuilding)
+void FResourceGraph::ClearVertex(const void* WorkBuilding)
 {
 	const auto BuildingVertex = BuildingVertices[WorkBuilding];
 
@@ -209,40 +187,47 @@ void FResourceGraph::ClearVertex(const AWorkBuilding* WorkBuilding)
 	}
 }
 
-void FResourceGraph::ConnectBuilding(AWorkBuilding* WorkBuilding, const EProductionType ProductionType)
+void FResourceGraph::ConnectBuilding(const void* Building, const EProductionType ProductionType)
 {
-	void* BuildingVertex;
-	if (!BuildingVertices.Contains(WorkBuilding))
-	{
-		BuildingVertex = boost::add_vertex(Graph);
-		BuildingVertices.Add(WorkBuilding, BuildingVertex);
-		ReverseVerticesMap.Add(BuildingVertex, WorkBuilding);
-	} else
-	{
-		BuildingVertex = BuildingVertices[WorkBuilding];
-	}
+	const auto BuildingVertex = BuildingVertices[Building];
 
 	if (ProductionType == EProductionType::Producer)
 	{
-		AddBidirectionalEdge(Source, BuildingVertex, Producers[WorkBuilding], 0, ReverseEdgeMap);
-		for (const auto [Consumer, Demand] : Consumers)
+		AddBidirectionalEdge(Source, BuildingVertex, Producers[Building], 0, ReverseEdgeMap);
+		for (const auto Consumer : Consumers | std::views::keys)
 		{
 			const auto ConsumerVertex = BuildingVertices[Consumer];
-			const auto Path = WorkBuilding->GetPath(Consumer);
-			if (Path.IsEmpty()) continue;
-			AddBidirectionalEdge(BuildingVertex, ConsumerVertex, UNCAPPED, Path.Num(), ReverseEdgeMap);
+			const auto PathLength = GetPathLengthDelegate(Building, Consumer);
+			if (PathLength == 0) continue;
+			AddBidirectionalEdge(BuildingVertex, ConsumerVertex, UNCAPPED, PathLength, ReverseEdgeMap);
 		}
 	} else //Consumer
 	{
-		AddBidirectionalEdge(WorkBuilding, Sink, Consumers[WorkBuilding], 0, ReverseEdgeMap);
-		for (const auto [Producer, Production] : Producers)
+		AddBidirectionalEdge(BuildingVertex, Sink, Consumers[Building], 0, ReverseEdgeMap);
+		for (const auto Producer : Producers | std::views::keys)
 		{
 			const auto ProducerVertex = BuildingVertices[Producer];
-			const auto Path = WorkBuilding->GetPath(Producer);
-			if (Path.IsEmpty()) continue;
-			AddBidirectionalEdge(ProducerVertex, BuildingVertex, UNCAPPED, Path.Num(), ReverseEdgeMap);
+			const auto PathLength = GetPathLengthDelegate(Building, Producer);
+			if (PathLength == 0) continue;
+			AddBidirectionalEdge(ProducerVertex, BuildingVertex, UNCAPPED, PathLength, ReverseEdgeMap);
 		}
 	}
+}
 
-	
+void FResourceGraph::FixIndexMap()
+{
+	if (OpenVertexIndices.size() == 0)
+	{
+		return;
+	}
+
+	for (const auto OpenIndex : OpenVertexIndices)
+	{
+		for (const auto Vertex : ReverseVerticesMap | std::views::keys)
+		{
+			if (boost::get(IndexMap, Vertex) <= ReverseVerticesMap.size()) continue;
+			boost::put(IndexMap, Vertex, OpenIndex);
+			break;
+		}
+	}
 }

@@ -19,7 +19,6 @@ AConstructableStub* FBuildingFactory::CreateStub(const EConstructableType Constr
 
 	if (ConstructableType == EConstructableType::Road)
 	{
-		checkf(false, TEXT("Nani"))
 		ConstructableStub = World->SpawnActor<ARoadStub>(Position, FRotator::ZeroRotator);
 	}
 	else

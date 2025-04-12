@@ -31,6 +31,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<AClockTower> CorrespondingClock;
 
+	//TODO
 	TMap<ABuildingBase*, TTuple<ATile*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
 
 

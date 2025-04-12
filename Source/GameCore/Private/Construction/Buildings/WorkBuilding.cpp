@@ -1,5 +1,7 @@
 #include "Construction/Buildings/WorkBuilding.h"
 #include "CoreLogic/Villagers/Villager.h"
+#include "Construction/TileSystem/InputTile.h"
+#include "Construction/TileSystem/OutputTile.h"
 
 AWorkBuilding::AWorkBuilding()
 {
@@ -45,7 +47,7 @@ void AWorkBuilding::RecalculateEfficiency()
 }
 
 
-TMap<EResourceType, int32> AWorkBuilding::GetResourceTurnover() const
+TMap<EResourceType, int32> AWorkBuilding::GetResourceThroughput() const
 {
 	//TODO Implement
 	return {};
@@ -56,6 +58,37 @@ void AWorkBuilding::ReserveProduction(const TMap<AWorkBuilding*, TTuple<EResourc
 	ResourceDistributionHandler.CalibrateDistribution(ReservedProduction);
 }
 
+void AWorkBuilding::RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight)
+{
+	InputTile = InInputTile;
+	InputStorage = FStationaryResourceStorage({}, MaximumWeight, InputTile);
+	InputTile->SetupStorageLink(&InputStorage);
+}
+
+void AWorkBuilding::RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight)
+{
+	//TODO
+}
+
+void AWorkBuilding::SelectRecipe(const URecipeData* NewRecipe)
+{
+	for (const auto [ResourceType, Amount] : NewRecipe->ResourcesConsumed)
+	{
+		ResourceThroughput[ResourceType] += Amount;
+	} //TODO Recipe logic
+	OnThroughputChange.Execute(ResourceThroughput);
+}
+
+void AWorkBuilding::DeselectRecipe(const URecipeData* RemovedRecipe)
+{
+	for (const auto [ResourceType, Amount] : RemovedRecipe->ResourcesConsumed)
+	{
+		ResourceThroughput[ResourceType] -= Amount;
+	}
+	//TODO Recipe logic
+	//TODO Return stored resources to warehouse via city if not required for any recipe
+	OnThroughputChange.Execute(ResourceThroughput);
+}
 
 UWorkBuildingInfo::UWorkBuildingInfo()
 {
