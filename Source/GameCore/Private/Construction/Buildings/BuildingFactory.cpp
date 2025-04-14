@@ -15,21 +15,13 @@ AConstructableStub* FBuildingFactory::CreateStub(const EConstructableType Constr
 {
 	checkf(World, TEXT("World is nullptr"))
 
-	AConstructableStub* ConstructableStub;
+	const auto ConstructableData = UAssetDatabase::GetConstructableData(ConstructableType);
+	checkf(ConstructableData, TEXT("ConstructableData invalid"))
 
-	if (ConstructableType == EConstructableType::Road)
-	{
-		ConstructableStub = World->SpawnActor<ARoadStub>(Position, FRotator::ZeroRotator);
-	}
-	else
-	{
-		const auto BuildingStub = World->SpawnActor<ABuildingStub>(Position, FRotator::ZeroRotator);
-		const auto BuildingData = UAssetDatabase::GetBuildingData(ConstructableType);
-		checkf(BuildingData, TEXT("BuildingData invalid"))
+	const auto TargetClass = ConstructableType == EConstructableType::Road ? ARoadStub::StaticClass() : ABuildingStub::StaticClass();
+	const auto ConstructableStub = World->SpawnActor<AConstructableStub>(TargetClass, Position, FRotator::ZeroRotator);
 
-		BuildingStub->Init(BuildingData);
-		ConstructableStub = BuildingStub;
-	}
+	ConstructableStub->Init(ConstructableData);
 
 
 	return ConstructableStub;
@@ -73,7 +65,7 @@ AConstructionSite* FBuildingFactory::CreateConstructionSite(ABuildingStub* StubT
 
 FResourcePackage FBuildingFactory::GetBuildingCost(const EConstructableType BuildingType)
 {
-	const auto Cost = UAssetDatabase::GetBuildingData(BuildingType)->Cost;
+	const auto Cost = UAssetDatabase::GetConstructableData(BuildingType)->Cost;
 	return FResourcePackage(); //TODO Implement
 }
 

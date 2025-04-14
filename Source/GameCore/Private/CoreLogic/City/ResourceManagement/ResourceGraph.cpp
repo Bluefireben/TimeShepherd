@@ -1,9 +1,8 @@
 #include "CoreLogic/City/ResourceManagement/ResourceGraph.h"
 #pragma push_macro("check")
 #include <ranges>
-#include "boost/graph/successive_shortest_path_nonnegative_weights.hpp"
 #pragma pop_macro("check")
-/*
+
 void FResourceGraph::AddBidirectionalEdge(FVertex u, FVertex v,
                                           int32_t capacity, int32_t cost,
                                           boost::unordered_map<FEdge, FEdge>& reverseMap)
@@ -17,75 +16,7 @@ void FResourceGraph::AddBidirectionalEdge(FVertex u, FVertex v,
 	reverseMap[ForwardEdge] = ReverseEdge;
 	reverseMap[ReverseEdge] = ForwardEdge;
 }
-*/
 
-std::list<std::tuple<void*, void*, int32_t>> FResourceGraph::CalculateMinCostFlow()
-{
-	FixIndexMap();
-	
-	std::vector<double> Capacities(num_edges(Graph));
-	std::vector<double> Costs(num_edges(Graph));
-	std::vector<double> Residuals(num_edges(Graph));
-	
-
-	for (auto [EdgeIterator, EdgeIteratorEnd] = boost::edges(Graph); EdgeIterator != EdgeIteratorEnd; ++EdgeIterator)
-	{
-		const auto Edge = *EdgeIterator;
-		//const size_t Idx = boost::get(boost::edge_index, Graph, Edge);
-		//Capacities[Idx] = Graph[Edge].capacity;
-		//Residuals[Idx] = Graph[Edge].residual_capacity;
-		//Costs[Idx] = Graph[Edge].cost;
-	}
-
-	//boost::get(boost::edge_index, Graph
-	auto CapacityMap = boost::make_iterator_property_map(Capacities.begin(), boost::get(boost::edge_index, Graph));
-	const auto ResidualMap = boost::make_iterator_property_map(Residuals.begin(), boost::get(boost::edge_index, Graph));
-	const auto WeightMap = boost::make_iterator_property_map(Costs.begin(), boost::get(boost::edge_index, Graph));
-	const auto AssocReverseEdgeMap = boost::make_assoc_property_map(ReverseEdgeMap);
-	
-	std::vector<FGraph::edge_descriptor> PredecessorContainer(BuildingVertices.size());
-	std::ranges::fill(PredecessorContainer, FGraph::edge_descriptor());
-	const auto PredecessorMap = boost::make_iterator_property_map(PredecessorContainer.begin(), IndexMap);
-
-	std::vector<double> DistanceContainer(BuildingVertices.size());
-	std::ranges::fill(DistanceContainer, 0);
-	const auto DistanceMap = boost::make_iterator_property_map(DistanceContainer.begin(), IndexMap);
-
-	
-	boost::successive_shortest_path_nonnegative_weights(
-		Graph,
-		Source,
-		Sink,
-		boost::capacity_map(CapacityMap)
-		.residual_capacity_map(ResidualMap)
-		.weight_map(WeightMap)
-		.reverse_edge_map(AssocReverseEdgeMap)
-		.vertex_index_map(IndexMap)
-		.predecessor_map(PredecessorMap)
-		.distance_map(DistanceMap)
-	);
-
-	std::list<std::tuple<void*, void*, int32_t>> FlowMap;
-
-	/*
-	for (const auto Producer : Producers | std::views::keys)
-	{
-		const auto Vertex = BuildingVertices.at(Producer);
-		for (auto [EdgeIterator, EdgeIteratorEnd] = boost::out_edges(Vertex, Graph); EdgeIterator != EdgeIteratorEnd; ++EdgeIterator)
-		{
-			const auto Edge = *EdgeIterator;
-			
-			const auto Flow = Graph[Edge].capacity - Graph[Edge].residual_capacity;
-			if (Flow == 0) continue;
-			
-			const auto Consumer = ReverseVerticesMap.at(boost::target(Edge, Graph));
-
-			FlowMap.emplace_back(const_cast<void*>(Producer), const_cast<void*>(Consumer), Flow);
-		}
-	}
-	*/
-	return FlowMap;
-}
 
 void FResourceGraph::AddBuilding(const void* WorkBuilding, const int32_t Throughput)
 {
@@ -102,7 +33,7 @@ void FResourceGraph::AddBuilding(const void* WorkBuilding, const int32_t Through
 void FResourceGraph::RemoveBuilding(const void* WorkBuilding)
 {
 	const auto TargetVertex = BuildingVertices[WorkBuilding];
-	
+
 	Producers.erase(WorkBuilding);
 	Consumers.erase(WorkBuilding);
 	BuildingVertices.erase(WorkBuilding);
@@ -153,7 +84,7 @@ void FResourceGraph::UpdateDistance(const void* Producer, const void* Consumer, 
 {
 	const auto TargetEdge = boost::edge(BuildingVertices.at(Producer), BuildingVertices.at(Consumer), Graph).first;
 	auto& TargetEdgeProperties = boost::get(boost::edge_bundle, Graph)[TargetEdge];
-	//TargetEdgeProperties.cost = NewDistance;
+	TargetEdgeProperties.edge_weight_t = NewDistance;
 }
 
 void FResourceGraph::UpdateThroughputCommon(const void* WorkBuilding, const EProductionType ProductionType,
@@ -165,7 +96,7 @@ void FResourceGraph::UpdateThroughputCommon(const void* WorkBuilding, const EPro
 		                        : boost::edge(BuildingVertex, Sink, Graph).first;
 
 	auto& TargetEdgeProperties = boost::get(boost::edge_bundle, Graph)[TargetEdge];
-	//TargetEdgeProperties.capacity = NewThroughput;
+	TargetEdgeProperties.capacity_t = NewThroughput;
 }
 
 void FResourceGraph::ClearVertex(const void* WorkBuilding)

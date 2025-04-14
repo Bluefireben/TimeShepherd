@@ -1,7 +1,9 @@
 #pragma once
+#include "ConstructableData.h"
 
-class RoadData
+UCLASS(BlueprintType)
+class URoadData : public UConstructableData
 {
 public:
-	
+
 };

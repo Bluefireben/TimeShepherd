@@ -18,7 +18,7 @@ class ASSETS_API UAssetDirectory : public UDataAsset
 
 public:
 	UPROPERTY(EditAnywhere)
-	TMap<EConstructableType, UBuildingData*> BuildingDictionary;
+	TMap<EConstructableType, UConstructableData*> ConstructableDictionary;
 
 	UPROPERTY(EditAnywhere)
 	TMap<ERoadType, UStaticMesh*> RoadTypePreviewMeshes;

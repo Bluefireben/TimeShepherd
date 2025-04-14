@@ -1,4 +1,5 @@
 #pragma once
+#include "BuildingAssets/ConstructableData.h"
 #include "Engine/StaticMesh.h"
 
 #include "RecipeAssets/RecipeData.h"
@@ -26,7 +27,7 @@ class ASSETS_API UAssetDatabase : public UObject
 public:
 	UAssetDatabase();
 
-	static UBuildingData* GetBuildingData(const EConstructableType ConstructableType);
+	static UConstructableData* GetConstructableData(const EConstructableType ConstructableType);
 	static UStaticMesh* GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType);
 	static UStaticMesh* GetRoadTypeMesh(const ERoadType RoadType, const EMeshType MeshType);
 	static UStaticMesh* GetConstructionSiteMesh(EConstructableType ConstructableType);

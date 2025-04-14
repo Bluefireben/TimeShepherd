@@ -17,19 +17,20 @@ UAssetDatabase::UAssetDatabase()
 	AssetDatabase = ConstructorHelpers::FObjectFinder<UAssetDirectory>(AssetDirectoryPath).Object;
 }
 
-UBuildingData* UAssetDatabase::GetBuildingData(const EConstructableType ConstructableType)
+UConstructableData* UAssetDatabase::GetConstructableData(const EConstructableType ConstructableType)
 {
 	EnsureInstance();
 
 	const auto AssetDatabase = Instance->AssetDatabase;
-	const auto BuildingDictionary = AssetDatabase->BuildingDictionary;
-	if (!CheckContains(BuildingDictionary, ConstructableType))
+
+	const auto ConstructableDictionary = AssetDatabase->ConstructableDictionary;
+	if (!CheckContains(ConstructableDictionary, ConstructableType))
 	{
 		return nullptr;
 	}
-	LOG_DEBUG("ConstructableData: %p", BuildingDictionary[ConstructableType])
-	LOG_DEBUG("Len Tiles: %d", BuildingDictionary[ConstructableType]->Tiles.Num())
-	return BuildingDictionary[ConstructableType];
+	LOG_DEBUG("ConstructableData: %p", ConstructableDictionary[ConstructableType])
+	LOG_DEBUG("Len Tiles: %d", ConstructableDictionary[ConstructableType]->Tiles.Num())
+	return ConstructableDictionary[ConstructableType];
 }
 
 UStaticMesh* UAssetDatabase::GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType)

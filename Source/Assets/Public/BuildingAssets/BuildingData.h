@@ -3,8 +3,6 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "ConstructableData.h"
-
-#include "Enums/ConstructionEnums.h"
 #include "BuildingData.generated.h"
 
 UCLASS(BlueprintType)
