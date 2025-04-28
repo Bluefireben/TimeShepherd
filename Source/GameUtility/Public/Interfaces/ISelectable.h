@@ -1,4 +1,5 @@
 #pragma once
+#include "CommonUtil/CustomLogs.h"
 #include "UObject/Interface.h"
 #include "ISelectable.generated.h"
 
@@ -14,6 +15,8 @@ enum class EUIWindowType : uint8
 	Villager
 };
 
+DECLARE_DELEGATE(UIFunction)
+
 UCLASS(BlueprintType, Abstract)
 class GAMEUTILITY_API UUIData : public UObject
 {
@@ -22,6 +25,26 @@ class GAMEUTILITY_API UUIData : public UObject
 public:
 	UPROPERTY(BlueprintReadOnly)
 	EUIWindowType UIWindowType = EUIWindowType::Uninitialized;
+
+	TMap<FName, UIFunction> UIFunctions; //Name -> Function
+	void BindDelegates(UObject* Object, TArray<const char*> FunctionNames)
+	{
+		for (const auto FunctionName : FunctionNames)
+		{
+			const auto FNameFunctionName = FName(FunctionName);
+			if (const auto Function = Object->FindFunction(FNameFunctionName))
+			{
+				UIFunctions[FNameFunctionName] = UIFunction::CreateLambda([=]
+				{
+					if (!Object) return;
+					Object->ProcessEvent(Function, nullptr);
+				});
+			} else
+			{
+				LOG(LogTemp, Warning, "Invalid Function name") //TODO Logerror
+			}
+		}
+	}
 };
 
 //TODO Organize the abstraction layers

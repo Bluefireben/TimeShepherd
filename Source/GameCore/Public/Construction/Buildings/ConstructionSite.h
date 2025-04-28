@@ -22,8 +22,10 @@ public:
 	virtual UUIData* GetInfo() override;
 
 	TArray<ATile*> GetTiles() const;
+	void Destroy();
 
 private:
+	UPROPERTY()
 	TArray<ABuildingTile*> OwnTiles;
 
 	UPROPERTY()
@@ -35,12 +37,10 @@ private:
 	UPROPERTY()
 	UStaticMesh* BuildingMesh;
 
-	FRotatableTileDataArray BuildingTileDataMatrix; //TODO Rename and make unrotatable
-
 	UPROPERTY()
 	TArray<AGridHex*> Hexes;
 
-	void PlaceBuilding();
+	void PlaceBuilding(); //TODO Place back in private section after testing
 };
 
 
@@ -52,7 +52,6 @@ class GAMECORE_API UConstructionSiteInfo : public UGeneralObjectInfo
 
 public:
 	UConstructionSiteInfo();
-
 	//TODO Implement
 	UPROPERTY(BlueprintReadOnly)
 	int RemainingTime;

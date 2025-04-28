@@ -17,7 +17,7 @@ void AConstructableStub::Destroyed()
 	Super::Destroyed();
 }
 
-void AConstructableStub::Init(UConstructableData* InConstructableData)
+void AConstructableStub:: Init(UConstructableData* InConstructableData)
 {
 	ConstructableData = InConstructableData;
 }

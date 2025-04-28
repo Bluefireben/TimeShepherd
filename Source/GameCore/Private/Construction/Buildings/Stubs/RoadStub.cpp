@@ -2,6 +2,7 @@
 
 #include "AssetsInterface/AssetDatabase.h"
 #include "GridHex.h"
+#include "BuildingAssets/RoadData.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "Construction/Util/ConstructionUtility.h"
 
@@ -13,6 +14,12 @@ ARoadStub::ARoadStub()
 	//SelectCorrectMesh(); //TODO Check if required
 }
 
+void ARoadStub::Init(UConstructableData* InConstructableData)
+{
+	Super::Init(InConstructableData);
+	RoadData = Cast<URoadData>(InConstructableData);
+}
+
 FResourcePackage ARoadStub::GetCost() const
 {
 	return FResourcePackage();
@@ -20,7 +27,7 @@ FResourcePackage ARoadStub::GetCost() const
 
 UStaticMesh* ARoadStub::GetFinalMesh() const
 {
-	return UAssetDatabase::GetRoadTypeMesh(CurrentRoadType, EMeshType::Final);
+	return RoadData->RoadTypeFinalMeshes[CurrentRoadType];
 }
 
 TArray<AGridHex*> ARoadStub::GetInvalidHexes(const TArray<AGridHex*>& Hexes) const
@@ -115,6 +122,6 @@ void ARoadStub::RotateTilesInternal(const int RotationAmount)
 
 void ARoadStub::ApplyMesh() const
 {
-	StaticMeshComponent->SetStaticMesh(UAssetDatabase::GetRoadTypeMesh(CurrentRoadType, EMeshType::Preview));
+	StaticMeshComponent->SetStaticMesh(RoadData->RoadTypePreviewMeshes[CurrentRoadType]);
 	StaticMeshComponent->SetWorldRotation(FRotator(0, CurrentRotationInDegrees, 0));
 }

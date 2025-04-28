@@ -13,7 +13,7 @@ TTuple<ERoadType, int16, bool> FConstructionUtility::GetRoadTypeAndRotation(cons
 	switch (NeighborConnectionsMap)
 	{
 	case 0: //Nothing -> Keep previous configuration OR revert to straight/other default?
-		return {ERoadType::DeadEnd, CurrentRotation, false};
+		return {ERoadType::Detached, CurrentRotation, false};
 	case 1: //TopRight
 		return {ERoadType::DeadEnd, FacingTopRight, false};
 	case 2: //Right

@@ -2,15 +2,12 @@
 
 #pragma once
 
-#include "DataStructures/Matrix.h"
 #include "BuildingAssets/TileData.h"
 #include "Enums/Enums.h"
 
 
-/**
- *
- */
-
+//TODO DEPRECATED Delete soon
+/*
 struct GAMECORE_API FRotatableTileData
 {
 	FRotatableTileData() : TileData()
@@ -29,7 +26,7 @@ struct GAMECORE_API FRotatableTileData
 	void Rotate(const ERotationDirection RotationDirection, const uint16 RotationAmount)
 	{
 		FacingDirection = StaticCast<ERelativePosition>(FacingDirection +
-			StaticCast<uint8>(RotationDirection * RotationAmount / 60) % 6);
+			StaticCast<uint8>(RotationDirection * RotationAmount / 60) % 6); //TODO
 	}
 
 	ERelativePosition ApplyRotation(const ERelativePosition RelativePosition) const
@@ -38,8 +35,8 @@ struct GAMECORE_API FRotatableTileData
 		return StaticCast<ERelativePosition>((RelativePosition + FacingDirection) % 6);
 	}
 };
-
-//DEPRECATED, AVOID USE IF POSSIBLE
+*/
+/*
 struct GAMECORE_API FRotatableTileDataArray
 {
 private:
@@ -101,3 +98,4 @@ public:
 		return TileDataArray.end();
 	}
 };
+*/

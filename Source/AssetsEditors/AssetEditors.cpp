@@ -7,13 +7,18 @@
 void FAssetEditorsModule::StartupModule()
 {
 	BuildingDataAssetTypeActions = MakeShared<FBuildingDataAssetTypeActions>();
-	FAssetToolsModule::GetModule().Get().RegisterAssetTypeActions(BuildingDataAssetTypeActions.ToSharedRef());
+	RoadDataAssetTypeActions = MakeShared<FRoadDataAssetTypeActions>();
+	auto& AssetToolsModule = FAssetToolsModule::GetModule().Get();
+	AssetToolsModule.RegisterAssetTypeActions(BuildingDataAssetTypeActions.ToSharedRef());
+	AssetToolsModule.RegisterAssetTypeActions(RoadDataAssetTypeActions.ToSharedRef());
 }
 
 void FAssetEditorsModule::ShutdownModule()
 {
 	if (!FModuleManager::Get().IsModuleLoaded("AssetTools")) return;
-	FAssetToolsModule::GetModule().Get().UnregisterAssetTypeActions(BuildingDataAssetTypeActions.ToSharedRef());
+	auto& AssetToolsModule = FAssetToolsModule::GetModule().Get();
+	AssetToolsModule.UnregisterAssetTypeActions(BuildingDataAssetTypeActions.ToSharedRef());
+	AssetToolsModule.UnregisterAssetTypeActions(RoadDataAssetTypeActions.ToSharedRef());
 }
 
 #undef LOCTEXT_NAMESPACE

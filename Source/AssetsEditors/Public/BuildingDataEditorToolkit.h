@@ -6,7 +6,7 @@
 
 #include "BuildingAssets/BuildingData.h"
 
-class FBuildingDataEditorToolkit : public FAssetEditorToolkit
+class FBuildingDataEditorToolkit final : public FAssetEditorToolkit
 {
 public:
 	static constexpr uint8 GridWidth = 5;

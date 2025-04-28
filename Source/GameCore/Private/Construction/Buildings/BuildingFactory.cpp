@@ -9,6 +9,7 @@
 #include "Construction/TileSystem/InputTile.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "GridHex.h"
+#include "DataStructures/ZipContainer.h"
 
 
 AConstructableStub* FBuildingFactory::CreateStub(const EConstructableType ConstructableType, UWorld* World, const FVector& Position)
@@ -39,26 +40,45 @@ ARoadTile* FBuildingFactory::CreateRoad(const ARoadStub* StubToUseAsBase, UCity*
 	return RoadTile;
 }
 
-ABuilding* FBuildingFactory::CreateBuilding(const UBuildingData* BuildingData, const FRotatableTileDataArray& BuildingTileDataArray,
-                                            const FVector& Location, UCity* CorrespondingCity)
+ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TArray<AGridHex*>& Hexes, const FVector& Center,
+                                            UCity* CorrespondingCity, const ERelativePosition FacingDirection)
 {
+	const auto BuildingTileDataArray = BuildingData->Tiles;
 	const TSubclassOf<ABuilding> BuildingSubClass = GetBuildingSubClass(BuildingData->ConstructableType);
 	CurrentWorld = BuildingData->GetWorld();
-	CurrentCenter = Location;
+	CurrentCenter = Center;
+	CurrentFacingDirection = FacingDirection;
 
-	ABuilding* Building = CurrentWorld->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator);
-	Building->Init(GenerateBuildingTileArray(BuildingTileDataArray), CorrespondingCity,
-	               BuildingData->FinalTexture);
+	const auto BuildingTiles = GenerateBuildingTileArray(BuildingTileDataArray);
+
+	for (auto [Hex, BuildingTile] : TZipContainer(Hexes, BuildingTiles))
+	{
+		BuildingTile->SetActorLocation(Hex->GetActorLocation()); //TODO Change Z Coordinate?
+		Hex->PlaceTile(BuildingTile);
+	}
+
+	ABuilding* Building = CurrentWorld->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
+	Building->Init(BuildingTiles, CorrespondingCity, BuildingData->FinalTexture);
 	return Building;
 }
 
-AConstructionSite* FBuildingFactory::CreateConstructionSite(ABuildingStub* StubToStore, UCity* CorrespondingCity)
+AConstructionSite* FBuildingFactory::PlaceConstructionSite(ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, const ERelativePosition FacingDirection, UCity* CorrespondingCity)
 {
 	CurrentWorld = StubToStore->GetWorld();
 	CurrentCenter = StubToStore->GetActorLocation();
+	CurrentFacingDirection = FacingDirection; //TODO Needed?
+
+	const auto Tiles = StubToStore->GetTileDataArray();
+	const auto ConstructionSiteTiles = GenerateConstructionSiteTiles(StubToStore->GetTileDataArray());
 
 	AConstructionSite* ConstructionSite = CurrentWorld->SpawnActor<AConstructionSite>(CurrentCenter, FRotator::ZeroRotator);
-	ConstructionSite->Init(GenerateConstructionSiteTiles(StubToStore->GetTileDataArray()), StubToStore, CorrespondingCity);
+	ConstructionSite->Init(ConstructionSiteTiles, StubToStore, CorrespondingCity);
+
+	for (auto [GridSquare, BuildingTile] : TZipContainer(Hexes, ConstructionSiteTiles))
+	{
+		BuildingTile->SetActorLocation(GridSquare->GetActorLocation()); //TODO Change Z Coordinate?
+		GridSquare->PlaceTile(BuildingTile);
+	}
 
 	return ConstructionSite;
 }
@@ -69,39 +89,28 @@ FResourcePackage FBuildingFactory::GetBuildingCost(const EConstructableType Buil
 	return FResourcePackage(); //TODO Implement
 }
 
-TArray<ABuildingTile*> FBuildingFactory::GenerateConstructionSiteTiles(const FRotatableTileDataArray& TileArray)
+TArray<ABuildingTile*> FBuildingFactory::GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray)
 {
 	auto ConstructionSiteTiles = TArray<ABuildingTile*>();
-	for (const auto RotatableTileData : TileArray) //TODO Shorten this somehow?
+	for (const auto TileData : TileArray) //TODO Shorten this somehow?
 	{
 		//Location is set when placing on Hexes
 		ConstructionSiteTiles.Add(CurrentWorld->SpawnActor<ABuildingTile>(AEntryTile::StaticClass()));
 	}
-	//TODO Figure out what TileType to use
-	//TODO Facing Direction
 	return ConstructionSiteTiles;
 }
 
-TArray<ABuildingTile*> FBuildingFactory::GenerateBuildingTileArray(const FRotatableTileDataArray& TileArray)
+TArray<ABuildingTile*> FBuildingFactory::GenerateBuildingTileArray(const TArray<UTileData*>& TileArray)
 {
 	auto BuildingTiles = TArray<ABuildingTile*>();
-	//TODO Implement
-	//auto X = GenerateBuildingTile(TileArray[y][x], x - (DimX - 1) / 2.0f, y - (DimY - 1) / 2.0f);
 
+	for (const auto TileData : TileArray)
+	{
+		const auto TileType = TileData->TileType;
+		BuildingTiles.Add(CurrentWorld->SpawnActor<ABuildingTile>(TileType));
+	}
 
 	return BuildingTiles;
-}
-
-ABuildingTile* FBuildingFactory::GenerateBuildingTile(const FRotatableTileData& RotatableTileData, const float RelativeXPos,
-                                                      const float RelativeYPos) //TODO Add a UObject Parent to group tiles
-{
-	const auto TileType = RotatableTileData.TileData->TileType;
-	if (!TileType) return nullptr; //TODO Error msg
-	auto TilePosition = CurrentCenter;
-
-	const auto BuildingTile = CurrentWorld->SpawnActor<ABuildingTile>(TileType, TilePosition, FRotator::ZeroRotator);
-	//TODO Facing Direction
-	return BuildingTile;
 }
 
 TSubclassOf<ABuilding> FBuildingFactory::GetBuildingSubClass(const EConstructableType Building)

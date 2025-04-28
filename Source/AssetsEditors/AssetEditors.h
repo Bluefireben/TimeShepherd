@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "BuildingDataAssetTypeActions.h"
+#include "RoadDataAssetTypeActions.h"
 #include "Modules/ModuleManager.h"
 
 class FAssetEditorsModule final : public IModuleInterface
@@ -14,4 +15,5 @@ public:
 	virtual void ShutdownModule() override;
 
 	TSharedPtr<FBuildingDataAssetTypeActions> BuildingDataAssetTypeActions;
+	TSharedPtr<FRoadDataAssetTypeActions> RoadDataAssetTypeActions;
 };

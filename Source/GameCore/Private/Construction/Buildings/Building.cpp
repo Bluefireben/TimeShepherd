@@ -39,6 +39,7 @@ UUIData* ABuilding::GetInfo()
 	const auto BuildingInfo = NewObject<UBuildingInfo>();
 	BuildingInfo->Name = "Unknown Building";
 	BuildingInfo->Description = "No Description provided";
+	BuildingInfo->BindDelegates(this, {"Destroy"});
 	return BuildingInfo;
 }
 
@@ -88,8 +89,17 @@ void ABuilding::RegisterTiles()
 	}
 }
 
+void ABuilding::Destroy()
+{
+	//TODO Implement
+}
+
 // Called every frame
 void ABuilding::Tick(const float DeltaSeconds)
 {
 	AActor::Tick(DeltaSeconds);
+}
+
+UBuildingInfo::UBuildingInfo()
+{
 }

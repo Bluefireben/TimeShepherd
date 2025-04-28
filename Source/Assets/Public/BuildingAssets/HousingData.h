@@ -2,12 +2,14 @@
 #include "BuildingData.h"
 #include "HousingData.generated.h"
 
-UCLASS()
-class ASSETS_API UHousingData final : public UBuildingData
+UCLASS(BlueprintType)
+class ASSETS_API UHousingData final : public UConstructableData
 {
 	GENERATED_BODY()
 
 public:
+	UHousingData();
+
 	uint8 Crowdedness;
 	uint8 Quality;
 };

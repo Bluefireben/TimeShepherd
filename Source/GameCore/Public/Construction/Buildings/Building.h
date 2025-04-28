@@ -45,8 +45,10 @@ public:
 	TArray<ABuildingTile*>& GetTiles() { return OwnTiles; } //TODO Constable?
 	FORCEINLINE UCity* GetCorrespondingCity() const { return CorrespondingCity; }
 	void AddNeighbor(const ERelativePosition NeighborPosition, const ARoadTile* Neighbor);
+	virtual void Destroy();
 
 protected:
+	UPROPERTY()
 	TArray<ABuildingTile*> OwnTiles;
 	bool Active;
 	UPROPERTY()
@@ -71,6 +73,8 @@ class GAMECORE_API UBuildingInfo : public UGeneralObjectInfo
 {
 	GENERATED_BODY()
 public:
+	UBuildingInfo();
+
 	FIntVector2 Size;
 	//TODO Implement
 };

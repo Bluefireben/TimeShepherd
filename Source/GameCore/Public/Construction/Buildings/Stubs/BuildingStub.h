@@ -11,7 +11,7 @@ class UBuildingData;
 class AGridHex;
 
 UCLASS()
-class ABuildingStub : public AConstructableStub
+class GAMECORE_API ABuildingStub : public AConstructableStub
 {
 	GENERATED_BODY()
 
@@ -31,7 +31,7 @@ public:
 
 	//Getters
 	EConstructableType GetBuildingType() const;
-	FRotatableTileDataArray GetTileDataArray() const {return TileDataArray;}
+	TArray<UTileData*> GetTileDataArray() const {return TileDataArray;}
 
 private:
 	ERelativePosition FacingDirection;
@@ -39,8 +39,8 @@ private:
 	void HideAllConnections();
 	void DisplayConnection(uint8 Index, const FVector& TileLocation, ERelativePosition RelativePosition);
 
-	//TODO Do we even need rotatable tiledata, seems useless now?
-	FRotatableTileDataArray TileDataArray;
+	UPROPERTY()
+	TArray<UTileData*> TileDataArray;
 
 	UPROPERTY()
 	TMap<const UTileData* const, UStaticMeshComponent*> ConnectionComponents;

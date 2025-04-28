@@ -56,7 +56,7 @@ public:
 
 	UConstructableData* GetConstructableData() const { return ConstructableData; }
 	void DisplayValidity(bool IsValid) const;
-	UStaticMesh* GetMesh() const;
+	UStaticMesh* GetMesh() const; //TODO needed?
 
 protected:
 	UPROPERTY()

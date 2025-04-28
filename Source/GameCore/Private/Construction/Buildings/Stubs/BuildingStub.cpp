@@ -18,7 +18,7 @@ void ABuildingStub::Init(UConstructableData* InConstructableData)
 {
 	Super::Init(InConstructableData);
 	const auto BuildingData = Cast<UBuildingData>(InConstructableData);
-	TileDataArray = FRotatableTileDataArray(BuildingData->Tiles);
+	TileDataArray = BuildingData->Tiles;
 	StaticMeshComponent->SetStaticMesh(BuildingData->PreviewTexture);
 	CenterPositionType = InConstructableData->CenterPositionType;
 	FacingDirection = TopRight; //TODO Custom Facing directions on certain buildings?
@@ -34,7 +34,7 @@ void ABuildingStub::Rotate(const ERotationDirection RotationDirection)
 {
 	const auto RotationAmount = FConstructionUtility::GetRotationStep(ConstructableData->ConstructableType);
 	FacingDirection = StaticCast<ERelativePosition>(FacingDirection +
-			StaticCast<uint8>(RotationDirection * RotationAmount / 60) % 6);
+			StaticCast<uint8>(RotationDirection * RotationAmount / 60) % 6); //TODO Design RotationAmount
 	AddActorLocalRotation(FRotator(0, RotationAmount * RotationDirection, 0));
 }
 
@@ -43,17 +43,16 @@ void ABuildingStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool Is
 	Super::UpdatePosition(Hexes, IsNewPositionValid);
 	HideAllConnections();
 
-	for (auto [RotatableTileData, GridSquare, Index]
-	     : TIndexedZipContainer(TileDataArray.GetArray(), Hexes))
+	for (auto [TileData, GridSquare, Index]
+	     : TIndexedZipContainer(TileDataArray, Hexes))
 	{
-		const auto TileData = RotatableTileData.TileData;
 		if (!(TileData->OptionalTileDataFlags & HasConnection)) continue;
 
 		const auto ConnectionPosition = Cast<UConnectionInformation>(TileData->OptionalTileData[HasConnection])->ConnectionPosition;
-		const auto RotatedConnectionPosition = StaticCast<ERelativePosition>((ConnectionPosition + FacingDirection) % 6);
+		const auto RotatedConnectionPosition = ConnectionPosition + FacingDirection;
 		const auto NeighborTile = GridSquare->GetNeighborTile(RotatedConnectionPosition);
 
-		if (NeighborTile && NeighborTile->CanConnect(RotatableTileData.TileData->TileType, InvertPosition(RotatedConnectionPosition)))
+		if (NeighborTile && NeighborTile->CanConnect(TileData->TileType, InvertPosition(RotatedConnectionPosition)))
 		{
 			DisplayConnection(Index, GridSquare->GetActorLocation(), RotatedConnectionPosition);
 			if (!IsNewPositionValid) continue;
@@ -94,7 +93,7 @@ TArray<AGridHex*> ABuildingStub::GetInvalidHexes(const TArray<AGridHex*>& Hexes)
 
 	for (const auto [Hex, RotatableTileData] : TZipContainer(Hexes, TileDataArray))
 	{
-		if (!RotatableTileData.TileData->IsValidPlacement(Hex))
+		if (!RotatableTileData->IsValidPlacement(Hex))
 		{
 			InvalidSquares.Add(Hex);
 		}
@@ -117,8 +116,8 @@ void ABuildingStub::HideAllConnections()
 
 void ABuildingStub::DisplayConnection(const uint8 Index, const FVector& TileLocation, const ERelativePosition RelativePosition)
 {
-	const auto RotatableTileData = TileDataArray[Index];
-	const auto CurConnectionComponent = ConnectionComponents[RotatableTileData.TileData];
+	const auto TileData = TileDataArray[Index];
+	const auto CurConnectionComponent = ConnectionComponents[TileData];
 	CurConnectionComponent->SetVisibility(true); //TODO ?
 }
 

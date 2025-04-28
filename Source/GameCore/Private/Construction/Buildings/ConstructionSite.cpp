@@ -16,7 +16,6 @@ void AConstructionSite::Init(const TArray<ABuildingTile*>& InOwnTiles, const ABu
 {
 	OwnTiles = InOwnTiles;
 	BuildingData = Cast<UBuildingData>(InBuildingStub->GetConstructableData());
-	BuildingTileDataMatrix = InBuildingStub->GetTileDataArray();
 	City = InCity;
 	const auto [InBuildingMesh, InRotation] = InBuildingStub->GetFinalMeshAndRotation();
 	BuildingMesh = InBuildingMesh;
@@ -37,6 +36,8 @@ UUIData* AConstructionSite::GetInfo()
 	ConstructionSiteInfo->Name = "Unknown ConstructionSite";
 	ConstructionSiteInfo->Description = "No Description provided";
 	ConstructionSiteInfo->RemainingTime = 100;
+
+	ConstructionSiteInfo->BindDelegates(this, TArray{"Destroy", "PlaceBuilding"});
 	return ConstructionSiteInfo;
 }
 
@@ -50,9 +51,14 @@ TArray<ATile*> AConstructionSite::GetTiles() const
 	return InterfaceArray;
 }
 
+void AConstructionSite::Destroy()
+{
+	//TODO IMplement
+}
+
 void AConstructionSite::PlaceBuilding()
 {
-	const auto CurrentBuilding = FBuildingFactory::CreateBuilding(BuildingData, BuildingTileDataMatrix, GetActorLocation(), City);
+	const auto CurrentBuilding = FBuildingFactory::PlaceBuilding(BuildingData, Hexes, {}, City, TopRight); //TODO Center and Facing Direction
 	auto BuildingTiles = CurrentBuilding->GetTiles();
 
 	for (auto [GridSquare, BuildingTile] : TZipContainer(Hexes, BuildingTiles))

@@ -5,10 +5,6 @@
 #include "Factories/Factory.h"
 #include "BuildingDataFactory.generated.h"
 
-/**
- *
- */
-
 UCLASS()
 class UBuildingDataFactory : public UFactory
 {

@@ -29,3 +29,8 @@ static ERelativePosition InvertPosition(const ERelativePosition Position)
 {
 	return StaticCast<ERelativePosition>((Position + 3) % 6);
 }
+
+inline ERelativePosition operator+(const ERelativePosition PositionA, const ERelativePosition PositionB)
+{
+	return StaticCast<ERelativePosition>((StaticCast<int>(PositionA) + StaticCast<int>(PositionB)) % 6);
+}

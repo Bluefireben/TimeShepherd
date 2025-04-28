@@ -15,5 +15,6 @@ public class TimeShepherdEditorTarget : TargetRules
 		ExtraModuleNames.Add("Assets");
 		ExtraModuleNames.Add("AssetEditors");
 		ExtraModuleNames.Add("Grid");
+		ExtraModuleNames.Add("Testing");
 	}
 }

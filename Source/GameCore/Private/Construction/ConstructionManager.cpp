@@ -85,19 +85,14 @@ void UConstructionManager::PlaceConstructable()
 	}
 	else //Building
 	{
-		const auto ConstructionSite = FBuildingFactory::CreateConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub), City);
-		ConstructionSite->SetActorLocation(CurrentCenter);
+		const auto ConstructionSite = FBuildingFactory::PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
+				CurrentHexes, TopRight, City); //TODO Facing Direction
 		ConstructionSite->StoreHexes(CurrentHexes);
 
 		//Connect the Construction Site's Tiles to neighbors, where the building has a connection
 		auto Tiles = ConstructionSite->GetTiles();
 		CurrentConstructableStub->ConnectTiles(Tiles);
 		//TODO Figure out why ABuildingTile cannot be used in connectTiles, it is subclass of ATile, so no reason not to work
-		for (auto [GridSquare, BuildingTile] : TZipContainer(CurrentHexes, Tiles))
-		{
-			BuildingTile->SetActorLocation(GridSquare->GetActorLocation()); //TODO Change Z Coordinate?
-			GridSquare->PlaceTile(BuildingTile);
-		}
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such
 }
