@@ -19,7 +19,7 @@ void ABuildingStub::Init(UConstructableData* InConstructableData)
 	Super::Init(InConstructableData);
 	const auto BuildingData = Cast<UBuildingData>(InConstructableData);
 	TileDataArray = BuildingData->Tiles;
-	StaticMeshComponent->SetStaticMesh(BuildingData->PreviewTexture);
+	StaticMeshComponent->SetStaticMesh(BuildingData->PreviewMesh);
 	CenterPositionType = InConstructableData->CenterPositionType;
 	FacingDirection = TopRight; //TODO Custom Facing directions on certain buildings?
 }
@@ -79,7 +79,7 @@ FResourcePackage ABuildingStub::GetCost() const
 
 UStaticMesh* ABuildingStub::GetFinalMesh() const
 {
-	return Cast<UBuildingData>(ConstructableData)->FinalTexture;
+	return Cast<UBuildingData>(ConstructableData)->FinalMesh;
 }
 
 TArray<AGridHex*> ABuildingStub::GetInvalidHexes(const TArray<AGridHex*>& Hexes) const

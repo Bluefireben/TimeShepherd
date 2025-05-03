@@ -1,7 +1,6 @@
 ﻿#include "Construction/Buildings/ConstructionSite.h"
 
 #include "DataStructures/ZipContainer.h"
-#include "AssetsInterface/AssetDatabase.h"
 #include "Construction/Buildings/BuildingFactory.h"
 #include "Construction/TileSystem/BuildingTile.h"
 #include "BuildingAssets/BuildingData.h"
@@ -9,25 +8,17 @@
 
 AConstructionSite::AConstructionSite()
 {
-	RootComponent = CreateDefaultSubobject<UStaticMeshComponent>("RootComponent");
 }
 
-void AConstructionSite::Init(const TArray<ABuildingTile*>& InOwnTiles, const ABuildingStub* InBuildingStub, UCity* InCity)
+void AConstructionSite::Init(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UBuildingData* InBuildingData,
+                             UCity* InCity, const ERelativePosition InFacingDirection)
 {
-	OwnTiles = InOwnTiles;
-	BuildingData = Cast<UBuildingData>(InBuildingStub->GetConstructableData());
-	City = InCity;
-	const auto [InBuildingMesh, InRotation] = InBuildingStub->GetFinalMeshAndRotation();
-	BuildingMesh = InBuildingMesh;
-	SetActorRotation(InRotation);
-
-	const auto ConstructionSiteMesh = UAssetDatabase::GetConstructionSiteMesh(EConstructableType::GoldMine);
-	Cast<UStaticMeshComponent>(RootComponent)->SetStaticMesh(ConstructionSiteMesh);
-}
-
-void AConstructionSite::StoreHexes(const TArray<AGridHex*>& InHexes)
-{
+	SelectionComponent->Init(BuildingData->ConstructionSiteMesh);
+	Tiles = InTiles;
 	Hexes = InHexes;
+	BuildingData = InBuildingData;
+	City = InCity;
+	FacingDirection = InFacingDirection;
 }
 
 UUIData* AConstructionSite::GetInfo()
@@ -37,18 +28,10 @@ UUIData* AConstructionSite::GetInfo()
 	ConstructionSiteInfo->Description = "No Description provided";
 	ConstructionSiteInfo->RemainingTime = 100;
 
-	ConstructionSiteInfo->BindDelegates(this, TArray{"Destroy", "PlaceBuilding"});
+	ConstructionSiteInfo->UIFunctions[EUIFunctionType::Destroy].BindUObject(this, &AConstructionSite::Destroy);
+	ConstructionSiteInfo->UIFunctions[EUIFunctionType::PlaceBuilding].BindUObject(
+		this, &AConstructionSite::PlaceBuilding);
 	return ConstructionSiteInfo;
-}
-
-TArray<ATile*> AConstructionSite::GetTiles() const
-{ //TODO temporary solution
-	auto InterfaceArray = TArray<ATile*>();
-	for (auto Tile : OwnTiles)
-	{
-		InterfaceArray.Add(Tile);
-	}
-	return InterfaceArray;
 }
 
 void AConstructionSite::Destroy()
@@ -58,24 +41,18 @@ void AConstructionSite::Destroy()
 
 void AConstructionSite::PlaceBuilding()
 {
-	const auto CurrentBuilding = FBuildingFactory::PlaceBuilding(BuildingData, Hexes, {}, City, TopRight); //TODO Center and Facing Direction
-	auto BuildingTiles = CurrentBuilding->GetTiles();
+	const auto CurrentBuilding = FBuildingFactory::PlaceBuilding(BuildingData, Hexes,
+		Tiles[0]->GetActorLocation(), City, TopRight);
+	//TODO Center and Facing Direction
 
-	for (auto [GridSquare, BuildingTile] : TZipContainer(Hexes, BuildingTiles))
+	for (auto [BuildingTile, ConstructionSiteTile] : TZipContainer
+		(CurrentBuilding->GetTiles(), Tiles))
 	{
-		GridSquare->RemoveTile();
-		GridSquare->PlaceTile(BuildingTile);
-	}
-
-	for (auto [BuildingTile, ConstructionSiteTile] : TZipContainer(BuildingTiles, OwnTiles))
-	{
-		for(auto [Position, Neighbor] : ConstructionSiteTile->GetNeighbors())
+		for (auto [Position, Neighbor] : ConstructionSiteTile->GetNeighbors())
 		{
 			BuildingTile->ConnectToTile(Neighbor, Position);
 		}
 	}
-
-	CurrentBuilding->Start();
 
 	Destroy();
 }

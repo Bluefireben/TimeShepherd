@@ -44,7 +44,7 @@ void UConstructionManager::SelectConstructable(const EConstructableType Construc
 {
 	if (CurrentConstructableStub) CurrentConstructableStub->Destroy();
 
-	AGridHex* HitHex = nullptr;
+	AGridHex* HitHex;
 	FVector SpawnPos = FVector(0);
 	GetMouseLineTraceHit(HitHex, SpawnPos);
 	CurrentConstructableStub = FBuildingFactory::CreateStub(ConstructableType, City->GetWorld(), SpawnPos);
@@ -87,11 +87,10 @@ void UConstructionManager::PlaceConstructable()
 	{
 		const auto ConstructionSite = FBuildingFactory::PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
 				CurrentHexes, TopRight, City); //TODO Facing Direction
-		ConstructionSite->StoreHexes(CurrentHexes);
 
 		//Connect the Construction Site's Tiles to neighbors, where the building has a connection
 		auto Tiles = ConstructionSite->GetTiles();
-		CurrentConstructableStub->ConnectTiles(Tiles);
+		//TODO CurrentConstructableStub->ConnectTiles(Tiles);
 		//TODO Figure out why ABuildingTile cannot be used in connectTiles, it is subclass of ATile, so no reason not to work
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such
@@ -213,56 +212,6 @@ bool UConstructionManager::IsValidPlacement() const
 //-------------------------------------------------------------------------------------------------------------------
 //Utility Implementation
 
-FVector UConstructionManager::GetNodePosition(const FVector& CenterPos, const EPositionInHex PositionInHex)
-{
-	constexpr float Radius = AGridHex::Height/ 2; //Equal to Side-length in regular hexagon
-	constexpr float HalfRadius = Radius / 2;
-	constexpr float EdgeCenterXDiff = Radius * 3 / 4;
-	constexpr float EdgeCenterYDiff = AGridHex::Apothem / 2;
-	auto NodePos = CenterPos;
-
-	switch (PositionInHex)
-	{
-	case EPositionInHex::Center:
-		break;
-	case EPositionInHex::NorthCorner: NodePos.X += Radius;
-		break;
-	case EPositionInHex::NorthEastEdge: NodePos.X += EdgeCenterXDiff;
-		NodePos.Y += EdgeCenterYDiff;
-		break;
-	case EPositionInHex::NorthEastCorner: NodePos.X += HalfRadius;
-		NodePos.Y += AGridHex::Apothem;
-		break;
-	case EPositionInHex::EastEdge: NodePos.Y += EdgeCenterYDiff;
-		break;
-	case EPositionInHex::SouthEastCorner: NodePos.X -= HalfRadius;
-		NodePos.Y += AGridHex::Apothem;
-		break;
-	case EPositionInHex::SouthEastEdge: NodePos.X -= EdgeCenterXDiff;
-		NodePos.Y += EdgeCenterYDiff;
-		break;
-	case EPositionInHex::SouthCorner: NodePos.X -= Radius;
-		break;
-	case EPositionInHex::SouthWestEdge: NodePos.X -= EdgeCenterXDiff;
-		NodePos.Y -= EdgeCenterYDiff;
-		break;
-	case EPositionInHex::SouthWestCorner: NodePos.X -= HalfRadius;
-		NodePos.Y -= AGridHex::Apothem;
-		break;
-	case EPositionInHex::WestEdge: NodePos.Y -= EdgeCenterYDiff;
-		break;
-	case EPositionInHex::NorthWestCorner: NodePos.X += HalfRadius;
-		NodePos.Y -= AGridHex::Apothem;
-		break;
-	case EPositionInHex::NorthWestEdge: NodePos.X += EdgeCenterXDiff;
-		NodePos.Y -= EdgeCenterYDiff;
-		break;
-	default: LOG(LogCycleConstruction, Warning, "Enum-Argument PositionInHex out of bounds in GetWorldPosFromHex");
-	}
-
-	return NodePos;
-}
-
 TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex, const FVector& HitPos) const
 {
 	const auto CenterPosType = CurrentConstructableStub->GetCenterPositionType();
@@ -286,14 +235,10 @@ TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex,
 	{
 		TStaticArray<float, 4> LDiagEdgeDistances; //TopLeft -> Clockwise
 
-		const auto NorthEastEdgePosition1 = GetNodePosition(
-			FVector(HitHexCenter.X, HitHexCenter.Y - AGridHex::Width, AGridHex::ZCoordinate),
-			EPositionInHex::NorthEastEdge);
-		const auto NorthEastEdgePosition2 = GetNodePosition(HitHexCenter, EPositionInHex::NorthEastEdge);
-		const auto SouthEastEdgePosition1 = GetNodePosition(HitHexCenter, EPositionInHex::SouthWestEdge);
-		const auto SouthEastEdgePosition2 = GetNodePosition(
-			FVector(HitHexCenter.X, HitHexCenter.Y + AGridHex::Width, AGridHex::ZCoordinate),
-			EPositionInHex::SouthWestEdge);
+		const auto NorthEastEdgePosition1 = HitHex->GetNodeWorldPosition(EPositionInHex::NorthEastEdge, Left);
+		const auto NorthEastEdgePosition2 = HitHex->GetNodeWorldPosition(EPositionInHex::NorthEastEdge);
+		const auto SouthEastEdgePosition1 = HitHex->GetNodeWorldPosition(EPositionInHex::SouthWestEdge);
+		const auto SouthEastEdgePosition2 = HitHex->GetNodeWorldPosition(EPositionInHex::SouthWestEdge, Right);
 
 		LDiagEdgeDistances[0] = FVector::Distance(HitPos, NorthEastEdgePosition1);
 		LDiagEdgeDistances[1] = FVector::Distance(HitPos, NorthEastEdgePosition2);
@@ -315,14 +260,10 @@ TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex,
 	{
 		TStaticArray<float, 4> RDiagEdgeDistances; //TopLeft -> Clockwise
 
-		const auto NorthWestEdge1 = GetNodePosition(HitHexCenter, EPositionInHex::NorthWestEdge);
-		const auto NorthWestEdge2 = GetNodePosition(
-			FVector(HitHexCenter.X, HitHexCenter.Y + AGridHex::Width, AGridHex::ZCoordinate),
-			EPositionInHex::NorthWestEdge);
-		const auto SouthEastEdge1 = GetNodePosition(
-			FVector(HitHexCenter.X, HitHexCenter.Y - AGridHex::Width, AGridHex::ZCoordinate),
-			EPositionInHex::SouthEastEdge);
-		const auto SouthEastEdge2 = GetNodePosition(HitHexCenter, EPositionInHex::SouthEastEdge);
+		const auto NorthWestEdge1 = HitHex->GetNodeWorldPosition(EPositionInHex::NorthWestEdge);
+		const auto NorthWestEdge2 = HitHex->GetNodeWorldPosition(EPositionInHex::NorthWestEdge, Right);
+		const auto SouthEastEdge1 = HitHex->GetNodeWorldPosition(EPositionInHex::SouthEastEdge, Left);
+		const auto SouthEastEdge2 = HitHex->GetNodeWorldPosition(EPositionInHex::SouthEastEdge);
 
 		RDiagEdgeDistances[0] = FVector::Distance(HitPos, NorthWestEdge1);
 		RDiagEdgeDistances[1] = FVector::Distance(HitPos, NorthWestEdge2);
@@ -344,12 +285,10 @@ TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex,
 	{
 		TStaticArray<float, 4> VerticalEdgeDistances; //Top -> Clockwise
 
-		const auto VerticalEdgeAbove = FVector(HitHexCenter.X + AGridHex::Height * 3 / 4, HitHexCenter.Y,
-																	 AGridHex::ZCoordinate);
-		const auto VerticalEdgeToRight = GetNodePosition(HitHexCenter, EPositionInHex::EastEdge);
-		const auto VerticalEdgeBelow = FVector(HitHexCenter.X - AGridHex::Height * 3 / 4, HitHexCenter.Y,
-																	 AGridHex::ZCoordinate);
-		const auto VerticalEdgeToLeft = GetNodePosition(HitHexCenter, EPositionInHex::WestEdge);
+		const auto VerticalEdgeAbove = HitHex->GetNodeWorldPosition(EPositionInHex::WestEdge, TopRight);
+		const auto VerticalEdgeToRight = HitHex->GetNodeWorldPosition(EPositionInHex::EastEdge);
+		const auto VerticalEdgeBelow = HitHex->GetNodeWorldPosition(EPositionInHex::WestEdge, BottomRight);
+		const auto VerticalEdgeToLeft = HitHex->GetNodeWorldPosition(EPositionInHex::WestEdge);
 
 		VerticalEdgeDistances[0] = FVector::Distance(HitPos, VerticalEdgeAbove);
 		VerticalEdgeDistances[1] = FVector::Distance(HitPos, VerticalEdgeToRight);
@@ -372,9 +311,9 @@ TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex,
 	{
 		TStaticArray<float, 3> TriangleCornerDistances;
 
-		const auto NorthCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::NorthCorner);
-		const auto SouthEastCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::SouthEastCorner);
-		const auto SouthWestCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::SouthWestCorner);
+		const auto NorthCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::NorthCorner);
+		const auto SouthEastCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::SouthEastCorner);
+		const auto SouthWestCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::SouthWestCorner);
 
 		TriangleCornerDistances[0] = FVector::Distance(HitPos, NorthCornerPosition);
 		TriangleCornerDistances[1] = FVector::Distance(HitPos, SouthEastCornerPosition);
@@ -408,9 +347,9 @@ TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex,
 	{
 		TStaticArray<float, 3> ReverseTriangleCornerDistances;
 
-		const auto NorthEastCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::NorthEastCorner);
-		const auto SouthCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::SouthCorner);
-		const auto NorthWestCornerPosition = GetNodePosition(HitHexCenter, EPositionInHex::NorthWestCorner);
+		const auto NorthEastCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::NorthEastCorner);
+		const auto SouthCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::SouthCorner);
+		const auto NorthWestCornerPosition = HitHex->GetNodeWorldPosition(EPositionInHex::NorthWestCorner);
 
 		ReverseTriangleCornerDistances[0] = FVector::Distance(HitPos, NorthEastCornerPosition);
 		ReverseTriangleCornerDistances[1] = FVector::Distance(HitPos, SouthCornerPosition);

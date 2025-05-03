@@ -10,6 +10,27 @@
 class AClockTower;
 class ATile;
 
+UENUM()
+enum class EPositionInHex : uint8
+{
+	Center,
+	NorthCorner,
+	NorthEastEdge,
+	NorthEastCorner,
+	EastEdge,
+	SouthEastCorner,
+	SouthEastEdge,
+	SouthCorner,
+	SouthWestEdge,
+	SouthWestCorner,
+	WestEdge,
+	NorthWestCorner,
+	NorthWestEdge,
+	Uninitialized UMETA(Hidden)
+};
+
+ENUM_RANGE_BY_COUNT(EPositionInHex, EPositionInHex::Uninitialized)
+
 UCLASS(ClassGroup=(Grid))
 class GRID_API AGridHex : public AStaticMeshActor
 {
@@ -42,6 +63,9 @@ public:
 	//AGridSquare* GetNeighbor(ERelativePosition RelativePosition) const; Deprecated
 	AGridHex* GetNeighbor(const uint8 RelativePosition) const;
 	ATile* GetNeighborTile(ERelativePosition RelativePosition) const;
+
+	FVector GetNodeWorldPosition(const EPositionInHex NodePosition) const;
+	FVector GetNodeWorldPosition(const EPositionInHex NodePosition, const ERelativePosition ShiftedOriginPosition) const;
 
 	//Adds the NewNeighbor to own Neighbors and adds itself to the NewNeighbor's Neighbors
 	void ConnectWithHex(AGridHex* NewNeighbor, const ERelativePosition ItsRelativePosition);

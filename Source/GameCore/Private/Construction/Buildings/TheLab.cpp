@@ -5,7 +5,7 @@
 void ATheLab::RegisterTiles()
 {
 	Super::RegisterTiles();
-	for (const auto Tile : OwnTiles)
+	for (const auto Tile : Tiles)
 	{
 		if (Tile->GetTileType() == ETileType::Input)
 		{

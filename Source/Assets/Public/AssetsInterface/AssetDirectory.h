@@ -28,10 +28,7 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TMap<ERecipeType, URecipeData*> RecipeDictionary;
-
-	UPROPERTY(EditAnywhere)
-	TMap<EConstructableType, UStaticMesh*> ConstructionSiteMeshes;
-
+	
 	UPROPERTY(EditAnywhere)
 	UMaterialInterface* ValidPlacementMaterial;
 

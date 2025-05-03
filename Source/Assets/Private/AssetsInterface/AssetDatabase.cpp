@@ -59,17 +59,6 @@ UStaticMesh* UAssetDatabase::GetRoadTypeMesh(const ERoadType RoadType, const EMe
 	return RoadTypeDictionary[RoadType];
 }
 
-UStaticMesh* UAssetDatabase::GetConstructionSiteMesh(const EConstructableType ConstructableType)
-{
-	EnsureInstance();
-
-	const auto AssetDatabase = Instance->AssetDatabase;
-	const auto ConstructionSiteDictionary = AssetDatabase->ConstructionSiteMeshes;
-	if (!CheckContains(ConstructionSiteDictionary, ConstructableType)) return nullptr;
-
-	return ConstructionSiteDictionary[ConstructableType];
-}
-
 UMaterialInterface* UAssetDatabase::GetValidityMaterial(const bool IsValid)
 {
 	EnsureInstance();

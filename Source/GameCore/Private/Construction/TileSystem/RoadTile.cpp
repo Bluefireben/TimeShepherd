@@ -58,7 +58,7 @@ void ARoadTile::RemoveNeighborPreview() const
 	Cast<UStaticMeshComponent>(RootComponent->GetAttachChildren()[0])->SetVisibility(false);
 }
 
-TArray<const ATile*> ARoadTile::ResolvePath(const ABuildingBase* TargetBuilding) const
+TArray<const ATile*> ARoadTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
 {
 	checkf(RoutingTable.Contains(TargetBuilding), TEXT("Target Building is not reachable from Tile"))
 	auto RemainingPath = RoutingTable[TargetBuilding].Key->ResolvePath(TargetBuilding);

@@ -10,6 +10,7 @@
 #include "Construction/TileSystem/RoadTile.h"
 #include "GridHex.h"
 #include "DataStructures/ZipContainer.h"
+#include "CoreLogic/City/City.h"
 
 
 AConstructableStub* FBuildingFactory::CreateStub(const EConstructableType ConstructableType, UWorld* World, const FVector& Position)
@@ -45,11 +46,13 @@ ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 {
 	const auto BuildingTileDataArray = BuildingData->Tiles;
 	const TSubclassOf<ABuilding> BuildingSubClass = GetBuildingSubClass(BuildingData->ConstructableType);
-	CurrentWorld = BuildingData->GetWorld();
+	CurrentWorld = CorrespondingCity->GetWorld();
 	CurrentCenter = Center;
 	CurrentFacingDirection = FacingDirection;
+	
+	ABuilding* Building = CurrentWorld->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
 
-	const auto BuildingTiles = GenerateBuildingTileArray(BuildingTileDataArray);
+	const auto BuildingTiles = GenerateBuildingTileArray(BuildingTileDataArray, Building);
 
 	for (auto [Hex, BuildingTile] : TZipContainer(Hexes, BuildingTiles))
 	{
@@ -57,29 +60,30 @@ ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 		Hex->PlaceTile(BuildingTile);
 	}
 
-	ABuilding* Building = CurrentWorld->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
-	Building->Init(BuildingTiles, CorrespondingCity, BuildingData->FinalTexture);
+	
+	Building->Init(BuildingTiles, CorrespondingCity, BuildingData->FinalMesh);
+	Building->Start();
 	return Building;
 }
 
-AConstructionSite* FBuildingFactory::PlaceConstructionSite(ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, const ERelativePosition FacingDirection, UCity* CorrespondingCity)
+AConstructionSite* FBuildingFactory::PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, const ERelativePosition FacingDirection, UCity* CorrespondingCity)
 {
-	CurrentWorld = StubToStore->GetWorld();
+	CurrentWorld = CorrespondingCity->GetWorld();
 	CurrentCenter = StubToStore->GetActorLocation();
 	CurrentFacingDirection = FacingDirection; //TODO Needed?
 
-	const auto Tiles = StubToStore->GetTileDataArray();
+	//TODO Rotation
+	const auto ConstructionSite = CurrentWorld->SpawnActor<AConstructionSite>(CurrentCenter, FRotator::ZeroRotator);
 	const auto ConstructionSiteTiles = GenerateConstructionSiteTiles(StubToStore->GetTileDataArray());
-
-	AConstructionSite* ConstructionSite = CurrentWorld->SpawnActor<AConstructionSite>(CurrentCenter, FRotator::ZeroRotator);
-	ConstructionSite->Init(ConstructionSiteTiles, StubToStore, CorrespondingCity);
-
-	for (auto [GridSquare, BuildingTile] : TZipContainer(Hexes, ConstructionSiteTiles))
+	const auto BuildingData = Cast<UBuildingData>(StubToStore->GetConstructableData());
+	
+	for (auto [Hex, ConstructionSiteTile] : TZipContainer(Hexes, ConstructionSiteTiles))
 	{
-		BuildingTile->SetActorLocation(GridSquare->GetActorLocation()); //TODO Change Z Coordinate?
-		GridSquare->PlaceTile(BuildingTile);
+		ConstructionSiteTile->SetActorLocation(Hex->GetActorLocation()); //TODO Change Z Coordinate?
+		Hex->PlaceTile(ConstructionSiteTile);
 	}
-
+	
+	ConstructionSite->Init(ConstructionSiteTiles, Hexes, BuildingData, CorrespondingCity, FacingDirection);
 	return ConstructionSite;
 }
 
@@ -100,14 +104,16 @@ TArray<ABuildingTile*> FBuildingFactory::GenerateConstructionSiteTiles(const TAr
 	return ConstructionSiteTiles;
 }
 
-TArray<ABuildingTile*> FBuildingFactory::GenerateBuildingTileArray(const TArray<UTileData*>& TileArray)
+TArray<ABuildingTile*> FBuildingFactory::GenerateBuildingTileArray(const TArray<UTileData*>& TileArray, ABuilding* Building)
 {
 	auto BuildingTiles = TArray<ABuildingTile*>();
 
 	for (const auto TileData : TileArray)
 	{
 		const auto TileType = TileData->TileType;
-		BuildingTiles.Add(CurrentWorld->SpawnActor<ABuildingTile>(TileType));
+		const auto Tile = CurrentWorld->SpawnActor<ABuildingTile>(TileType);
+		Tile->Init(TileData, Building);
+		BuildingTiles.Add(Tile);
 	}
 
 	return BuildingTiles;

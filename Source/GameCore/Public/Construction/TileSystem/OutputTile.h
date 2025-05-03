@@ -17,7 +17,7 @@ class GAMECORE_API AOutputTile : public ABuildingTile
 public:
 	AOutputTile();
 
-	virtual void Init(const UTileSpecificInformation* TileSpecificInformation) override;
+	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Output; }
 

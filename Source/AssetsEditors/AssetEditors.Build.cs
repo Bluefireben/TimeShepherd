@@ -13,7 +13,8 @@ public class AssetEditors : ModuleRules
 			{
 				"Core",
 				"GameUtility",
-				"Assets"
+				"Assets",
+				"Grid"
 				// ... add other public dependencies that you statically link with here ...
 			}
 		);

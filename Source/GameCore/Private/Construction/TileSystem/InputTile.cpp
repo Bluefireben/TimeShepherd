@@ -7,9 +7,8 @@ AInputTile::AInputTile()
 	InputPosition = TopRight;
 }
 
-void AInputTile::Init(const UTileSpecificInformation* TileSpecificInformation)
+void AInputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
-	InputPosition = Cast<UTileWithConnectionInformation>(TileSpecificInformation)->ConnectionPosition;
 }
 
 /**

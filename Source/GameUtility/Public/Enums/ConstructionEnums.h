@@ -60,24 +60,3 @@ enum class ERoadType : uint8
 	FiveWaySection, //Default: All except TopLeft
 	SixWaySection //Only one option
 };
-
-UENUM()
-enum class EPositionInHex : uint8
-{
-	Center,
-	NorthCorner,
-	NorthEastEdge,
-	NorthEastCorner,
-	EastEdge,
-	SouthEastCorner,
-	SouthEastEdge,
-	SouthCorner,
-	SouthWestEdge,
-	SouthWestCorner,
-	WestEdge,
-	NorthWestCorner,
-	NorthWestEdge,
-	Uninitialized UMETA(Hidden)
-};
-
-ENUM_RANGE_BY_COUNT(EPositionInHex, EPositionInHex::Uninitialized)

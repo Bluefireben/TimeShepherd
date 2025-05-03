@@ -5,8 +5,10 @@
 #include "CoreMinimal.h"
 #include "Tile.h"
 #include "BuildingAssets/TileSpecificInfo.h"
+#include "Construction/Buildings/Building.h"
 #include "BuildingTile.generated.h"
 
+class UTileData;
 class ABuilding;
 
 UCLASS(Abstract)
@@ -16,19 +18,22 @@ class ABuildingTile : public ATile
 
 protected:
 	UPROPERTY()
-	ABuilding* Building;
+	ABuilding* Building; //TODO Constable?
 
 public:
 	ABuildingTile();
 
-	virtual void Init(const UTileSpecificInformation* TileSpecificInformation) PURE_VIRTUAL(ABuildingTile::Init())
+	virtual void Init(const UTileData* TileData, ABuilding* InBuilding);
 
-	void SetBuilding(ABuilding* InBuilding);
 	virtual void RemoveNeighborPreview() const override {} //TODO
 	FORCEINLINE ABuilding* GetBuilding() const { return Building; }
 
-	virtual TArray<const ATile*> ResolvePath(const ABuildingBase* TargetBuilding) const override;
+	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
+protected:
+	//For property access in subclasses
+	ERelativePosition GetFacingDirection() const {return Building->FacingDirection;}
+	
 private:
 	virtual float GetTimeMultiplier() override;
 };

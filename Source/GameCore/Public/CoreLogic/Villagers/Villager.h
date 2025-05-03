@@ -1,5 +1,5 @@
 #pragma once
-#include "Interfaces/ISelectable.h"
+#include "Interfaces/ObjectSelection.h"
 #include "CoreLogic/City/City.h"
 #include "CoreLogic/Villagers/VillagerBehaviour.h"
 #include "CoreLogic/Villagers/VillagerProperties.h"

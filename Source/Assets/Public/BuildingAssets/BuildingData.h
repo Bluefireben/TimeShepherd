@@ -16,8 +16,11 @@ public:
 	virtual ~UBuildingData() override = default;
 
 	UPROPERTY(EditAnywhere)
-	UStaticMesh* PreviewTexture;
+	UStaticMesh* PreviewMesh;
 
 	UPROPERTY(EditAnywhere)
-	UStaticMesh* FinalTexture;
+	UStaticMesh* ConstructionSiteMesh;
+
+	UPROPERTY(EditAnywhere)
+	UStaticMesh* FinalMesh;
 };

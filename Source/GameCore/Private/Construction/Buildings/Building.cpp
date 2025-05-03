@@ -11,24 +11,17 @@
 
 ABuilding::ABuilding()
 {
-	OwnTiles = TArray<ABuildingTile*>();
 	Active = false;
-	RootComponent = CreateDefaultSubobject<UStaticMeshComponent>("RootComponent");
 	PrimaryActorTick.bCanEverTick = false;
 }
 
 void ABuilding::Init(const TArray<ABuildingTile*>& BuildingTileArray, UCity* InCorrespondingCity, UStaticMesh* StaticMesh)
 {
-	OwnTiles = BuildingTileArray; //TODO Init other properties
+	SelectionComponent->Init(StaticMesh);
+	Tiles = BuildingTileArray; //TODO Init other properties
 	RegisterTiles();
 	TotalVillagerSpace = 0;
-	CorrespondingCity = InCorrespondingCity;
-
-	if (const auto StaticMeshRoot = Cast<UStaticMeshComponent>(RootComponent))
-	{
-		StaticMeshRoot->SetStaticMesh(StaticMesh);
-		StaticMeshRoot->SetCollisionResponseToChannel(ECC_GameTraceChannel2, ECR_Block);
-	}
+	City = InCorrespondingCity;
 
 	PrimaryActorTick.bCanEverTick = true;
 	Active = true;
@@ -39,7 +32,7 @@ UUIData* ABuilding::GetInfo()
 	const auto BuildingInfo = NewObject<UBuildingInfo>();
 	BuildingInfo->Name = "Unknown Building";
 	BuildingInfo->Description = "No Description provided";
-	BuildingInfo->BindDelegates(this, {"Destroy"});
+	BuildingInfo->UIFunctions[EUIFunctionType::Destroy].BindUObject(this, &ABuilding::Destroy);
 	return BuildingInfo;
 }
 
@@ -68,11 +61,10 @@ void ABuilding::BeginPlay()
 
 void ABuilding::RegisterTiles()
 {
-	for (const auto Tile : OwnTiles)
+	for (const auto Tile : Tiles)
 	{
 		checkf(Tile, TEXT("EmptyTile during Tile-Registration"))
 
-		Tile->SetBuilding(this);
 		switch (Tile->GetTileType())
 		{
 		case ETileType::Uninitialized: LOG(LogCycleConstruction, Warning, "Invalid TileType in RegisterTiles: %d",

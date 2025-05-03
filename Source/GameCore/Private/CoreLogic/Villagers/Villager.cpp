@@ -4,6 +4,7 @@
 
 AVillager::AVillager()
 {
+	CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
 }
 
 UUIData* AVillager::GetInfo()

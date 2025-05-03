@@ -1,7 +1,7 @@
 #pragma once
 #include "CommonUtil/CustomLogs.h"
 #include "UObject/Interface.h"
-#include "ISelectable.generated.h"
+#include "ObjectSelection.generated.h"
 
 UENUM(BlueprintType)
 enum class EUIWindowType : uint8
@@ -15,6 +15,13 @@ enum class EUIWindowType : uint8
 	Villager
 };
 
+UENUM(BlueprintType)
+enum class EUIFunctionType : uint8
+{
+	Destroy,
+	PlaceBuilding
+};
+
 DECLARE_DELEGATE(UIFunction)
 
 UCLASS(BlueprintType, Abstract)
@@ -26,24 +33,14 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	EUIWindowType UIWindowType = EUIWindowType::Uninitialized;
 
-	TMap<FName, UIFunction> UIFunctions; //Name -> Function
-	void BindDelegates(UObject* Object, TArray<const char*> FunctionNames)
+	TMap<EUIFunctionType, UIFunction> UIFunctions;
+
+	//TODO Binding Function
+
+	UFUNCTION(BlueprintCallable)
+	void CallFunction(const EUIFunctionType UIFunctionType)
 	{
-		for (const auto FunctionName : FunctionNames)
-		{
-			const auto FNameFunctionName = FName(FunctionName);
-			if (const auto Function = Object->FindFunction(FNameFunctionName))
-			{
-				UIFunctions[FNameFunctionName] = UIFunction::CreateLambda([=]
-				{
-					if (!Object) return;
-					Object->ProcessEvent(Function, nullptr);
-				});
-			} else
-			{
-				LOG(LogTemp, Warning, "Invalid Function name") //TODO Logerror
-			}
-		}
+		UIFunctions[UIFunctionType].Execute();
 	}
 };
 
@@ -60,8 +57,16 @@ public:
 	FString Description;
 };
 
+UCLASS(ClassGroup="Object Selection")
+class GAMEUTILITY_API USelectionComponent : public UActorComponent
+{
+	GENERATED_BODY()
+public:
+	//Initializes StaticMesh-RootComponent
+	void Init(UStaticMesh* StaticMesh) const;
+};
 
-UINTERFACE(MinimalAPI, NotBlueprintable, BlueprintType)
+UINTERFACE(NotBlueprintable, BlueprintType)
 class USelectable : public UInterface
 {
 	GENERATED_BODY()
@@ -70,11 +75,16 @@ class USelectable : public UInterface
 class GAMEUTILITY_API ISelectable
 {
 	GENERATED_BODY()
-
 public:
+
+	ISelectable()
+	{
+		
+	}
+	
 	UFUNCTION(BlueprintCallable)
 	virtual UUIData* GetInfo() { return NewObject<UUIData>(); }
-
+	
 	FString Tooltip;
 	FString Description;
 };

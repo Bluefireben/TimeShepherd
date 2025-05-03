@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "BuildingBase.h"
+#include "ABuildingBase.h"
+#include "PathfindingNode.h"
 #include "Construction/Buildings/ClockTower.h"
-#include "Interfaces/ISelectable.h"
+#include "Interfaces/ObjectSelection.h"
 #include "GameFramework/Actor.h"
 #include "Engine/StaticMesh.h"
 
@@ -18,8 +19,9 @@ class ARoadTile;
 class AVillager;
 
 //TODO Abstract?
+
 UCLASS()
-class ABuilding : public ABuildingBase, public ISelectable, public IAffectedByTime
+class ABuilding : public ABuildingBase //TODO Rename
 {
 	GENERATED_BODY()
 
@@ -42,17 +44,12 @@ public:
 	virtual bool Enter(AVillager* Villager);
 	virtual void Exit(AVillager* Villager);
 
-	TArray<ABuildingTile*>& GetTiles() { return OwnTiles; } //TODO Constable?
-	FORCEINLINE UCity* GetCorrespondingCity() const { return CorrespondingCity; }
+	FORCEINLINE UCity* GetCorrespondingCity() const { return City; }
 	void AddNeighbor(const ERelativePosition NeighborPosition, const ARoadTile* Neighbor);
 	virtual void Destroy();
 
 protected:
-	UPROPERTY()
-	TArray<ABuildingTile*> OwnTiles;
 	bool Active;
-	UPROPERTY()
-	UCity* CorrespondingCity;
 
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;

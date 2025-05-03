@@ -6,6 +6,7 @@
 #include "UObject/ConstructorHelpers.h"
 
 #include "Tile.h"
+#include "CommonUtil/CustomLogs.h"
 
 AGridHex::AGridHex()
 {
@@ -87,6 +88,87 @@ ATile* AGridHex::GetNeighborTile(const ERelativePosition RelativePosition) const
 {
 	const AGridHex* Neighbor = Neighbors[RelativePosition];
 	return Neighbor ? Neighbor->Tile : nullptr;
+}
+
+FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition) const
+{
+	constexpr float Radius = Height/ 2; //Equal to Side-length in regular hexagon
+	constexpr float HalfRadius = Radius / 2;
+	constexpr float EdgeCenterXDiff = Radius * 3 / 4;
+	constexpr float EdgeCenterYDiff = Apothem / 2;
+	auto NodePos = GetActorLocation(); //Start at center
+
+	switch (NodePosition)
+	{
+	case EPositionInHex::Center:
+		break;
+	case EPositionInHex::NorthCorner: NodePos.X += Radius;
+		break;
+	case EPositionInHex::NorthEastEdge: NodePos.X += EdgeCenterXDiff;
+		NodePos.Y += EdgeCenterYDiff;
+		break;
+	case EPositionInHex::NorthEastCorner: NodePos.X += HalfRadius;
+		NodePos.Y += Apothem;
+		break;
+	case EPositionInHex::EastEdge: NodePos.Y += EdgeCenterYDiff;
+		break;
+	case EPositionInHex::SouthEastCorner: NodePos.X -= HalfRadius;
+		NodePos.Y += Apothem;
+		break;
+	case EPositionInHex::SouthEastEdge: NodePos.X -= EdgeCenterXDiff;
+		NodePos.Y += EdgeCenterYDiff;
+		break;
+	case EPositionInHex::SouthCorner: NodePos.X -= Radius;
+		break;
+	case EPositionInHex::SouthWestEdge: NodePos.X -= EdgeCenterXDiff;
+		NodePos.Y -= EdgeCenterYDiff;
+		break;
+	case EPositionInHex::SouthWestCorner: NodePos.X -= HalfRadius;
+		NodePos.Y -= Apothem;
+		break;
+	case EPositionInHex::WestEdge: NodePos.Y -= EdgeCenterYDiff;
+		break;
+	case EPositionInHex::NorthWestCorner: NodePos.X += HalfRadius;
+		NodePos.Y -= Apothem;
+		break;
+	case EPositionInHex::NorthWestEdge: NodePos.X += EdgeCenterXDiff;
+		NodePos.Y -= EdgeCenterYDiff;
+		break; //TODO LogError
+	default: LOG(LogCycleConstruction, Warning, "Enum-Argument NodePosition out of bounds in GetNodePosition");
+	}
+
+	return NodePos;
+}
+
+FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition, const ERelativePosition ShiftedOriginPosition) const
+{
+	auto WorldPosition = GetNodeWorldPosition(NodePosition);
+	switch (ShiftedOriginPosition) {
+	case TopRight:
+		WorldPosition.X += Height * 3 / 4;
+		WorldPosition.Y += Width / 2;
+		break;
+	case Right:
+		WorldPosition.Y += Width;
+		break;
+	case BottomRight:
+		WorldPosition.X -= Height * 3 / 4;
+		WorldPosition.Y += Width / 2;
+		break;
+	case BottomLeft:
+		WorldPosition.X -= Height * 3 / 4;
+		WorldPosition.Y -= Width / 2;
+		break;
+	case Left:
+		WorldPosition.Y -= Width;
+		break;
+	case TopLeft:
+		WorldPosition.X += Height * 3 / 4;
+		WorldPosition.Y -= Width / 2;
+		break;
+	default: ;
+	}
+	return WorldPosition;
 }
 
 void AGridHex::ConnectWithHex(AGridHex* NewNeighbor, const ERelativePosition ItsRelativePosition)

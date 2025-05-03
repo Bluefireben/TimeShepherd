@@ -38,10 +38,14 @@ public:
 	TEnumAsByte<ERelativePosition> ConnectionPosition; //Wrapped because not an enum class
 	UPROPERTY(EditAnywhere)
 	EConnectionPieceType ConnectionPieceType;
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> ConnectionPieceMesh;
+	
+	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 };
 
 UCLASS(Within="TileData")
-class ASSETS_API UTileSpecificInformation : public UObject
+class ASSETS_API UTileSpecificInformation : public UOptionalTileData
 {
 	GENERATED_BODY()
 
@@ -59,26 +63,6 @@ public:
 	virtual TOptional<ERelativePosition> GetConnectionPosition() override;
 };
 
-UCLASS(Within="TileData")
-class ASSETS_API UTileWithConnectionInformation : public UTileSpecificInformation
-{
-	GENERATED_BODY()
-
-public:
-	UPROPERTY(EditAnywhere)
-	TEnumAsByte<ERelativePosition> ConnectionPosition;
-
-	UPROPERTY()
-	TObjectPtr<UStaticMesh> ConnectionPieceMesh;
-
-	virtual TOptional<ERelativePosition> GetConnectionPosition() override;
-
-	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
-
-private:
-	UPROPERTY(EditAnywhere)
-	EConnectionPieceType ConnectionPieceType;
-};
 
 /* Not Necessary for now
 

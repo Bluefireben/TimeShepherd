@@ -20,7 +20,7 @@ class GAMECORE_API FBuildingFactory
 public:
 	static AConstructableStub* CreateStub(const EConstructableType ConstructableType, UWorld* World, const FVector& Position);
 	static ARoadTile* CreateRoad(const ARoadStub* StubToUseAsBase, UCity* CorrespondingCity);
-	static AConstructionSite* PlaceConstructionSite(ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, ERelativePosition FacingDirection, UCity* CorrespondingCity);
+	static AConstructionSite* PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, ERelativePosition FacingDirection, UCity* CorrespondingCity);
 	static ABuilding* PlaceBuilding(const UBuildingData* BuildingData, TArray<AGridHex*>& Hexes, const FVector& Center, UCity* CorrespondingCity, ERelativePosition
 	                                 FacingDirection);
 
@@ -35,7 +35,7 @@ private:
 	inline static ERelativePosition CurrentFacingDirection = TopRight;
 
 	static TArray<ABuildingTile*> GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray);
-	static TArray<ABuildingTile*> GenerateBuildingTileArray(const TArray<UTileData*>& TileArray);
+	static TArray<ABuildingTile*> GenerateBuildingTileArray(const TArray<UTileData*>& TileArray, ABuilding* Building);
 
 	static TSubclassOf<ABuilding> GetBuildingSubClass(const EConstructableType Building);
 };

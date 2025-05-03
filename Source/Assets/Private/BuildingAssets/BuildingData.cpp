@@ -2,7 +2,7 @@
 
 #include "BuildingAssets/BuildingData.h"
 
-UBuildingData::UBuildingData(): PreviewTexture(nullptr), FinalTexture(nullptr)
+UBuildingData::UBuildingData(): PreviewMesh(nullptr), FinalMesh(nullptr)
 {
 	ConstructableType = EConstructableType::Uninitialized;
 	Cost = FResourcePackage();

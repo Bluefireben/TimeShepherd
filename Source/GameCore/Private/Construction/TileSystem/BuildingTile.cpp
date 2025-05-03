@@ -8,12 +8,12 @@ ABuildingTile::ABuildingTile()
 {
 }
 
-void ABuildingTile::SetBuilding(ABuilding* InBuilding)
+void ABuildingTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
 	Building = InBuilding;
 }
 
-TArray<const ATile*> ABuildingTile::ResolvePath(const ABuildingBase* TargetBuilding) const
+TArray<const ATile*> ABuildingTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
 {
 	LOG_DEBUG("Trying to resolve path with connection-less BuildingTile")
 	return {};

@@ -30,7 +30,6 @@ public:
 	static UConstructableData* GetConstructableData(const EConstructableType ConstructableType);
 	static UStaticMesh* GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType);
 	static UStaticMesh* GetRoadTypeMesh(const ERoadType RoadType, const EMeshType MeshType);
-	static UStaticMesh* GetConstructionSiteMesh(EConstructableType ConstructableType);
 	static UMaterialInterface* GetValidityMaterial(bool IsValid);
 	static URecipeData* GetRecipe(const ERecipeType RecipeType);
 

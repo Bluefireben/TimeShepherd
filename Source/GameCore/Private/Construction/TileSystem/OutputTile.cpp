@@ -8,9 +8,8 @@ AOutputTile::AOutputTile()
 	OutputPosition = TopRight;
 }
 
-void AOutputTile::Init(const UTileSpecificInformation* TileSpecificInformation)
+void AOutputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
-	OutputPosition = Cast<UTileWithConnectionInformation>(TileSpecificInformation)->ConnectionPosition;
 }
 
 void AOutputTile::TakeResources(FResourceStorage ResourceAmountToFill) const //TODO Validate Retrieval Ticket?

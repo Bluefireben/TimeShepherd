@@ -16,7 +16,7 @@ class GAMECORE_API AEntryTile : public ABuildingTile
 	GENERATED_BODY()
 
 public:
-	virtual void Init(const UTileSpecificInformation* TileSpecificInformation) override;
+	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
 
 	virtual bool CanConnect(const TSubclassOf<ATile> OtherTileClass, ERelativePosition RelativePosition) override;
 	virtual void AddNeighborPreview(ERelativePosition RelativePosition) override;
@@ -24,7 +24,7 @@ public:
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Entry; }
 
-	virtual TArray<const ATile*> ResolvePath(const ABuildingBase* TargetBuilding) const override;
+	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
 	//FORCEINLINE bool Enter(AVillager* Villager) const {return Building->Enter(Villager);};
 private:

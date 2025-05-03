@@ -17,7 +17,7 @@ class GAMECORE_API AInputTile : public ABuildingTile
 
 public:
 	AInputTile();
-	virtual void Init(const UTileSpecificInformation* TileSpecificInformation) override;
+	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
 	FORCEINLINE void SetupStorageLink(FStationaryResourceStorage* InResourceStorage) { ResourceStorage = InResourceStorage; }
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Entry; }

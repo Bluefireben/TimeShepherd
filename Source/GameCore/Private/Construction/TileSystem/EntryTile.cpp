@@ -2,13 +2,14 @@
 
 #include "Construction/TileSystem/EntryTile.h"
 
+#include "Construction/Buildings/Building.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "Construction/Util/ConstructionUtility.h"
 
-void AEntryTile::Init(const UTileSpecificInformation* TileSpecificInformation)
+void AEntryTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
-	//TODO Check successful cast
-	EntryPosition = Cast<UTileWithConnectionInformation>(TileSpecificInformation)->ConnectionPosition;
+	const auto ConnectionInformation = Cast<UConnectionInformation>(TileData->OptionalTileData[HasConnection]);
+	EntryPosition = ConnectionInformation->ConnectionPosition + GetFacingDirection();
 }
 
 bool AEntryTile::CanConnect(const TSubclassOf<ATile> OtherTileClass, const ERelativePosition RelativePosition)
@@ -25,7 +26,7 @@ void AEntryTile::HandleConnectionLogic(ATile* OtherTile, ERelativePosition Relat
 	//TODO
 }
 
-TArray<const ATile*> AEntryTile::ResolvePath(const ABuildingBase* TargetBuilding) const
+TArray<const ATile*> AEntryTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
 {
 	return AdjacentTiles[EntryPosition]->ResolvePath(TargetBuilding);
 }

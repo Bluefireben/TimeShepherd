@@ -8,7 +8,7 @@
 #include "Enums/ConstructionEnums.h"
 #include "Tile.generated.h"
 
-class ABuildingBase;
+class IPathfindingNode;
 class AGridHex;
 
 UCLASS(Abstract)
@@ -45,7 +45,7 @@ public:
 	TMap<ERelativePosition, ATile*> GetNeighbors() const;
 
 	//Pathfinding
-	virtual TArray<const ATile*> ResolvePath(const ABuildingBase* TargetBuilding) const PURE_VIRTUAL(ATile::ResolvePath(), return {};);
+	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const PURE_VIRTUAL(ATile::ResolvePath(), return {};);
 
 //DEPRECATED START
 	bool VerifyPath(TArray<ATile*> Path);

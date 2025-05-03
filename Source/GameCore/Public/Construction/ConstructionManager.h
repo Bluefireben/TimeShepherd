@@ -94,8 +94,6 @@ private:
 	*/
 	TTuple<AGridHex*, FVector> GetCenterData(AGridHex* HitHex, const FVector& HitPos) const;
 
-	static FVector GetNodePosition(const FVector& CenterPos, const EPositionInHex PositionInHex);
-
 	//These mark/unmark GridSquares to display whether placing the current Constructable on them is valid or not
 	static void MarkHexes(TArray<AGridHex*> Hexes);
 	static void UnmarkHexes(TArray<AGridHex*> Hexes);

@@ -21,7 +21,7 @@ public:
 	virtual void AddNeighborPreview(ERelativePosition RelativePosition) override;
 	virtual void RemoveNeighborPreview() const override;
 	//Recursively returns the remaining (total as for the starting RoadTile) path to target building
-	virtual TArray<const ATile*> ResolvePath(const ABuildingBase* TargetBuilding) const override;
+	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
 	void Init(const ARoadStub* RoadStubToUseAsBase);
 
@@ -32,7 +32,7 @@ private:
 	TObjectPtr<AClockTower> CorrespondingClock;
 
 	//TODO
-	TMap<ABuildingBase*, TTuple<ATile*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
+	TMap<IPathfindingNode*, TTuple<ATile*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
 
 
 	virtual void HandleConnectionLogic(ATile* OtherTile, ERelativePosition RelativePosition) override;
