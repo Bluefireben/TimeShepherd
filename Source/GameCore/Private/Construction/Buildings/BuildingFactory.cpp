@@ -73,7 +73,9 @@ AConstructionSite* FBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 	CurrentFacingDirection = FacingDirection; //TODO Needed?
 
 	//TODO Rotation
+	UE_LOG(LogTemp, Warning, TEXT("CurrentCenter: %s"), *CurrentCenter.ToString())
 	const auto ConstructionSite = CurrentWorld->SpawnActor<AConstructionSite>(CurrentCenter, FRotator::ZeroRotator);
+	UE_LOG(LogTemp, Warning, TEXT("ConstructionSitePos: %s"), *ConstructionSite->GetActorLocation().ToString())
 	const auto ConstructionSiteTiles = GenerateConstructionSiteTiles(StubToStore->GetTileDataArray());
 	const auto BuildingData = Cast<UBuildingData>(StubToStore->GetConstructableData());
 	
@@ -82,7 +84,6 @@ AConstructionSite* FBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 		ConstructionSiteTile->SetActorLocation(Hex->GetActorLocation()); //TODO Change Z Coordinate?
 		Hex->PlaceTile(ConstructionSiteTile);
 	}
-	
 	ConstructionSite->Init(ConstructionSiteTiles, Hexes, BuildingData, CorrespondingCity, FacingDirection);
 	return ConstructionSite;
 }

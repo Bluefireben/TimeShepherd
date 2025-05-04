@@ -23,7 +23,6 @@ void ABuilding::Init(const TArray<ABuildingTile*>& BuildingTileArray, UCity* InC
 	TotalVillagerSpace = 0;
 	City = InCorrespondingCity;
 
-	PrimaryActorTick.bCanEverTick = true;
 	Active = true;
 }
 

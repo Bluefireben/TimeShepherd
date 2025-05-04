@@ -18,7 +18,6 @@ public:
 	
 	TArray<ABuildingTile*> GetTiles() const { return Tiles; }
 	
-
 protected:
 	UPROPERTY()
 	TArray<ABuildingTile*> Tiles;
@@ -29,7 +28,7 @@ protected:
 	ERelativePosition FacingDirection; //TODO Init here?
 
 	UPROPERTY()
-	USelectionComponent* SelectionComponent;
+	TObjectPtr<USelectionComponent> SelectionComponent;
 	
 	friend class ABuildingTile;
 };

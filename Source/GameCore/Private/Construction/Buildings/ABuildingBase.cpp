@@ -1,7 +1,8 @@
 #include "Construction/Buildings/ABuildingBase.h"
 
 ABuildingBase::ABuildingBase()
-{//TODO Kys
-	SelectionComponent = NewObject<USelectionComponent>(this, "SelectionComponent");
-	SelectionComponent->RegisterComponent();
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>("Root");
+	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
+	PrimaryActorTick.bCanEverTick = true;
 }

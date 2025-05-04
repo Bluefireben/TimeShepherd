@@ -13,7 +13,7 @@ AConstructionSite::AConstructionSite()
 void AConstructionSite::Init(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UBuildingData* InBuildingData,
                              UCity* InCity, const ERelativePosition InFacingDirection)
 {
-	SelectionComponent->Init(BuildingData->ConstructionSiteMesh);
+	SelectionComponent->Init(InBuildingData->ConstructionSiteMesh);
 	Tiles = InTiles;
 	Hexes = InHexes;
 	BuildingData = InBuildingData;
@@ -29,7 +29,7 @@ UUIData* AConstructionSite::GetInfo()
 	ConstructionSiteInfo->RemainingTime = 100;
 
 	ConstructionSiteInfo->UIFunctions[EUIFunctionType::Destroy].BindUObject(this, &AConstructionSite::Destroy);
-	ConstructionSiteInfo->UIFunctions[EUIFunctionType::PlaceBuilding].BindUObject(
+	ConstructionSiteInfo->UIFunctions[EUIFunctionType::PlaceBuilding].BindUObject( //TODO entry doesn't exist yet
 		this, &AConstructionSite::PlaceBuilding);
 	return ConstructionSiteInfo;
 }

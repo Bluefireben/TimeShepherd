@@ -63,7 +63,10 @@ class GAMEUTILITY_API USelectionComponent : public UActorComponent
 	GENERATED_BODY()
 public:
 	//Initializes StaticMesh-RootComponent
-	void Init(UStaticMesh* StaticMesh) const;
+	void Init(UStaticMesh* StaticMesh);
+
+	UPROPERTY()
+	UStaticMeshComponent* StaticMeshComponent;
 };
 
 UINTERFACE(NotBlueprintable, BlueprintType)
