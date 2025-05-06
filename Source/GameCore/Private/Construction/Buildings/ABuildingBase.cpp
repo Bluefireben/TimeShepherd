@@ -2,7 +2,7 @@
 
 ABuildingBase::ABuildingBase()
 {
-	RootComponent = CreateDefaultSubobject<USceneComponent>("Root");
+	RootComponent = CreateDefaultSubobject<USceneComponent>("RootComponent");
 	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
 	PrimaryActorTick.bCanEverTick = true;
 }

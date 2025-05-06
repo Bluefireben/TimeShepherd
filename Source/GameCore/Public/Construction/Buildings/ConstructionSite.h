@@ -20,12 +20,14 @@ public:
 	          InFacingDirection);
 
 	virtual UUIData* GetInfo() override;
-	void Destroy();
+	void Destroy(); //Manual Destruction
+	virtual void Destroyed() override; //Soundeffect and immediate reaction
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; //Cleanup
 
 private:
 	UPROPERTY()
 	TArray<ABuildingTile*> BuildingTiles;
-	
+
 	UPROPERTY()
 	TObjectPtr<UBuildingData> BuildingData;
 

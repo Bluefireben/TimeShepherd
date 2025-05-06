@@ -9,6 +9,7 @@ ATile::ATile()
 	{
 		Tile = nullptr;
 	}
+	RootComponent = CreateDefaultSubobject<USceneComponent>("RootComponent");
 }
 
 void ATile::ConnectToTile(ATile* OtherTile, const ERelativePosition RelativePosition)

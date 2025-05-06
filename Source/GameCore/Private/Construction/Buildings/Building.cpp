@@ -93,4 +93,5 @@ void ABuilding::Tick(const float DeltaSeconds)
 
 UBuildingInfo::UBuildingInfo()
 {
+	UIWindowType = EUIWindowType::Basic;
 }

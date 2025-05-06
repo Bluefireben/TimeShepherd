@@ -31,6 +31,12 @@ private:
 	UPROPERTY()
 	TObjectPtr<AClockTower> CorrespondingClock;
 
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> PreviewMeshComponent;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> MeshComponent;
+
 	//TODO
 	TMap<IPathfindingNode*, TTuple<ATile*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
 

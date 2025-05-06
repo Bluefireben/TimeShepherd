@@ -35,7 +35,15 @@ public:
 
 	TMap<EUIFunctionType, UIFunction> UIFunctions;
 
-	//TODO Binding Function
+	template<typename UserClass>
+	void BindFunctions(UserClass* ObjectContext, TMap<EUIFunctionType, void(UserClass::*)()> Functions)
+	{
+		for (auto [FunctionType, Function] : Functions)
+		{
+			UIFunctions.Add(FunctionType);
+			UIFunctions[FunctionType].BindUObject(ObjectContext, Function);
+		}
+	}
 
 	UFUNCTION(BlueprintCallable)
 	void CallFunction(const EUIFunctionType UIFunctionType)
@@ -82,12 +90,12 @@ public:
 
 	ISelectable()
 	{
-		
+
 	}
-	
+
 	UFUNCTION(BlueprintCallable)
 	virtual UUIData* GetInfo() { return NewObject<UUIData>(); }
-	
+
 	FString Tooltip;
 	FString Description;
 };

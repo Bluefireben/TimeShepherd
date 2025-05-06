@@ -9,11 +9,9 @@
 
 ARoadTile::ARoadTile()
 {
-	RootComponent = CreateDefaultSubobject<UStaticMeshComponent>("RootComponent");
-
-	CreateDefaultSubobject<UStaticMeshComponent>("PreviewOverlay")->AttachToComponent(RootComponent,
-	                                                                                  FAttachmentTransformRules(
-		                                                                                  EAttachmentRule::KeepRelative, false));
+	CreateDefaultSubobject<USceneComponent>("Root");
+	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("StaticMeshComponent");
+	PreviewMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("PreviewMeshComponent");
 }
 
 bool ARoadTile::CanConnect(const TSubclassOf<ATile> OtherTileClass, const ERelativePosition RelativePosition)
@@ -29,8 +27,6 @@ void ARoadTile::AddNeighborPreview(const ERelativePosition RelativePosition)
 		NeighborMap, FMath::RoundToInt(GetActorRotation().Roll));
 
 	const auto DisplayMesh = UAssetDatabase::GetRoadTypeMesh(PreviewRoadType, EMeshType::Preview);
-	//TODO Loop through all and select correct child
-	const auto PreviewMeshComponent = Cast<UStaticMeshComponent>(RootComponent->GetAttachChildren()[0]);
 	PreviewMeshComponent->SetStaticMesh(DisplayMesh);
 	PreviewMeshComponent->SetWorldRotation(FRotator(0, PreviewRotation, 0));
 	PreviewMeshComponent->SetVisibility(true);
@@ -42,20 +38,20 @@ void ARoadTile::HandleConnectionLogic(ATile* OtherTile, ERelativePosition Relati
 	auto [RoadType, Rotation, _] = FConstructionUtility::GetRoadTypeAndRotation(
 		GetNeighbourConnectionsMap(), FMath::RoundToInt(GetActorRotation().Roll));
 	const auto NewMesh = UAssetDatabase::GetRoadTypeMesh(RoadType, EMeshType::Final);
-	Cast<UStaticMeshComponent>(RootComponent)->SetStaticMesh(NewMesh);
+	MeshComponent->SetStaticMesh(NewMesh);
 	SetActorRotation(FRotator(0, Rotation, 0));
 }
 
 void ARoadTile::Init(const ARoadStub* RoadStubToUseAsBase)
 {
 	const auto [RoadMesh, Rotation] = RoadStubToUseAsBase->GetFinalMeshAndRotation();
-	Cast<UStaticMeshComponent>(RootComponent)->SetStaticMesh(RoadMesh);
+	MeshComponent->SetStaticMesh(RoadMesh);
 	SetActorRotation(Rotation);
 }
 
 void ARoadTile::RemoveNeighborPreview() const
 {
-	Cast<UStaticMeshComponent>(RootComponent->GetAttachChildren()[0])->SetVisibility(false);
+	PreviewMeshComponent->SetVisibility(false);
 }
 
 TArray<const ATile*> ARoadTile::ResolvePath(const IPathfindingNode* TargetBuilding) const

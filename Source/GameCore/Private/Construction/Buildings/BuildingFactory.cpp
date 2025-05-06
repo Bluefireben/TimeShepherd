@@ -49,7 +49,7 @@ ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 	CurrentWorld = CorrespondingCity->GetWorld();
 	CurrentCenter = Center;
 	CurrentFacingDirection = FacingDirection;
-	
+
 	ABuilding* Building = CurrentWorld->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
 
 	const auto BuildingTiles = GenerateBuildingTileArray(BuildingTileDataArray, Building);
@@ -60,7 +60,7 @@ ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 		Hex->PlaceTile(BuildingTile);
 	}
 
-	
+
 	Building->Init(BuildingTiles, CorrespondingCity, BuildingData->FinalMesh);
 	Building->Start();
 	return Building;
@@ -73,12 +73,10 @@ AConstructionSite* FBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 	CurrentFacingDirection = FacingDirection; //TODO Needed?
 
 	//TODO Rotation
-	UE_LOG(LogTemp, Warning, TEXT("CurrentCenter: %s"), *CurrentCenter.ToString())
 	const auto ConstructionSite = CurrentWorld->SpawnActor<AConstructionSite>(CurrentCenter, FRotator::ZeroRotator);
-	UE_LOG(LogTemp, Warning, TEXT("ConstructionSitePos: %s"), *ConstructionSite->GetActorLocation().ToString())
 	const auto ConstructionSiteTiles = GenerateConstructionSiteTiles(StubToStore->GetTileDataArray());
 	const auto BuildingData = Cast<UBuildingData>(StubToStore->GetConstructableData());
-	
+
 	for (auto [Hex, ConstructionSiteTile] : TZipContainer(Hexes, ConstructionSiteTiles))
 	{
 		ConstructionSiteTile->SetActorLocation(Hex->GetActorLocation()); //TODO Change Z Coordinate?
@@ -113,6 +111,7 @@ TArray<ABuildingTile*> FBuildingFactory::GenerateBuildingTileArray(const TArray<
 	{
 		const auto TileType = TileData->TileType;
 		const auto Tile = CurrentWorld->SpawnActor<ABuildingTile>(TileType);
+		checkf(Tile, TEXT("Failed to spawn tile: %s"), *TileType->GetName());
 		Tile->Init(TileData, Building);
 		BuildingTiles.Add(Tile);
 	}

@@ -8,8 +8,9 @@
 
 void AEntryTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
+	Super::Init(TileData, InBuilding);
 	const auto ConnectionInformation = Cast<UConnectionInformation>(TileData->OptionalTileData[HasConnection]);
-	EntryPosition = ConnectionInformation->ConnectionPosition + GetFacingDirection();
+	EntryPosition = ConnectionInformation->ConnectionPosition + GetFacingDirection(); //TODO nullptr excp
 }
 
 bool AEntryTile::CanConnect(const TSubclassOf<ATile> OtherTileClass, const ERelativePosition RelativePosition)
