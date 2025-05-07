@@ -215,7 +215,6 @@ bool UConstructionManager::IsValidPlacement() const
 TTuple<AGridHex*, FVector> UConstructionManager::GetCenterData(AGridHex* HitHex, const FVector& HitPos) const
 {
 	const auto CenterPosType = CurrentConstructableStub->GetCenterPositionType();
-	const FVector HitHexCenter = HitHex->GetActorLocation();
 
 	auto GetClosestIndex = []<typename StaticArrayType>(StaticArrayType Distances)
 	{

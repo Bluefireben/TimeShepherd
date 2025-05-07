@@ -9,6 +9,7 @@
 #include "Construction/TileSystem/InputTile.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "GridHex.h"
+#include "Construction/TileSystem/WallTile.h"
 #include "DataStructures/ZipContainer.h"
 #include "CoreLogic/City/City.h"
 
@@ -95,10 +96,11 @@ FResourcePackage FBuildingFactory::GetBuildingCost(const EConstructableType Buil
 TArray<ABuildingTile*> FBuildingFactory::GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray)
 {
 	auto ConstructionSiteTiles = TArray<ABuildingTile*>();
-	for (const auto TileData : TileArray) //TODO Shorten this somehow?
+	for (const auto TileData : TileArray)
 	{
 		//Location is set when placing on Hexes
-		ConstructionSiteTiles.Add(CurrentWorld->SpawnActor<ABuildingTile>(AEntryTile::StaticClass()));
+		const auto TileType = TileData->TileType; //TODO Make ConstructionSite Tiles
+		ConstructionSiteTiles.Add(CurrentWorld->SpawnActor<ABuildingTile>(TileType));
 	}
 	return ConstructionSiteTiles;
 }
