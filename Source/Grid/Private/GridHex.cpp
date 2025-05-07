@@ -34,8 +34,16 @@ void AGridHex::Init()
 void AGridHex::PlaceTile(ATile* NewTile)
 {
 	if (Tile) return; //TODO Debug LogError
-
 	Tile = NewTile;
+	for (const auto RelativePosition : TEnumRange<ERelativePosition>())
+	{
+		const auto NeighborTile = GetNeighborTile(RelativePosition);
+		if (!NeighborTile) continue;
+		if (!Tile->CanConnect(NeighborTile->GetClass(), RelativePosition)) continue;
+		Tile->ConnectToTile(NeighborTile, RelativePosition); //TODO Shorten doubleconnect?
+		NeighborTile->ConnectToTile(NeighborTile, InvertPosition(RelativePosition));
+	}
+	
 	//TODO Notify Tile about Affecting ClockTowers
 }
 

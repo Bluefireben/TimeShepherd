@@ -1,6 +1,5 @@
 ﻿#include "Construction/Buildings/ConstructionSite.h"
 
-#include "DataStructures/ZipContainer.h"
 #include "Construction/Buildings/BuildingFactory.h"
 #include "Construction/TileSystem/BuildingTile.h"
 #include "BuildingAssets/BuildingData.h"
@@ -51,17 +50,12 @@ void AConstructionSite::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AConstructionSite::PlaceBuilding()
 {
-	const auto CurrentBuilding = FBuildingFactory::PlaceBuilding(BuildingData, Hexes,
-		Hexes[0]->GetNodeWorldPosition(BuildingData->CenterPositionType), City, FacingDirection);
-
-	for (auto [BuildingTile, ConstructionSiteTile] : TZipContainer
-		(CurrentBuilding->GetTiles(), Tiles))
+	for (const auto Hex : Hexes)
 	{
-		for (auto [Position, Neighbor] : ConstructionSiteTile->GetNeighbors())
-		{
-			BuildingTile->ConnectToTile(Neighbor, Position);
-		}
+		Hex->RemoveTile(); //Cleanup own tiles
 	}
+	FBuildingFactory::PlaceBuilding(BuildingData, Hexes,Hexes[0]->GetNodeWorldPosition
+		(BuildingData->CenterPositionType), City, FacingDirection);
 
 	Destroy();
 }

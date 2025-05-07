@@ -61,7 +61,7 @@ void ABuildingStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool Is
 		}
 	}
 }
-
+/* TODO Deprecated
 void ABuildingStub::ConnectTiles(TArray<ATile*>& ConstructableTiles)
 {
 	for (const auto [NeighborTile, IndexAdjacentTo, ConnectionPosition] : ModifiedTilePreviews)
@@ -71,6 +71,7 @@ void ABuildingStub::ConnectTiles(TArray<ATile*>& ConstructableTiles)
 		NeighborTile->ConnectToTile(TileAdjacentTo, InvertPosition(ConnectionPosition));
 	}
 }
+*/
 
 FResourcePackage ABuildingStub::GetCost() const
 {
