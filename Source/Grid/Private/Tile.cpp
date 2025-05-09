@@ -4,11 +4,6 @@
 
 ATile::ATile()
 {
-	AdjacentTiles = TStaticArray<ATile*, 6>();
-	for (auto& Tile : AdjacentTiles)
-	{
-		Tile = nullptr;
-	}
 	RootComponent = CreateDefaultSubobject<USceneComponent>("RootComponent");
 }
 
@@ -22,15 +17,9 @@ void ATile::ConnectToTile(ATile* OtherTile, const ERelativePosition RelativePosi
 	OtherTile->HandleConnectionLogic(this, InvertPosition(RelativePosition));
 }
 
-void ATile::RemoveTileNeighbor(const ATile* OtherTile) //Maybe use relative pos again?
+void ATile::RemoveTileNeighbor(const ERelativePosition TilePosition)
 {
-	for (int8 x = 0; x < 4; x++)
-	{
-		if (AdjacentTiles[x] == OtherTile)
-		{
-			AdjacentTiles[x] = nullptr;
-		}
-	}
+	AdjacentTiles[TilePosition] = nullptr;
 }
 
 ATile* ATile::GetNeighbor(const uint8 RelativePosition) const

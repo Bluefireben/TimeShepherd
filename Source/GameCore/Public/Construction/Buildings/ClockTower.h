@@ -8,12 +8,20 @@ class AVillager;
 class UCity;
 
 USTRUCT()
-struct FGridSquareDistanceMap
+struct FHexDistanceCategory
 {
+	FHexDistanceCategory(const FHexDistanceCategory* InPreviousCategory, TArray<AGridHex*> Hexes) : PreviousCategory(InPreviousCategory)
+	{}
 	GENERATED_BODY()
+	
 	UPROPERTY()
-	TMap<AGridHex*, float> GridSquareDistances;
+	TArray<AGridHex*> Hexes;
+
+	const FHexDistanceCategory* PreviousCategory;
+
+	FHexDistanceCategory GetNextCategory();
 };
+
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnSpeedOfTimeChanged, const FGuid, const float)
 
@@ -43,13 +51,10 @@ private:
 
 	UPROPERTY()
 	TArray<AClockCore*> ClockCores;
+	
+	TMap<uint8, FHexDistanceCategory> HexDistances; //Distance -> Hexes at that distance
 
 	float CurMaxRange;
-
-	FGridSquareDistanceMap ReachableGridSquares; //Cache for easy access when RangeChanges occur
-
-	UPROPERTY()
-	TMap<AClockCore*, FGridSquareDistanceMap> AffectedGridSquares; //ClockCore, GridSquares affected by that core, Their Distance
 
 	TMap<ABuilding*, float> Buildings;
 

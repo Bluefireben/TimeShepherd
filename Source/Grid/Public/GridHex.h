@@ -91,7 +91,7 @@ private:
 
 	TArray<FGuid> AffectingClockTowers;
 
-	void RemoveTileNeighbor(const ATile* OtherTile) const;
+	void RemoveTileNeighbor(ERelativePosition TilePosition) const;
 
 	friend class UWorldGridSubsystem;
 };

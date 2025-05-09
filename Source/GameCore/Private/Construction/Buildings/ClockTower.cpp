@@ -1,7 +1,25 @@
 #include "Construction/Buildings/ClockTower.h"
 
+FHexDistanceCategory FHexDistanceCategory::GetNextCategory()
+{
+	TArray<AGridHex*> NextCategoryHexes;
+	for (const auto Hex : Hexes)
+	{
+		for (const auto RelativePosition : TEnumRange<ERelativePosition>())
+		{
+			const auto Neighbor = Hex->GetNeighbor(RelativePosition);
+			if (!Neighbor
+				|| Hexes.Contains(Neighbor)
+				|| PreviousCategory && PreviousCategory->Hexes.Contains(Neighbor)) continue;
+			NextCategoryHexes.Add(Neighbor);
+		}
+	}
+	return FHexDistanceCategory(this, NextCategoryHexes);
+}
+
 AClockTower::AClockTower()
 {
+	
 }
 
 void AClockTower::SetClockCoreSlots(const int NewSlotAmount)
@@ -15,8 +33,6 @@ void AClockTower::SelectClockCore(AClockCore* ClockCore, const int Index)
 {
 	//TODO Return old Core into inventory, modify maxRange, modify reachableGridSquares
 	ClockCores[Index] = ClockCore;
-	TArray<AActor*> OverlappingActors;
-	ClockCore->GetRangeMesh()->GetOverlappingActors(OverlappingActors);
 	//TODO Add overlapping to arrays
 }
 

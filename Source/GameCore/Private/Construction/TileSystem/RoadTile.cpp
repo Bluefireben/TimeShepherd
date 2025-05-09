@@ -5,8 +5,6 @@
 #include "AssetsInterface/AssetDatabase.h"
 #include "CommonUtil/CustomLogs.h"
 
-//Private Member functions
-
 ARoadTile::ARoadTile()
 {
 	CreateDefaultSubobject<USceneComponent>("Root");

@@ -12,16 +12,17 @@ AGridHex::AGridHex()
 {
 	TerrainType = ETerrainType::Grass;
 
-	const ConstructorHelpers::FObjectFinder<UStaticMesh> ObjectFinder(TEXT("/Game/Assets/Models/SM_HexTile.SM_HexTile"));
+	const ConstructorHelpers::FObjectFinder<UStaticMesh>
+		ObjectFinder(TEXT("/Game/Assets/Models/SM_HexTile.SM_HexTile")); //TODO Path constants
 	if (const auto AssetDirectory = ObjectFinder.Object)
 	{
 		const auto StaticMeshComponentPtr = GetStaticMeshComponent();
 		StaticMeshComponentPtr->SetStaticMesh(AssetDirectory);
 	}
 
-	for(int x = 0; x < 6; x++)
+	for (const auto RelativePosition : TEnumRange<ERelativePosition>())
 	{
-		Neighbors[x] = nullptr;
+		Neighbors[RelativePosition] = nullptr;
 	}
 	PrimaryActorTick.bCanEverTick = true;
 }
@@ -43,24 +44,24 @@ void AGridHex::PlaceTile(ATile* NewTile)
 		Tile->ConnectToTile(NeighborTile, RelativePosition); //TODO Shorten doubleconnect?
 		NeighborTile->ConnectToTile(NeighborTile, InvertPosition(RelativePosition));
 	}
-	
+
 	//TODO Notify Tile about Affecting ClockTowers
 }
 
 void AGridHex::RemoveTile()
 {
-	if (!Tile) return;
+	if (!Tile) return; //TODO Error 
 
-	for (const auto Neighbor : Neighbors)
-	{
-		Neighbor->RemoveTileNeighbor(Tile);
+	for (const auto [NeighborPosition, NeighborPtr] : Tile->GetNeighbors())
+	{ //TODO This belongs in tile and not here
+		NeighborPtr->RemoveTileNeighbor(InvertPosition(NeighborPosition));
 	}
 	Tile = nullptr;
 }
 
-void AGridHex::RemoveTileNeighbor(const ATile* OtherTile) const
+void AGridHex::RemoveTileNeighbor(const ERelativePosition TilePosition) const
 {
-	Tile->RemoveTileNeighbor(OtherTile);
+	Tile->RemoveTileNeighbor(TilePosition); //TODO Tile pointer invalid
 }
 
 // Called when the game starts
@@ -100,7 +101,7 @@ ATile* AGridHex::GetNeighborTile(const ERelativePosition RelativePosition) const
 
 FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition) const
 {
-	constexpr float Radius = Height/ 2; //Equal to Side-length in regular hexagon
+	constexpr float Radius = Height / 2; //Equal to Side-length in regular hexagon
 	constexpr float HalfRadius = Radius / 2;
 	constexpr float EdgeCenterXDiff = Radius * 3 / 4;
 	constexpr float EdgeCenterYDiff = Apothem / 2;
@@ -148,10 +149,12 @@ FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition) const
 	return NodePos;
 }
 
-FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition, const ERelativePosition ShiftedOriginPosition) const
+FVector AGridHex::GetNodeWorldPosition(const EPositionInHex NodePosition,
+                                       const ERelativePosition ShiftedOriginPosition) const
 {
 	auto WorldPosition = GetNodeWorldPosition(NodePosition);
-	switch (ShiftedOriginPosition) {
+	switch (ShiftedOriginPosition)
+	{
 	case TopRight:
 		WorldPosition.X += Height * 3 / 4;
 		WorldPosition.Y += Width / 2;

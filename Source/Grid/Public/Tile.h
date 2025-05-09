@@ -39,7 +39,7 @@ public:
 
 	virtual ETileType GetTileType() const PURE_VIRTUAL(ATile::GetTileType(), return ETileType::NotImplementedYet;);
 
-	void RemoveTileNeighbor(const ATile* OtherTile);
+	void RemoveTileNeighbor(ERelativePosition TilePosition);
 	ATile* GetNeighbor(const uint8 RelativePosition) const;
 	ATile* GetNeighbor(const ERelativePosition RelativePosition) const;
 	TMap<ERelativePosition, ATile*> GetNeighbors() const;
