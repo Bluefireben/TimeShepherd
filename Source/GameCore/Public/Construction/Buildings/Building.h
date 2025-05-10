@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "ABuildingBase.h"
 #include "PathfindingNode.h"
-#include "Construction/Buildings/ClockTower.h"
 #include "Interfaces/ObjectSelection.h"
 #include "GameFramework/Actor.h"
 #include "Engine/StaticMesh.h"
@@ -17,6 +16,7 @@
 class ABuildingTile;
 class ARoadTile;
 class AVillager;
+class AClockTower;
 
 //TODO Abstract?
 
@@ -29,13 +29,12 @@ public:
 	//Initialization
 	ABuilding();
 
-	void Init(const TArray<ABuildingTile*>& BuildingTileArray, UCity* InCorrespondingCity,
-	          UStaticMesh* StaticMesh);
+	void Init(UStaticMesh* StaticMesh);
 
 	/**
 	 * @brief Activates the Building to interact with the outside world
 	 */
-	void Start() { Active = true; }
+	void Start() { Active = true; } //TODO move active to buildingbase
 
 	//Overrides
 	UFUNCTION(BlueprintCallable)

@@ -12,16 +12,13 @@
 ABuilding::ABuilding()
 {
 	Active = false;
-	PrimaryActorTick.bCanEverTick = false;
 }
 
-void ABuilding::Init(const TArray<ABuildingTile*>& BuildingTileArray, UCity* InCorrespondingCity, UStaticMesh* StaticMesh)
+void ABuilding::Init(UStaticMesh* StaticMesh)
 {
 	SelectionComponent->Init(StaticMesh);
-	Tiles = BuildingTileArray; //TODO Init other properties
 	RegisterTiles();
 	TotalVillagerSpace = 0;
-	City = InCorrespondingCity;
 
 	Active = true;
 }

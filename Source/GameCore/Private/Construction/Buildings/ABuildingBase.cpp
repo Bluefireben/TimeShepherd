@@ -6,3 +6,10 @@ ABuildingBase::ABuildingBase()
 	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
 	PrimaryActorTick.bCanEverTick = true;
 }
+
+void ABuildingBase::InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
+{
+	Tiles = InTiles;
+	Hexes = InHexes;
+	City = InCity;
+}

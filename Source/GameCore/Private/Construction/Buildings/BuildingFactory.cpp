@@ -61,8 +61,8 @@ ABuilding* FBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 		Hex->PlaceTile(BuildingTile);
 	}
 
-
-	Building->Init(BuildingTiles, CorrespondingCity, BuildingData->FinalMesh);
+	Building->InitBase(BuildingTiles, Hexes, CorrespondingCity);
+	Building->Init(BuildingData->FinalMesh);
 	Building->Start();
 	return Building;
 }
@@ -83,7 +83,8 @@ AConstructionSite* FBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 		ConstructionSiteTile->SetActorLocation(Hex->GetActorLocation()); //TODO Change Z Coordinate?
 		Hex->PlaceTile(ConstructionSiteTile);
 	}
-	ConstructionSite->Init(ConstructionSiteTiles, Hexes, BuildingData, CorrespondingCity, FacingDirection);
+	ConstructionSite->InitBase(ConstructionSiteTiles, Hexes, CorrespondingCity);
+	ConstructionSite->Init(BuildingData, FacingDirection);
 	return ConstructionSite;
 }
 

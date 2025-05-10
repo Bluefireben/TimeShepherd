@@ -16,8 +16,7 @@ class AConstructionSite : public ABuildingBase
 
 public:
 	AConstructionSite();
-	void Init(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UBuildingData* InBuildingData, UCity* InCity, ERelativePosition
-	          InFacingDirection);
+	void Init(UBuildingData* InBuildingData, ERelativePosition InFacingDirection);
 
 	virtual UUIData* GetInfo() override;
 	void Destroy(); //Manual Destruction
@@ -33,9 +32,6 @@ private:
 
 	UPROPERTY()
 	UStaticMesh* BuildingMesh;
-
-	UPROPERTY()
-	TArray<AGridHex*> Hexes;
 
 	void PlaceBuilding();
 };

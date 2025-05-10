@@ -1,4 +1,5 @@
 #pragma once
+#include "GridHex.h"
 #include "PathfindingNode.h"
 #include "Construction/Interfaces/AffectedByTime.h"
 #include "Enums/PositionalEnums.h"
@@ -15,12 +16,16 @@ class ABuildingBase :  public AActor, public ISelectable, public IPathfindingNod
 	GENERATED_BODY()
 public:
 	ABuildingBase();
+	void InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity);
 	
 	TArray<ABuildingTile*> GetTiles() const { return Tiles; }
 	
 protected:
 	UPROPERTY()
 	TArray<ABuildingTile*> Tiles;
+
+	UPROPERTY()
+	TArray<AGridHex*> Hexes;
 	
 	UPROPERTY()
 	TObjectPtr<UCity> City;

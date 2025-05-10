@@ -7,7 +7,7 @@
 #include "ClockCore.generated.h"
 
 UCLASS()
-class AClockCore : public AActor
+class AClockCore : public AActor //TODO Not an actor
 {
 	GENERATED_BODY()
 
@@ -16,14 +16,14 @@ public:
 
 	void Init(const FTimeCrystal& InTimeCrystal);
 
-	float GetRange() const;
-	void SetPercentageUsage(const float NewPercentageUsage);
-	FORCEINLINE UStaticMeshComponent* GetRangeMesh() const { return RangeMesh; }
-	//TODO Make private?
-	float PercentageUsage; //Between 0 and 1
-
 private:
-	FTimeCrystal TimeCrystal;
+	FTimeCrystal TimeCrystal; //TODO UObjectPtr
+
 	UPROPERTY()
-	UStaticMeshComponent* RangeMesh;
+	uint8 MaxRange;
+
+	UPROPERTY()
+	uint8 CurRange;
+
+	friend class AClockTower;
 };

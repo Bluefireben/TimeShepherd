@@ -9,14 +9,10 @@ AConstructionSite::AConstructionSite()
 {
 }
 
-void AConstructionSite::Init(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UBuildingData* InBuildingData,
-                             UCity* InCity, const ERelativePosition InFacingDirection)
+void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosition InFacingDirection)
 {
 	SelectionComponent->Init(InBuildingData->ConstructionSiteMesh);
-	Tiles = InTiles;
-	Hexes = InHexes;
 	BuildingData = InBuildingData;
-	City = InCity;
 	FacingDirection = InFacingDirection;
 }
 
