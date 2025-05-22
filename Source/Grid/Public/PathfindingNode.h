@@ -5,13 +5,13 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 
-class ATile;
+class ATileGridInterface;
 
 class GRID_API IPathfindingNode
 {
 public:
-	TArray<ATile*> GetPath(const IPathfindingNode* Target) const;
+	TArray<ATileGridInterface*> GetPath(const IPathfindingNode* Target) const;
 
 protected:
-	TMap<IPathfindingNode*, TArray<ATile*>> RoutingTable; //Maps target to path
+	TMap<IPathfindingNode*, TArray<ATileGridInterface*>> RoutingTable; //Maps target to path
 };

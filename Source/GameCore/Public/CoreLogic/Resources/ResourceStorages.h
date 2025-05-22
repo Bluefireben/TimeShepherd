@@ -3,6 +3,8 @@
 #include "ResourceRetrievalTicket.h"
 #include "ResourceStorages.generated.h"
 
+class ATileGridInterface;
+
 class GAMECORE_API FResourceStorageObserver
 {
 public:
@@ -63,11 +65,11 @@ struct GAMECORE_API FStationaryResourceStorage final : public FResourceStorage
 
 	FStationaryResourceStorage();
 	FStationaryResourceStorage(const TArray<EResourceType>& AllowedResourceTypes, const float MaxWeight,
-	                           const ATile* InStoragePosition);
+	                           const ATileGridInterface* InStoragePosition);
 
 	TMap<EResourceType, uint32> ReservedResources;
 	UPROPERTY()
-	const ATile* StoragePosition;
+	const ATileGridInterface* StoragePosition;
 
 	/**
 	* @brief Tries to reserve the requested [ResourceTuple] and removes the resources it was able to reserve from the tuple

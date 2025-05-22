@@ -9,7 +9,7 @@ void AConstructionSiteTile::Init(const UTileData* TileData, ABuilding* InBuildin
 	BuildingTileType = TileData->TileType;
 }
 
-bool AConstructionSiteTile::CanConnect(const TSubclassOf<ATile> OtherTileClass,
+bool AConstructionSiteTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass,
                                        const ERelativePosition RelativePosition)
 {
 	return BuildingTileType == AEntryTile::StaticClass() && OtherTileClass == ARoadTile::StaticClass();

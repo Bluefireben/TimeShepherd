@@ -10,7 +10,7 @@ enum class ETaskType
 };
 
 class AVillager;
-class ATile;
+class ATileGridInterface;
 class AWorkBuilding;
 
 class GAMECORE_API FVillagerTask
@@ -21,7 +21,7 @@ public:
 
 	//Basic Info
 	AWorkBuilding* SourceBuilding;
-	ATile* TaskTile;
+	ATileGridInterface* TaskTile;
 	ETaskType TaskType;
 	uint8 AmountOfWorkersTotal;
 	TArray<AVillager*> CurrentWorkers;

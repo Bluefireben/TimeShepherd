@@ -1,7 +1,7 @@
 #pragma once
 #include "Enums/ConstructionEnums.h"
 #include "TileSpecificInfo.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
 #include "TileData.generated.h"
 
 class AGridHex;
@@ -22,8 +22,8 @@ class ASSETS_API UTileData : public UObject
 public:
 	UTileData();
 
-	UPROPERTY(EditAnywhere, NoClear)
-	TSubclassOf<ATile> TileType;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ATileGridInterface> TileType;
 
 	UPROPERTY(EditAnywhere)
 	TMap<ETerrainType, bool> LegalTerrains;

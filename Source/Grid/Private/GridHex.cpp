@@ -5,7 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
-#include "Tile.h"
+#include "TileGridInterface.h"
 #include "CommonUtil/CustomLogs.h"
 
 AGridHex::AGridHex()
@@ -32,7 +32,7 @@ void AGridHex::Init()
 	GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
 }
 
-void AGridHex::PlaceTile(ATile* NewTile)
+void AGridHex::PlaceTile(ATileGridInterface* NewTile)
 {
 	if (Tile) return; //TODO Debug LogError
 	Tile = NewTile;
@@ -50,7 +50,7 @@ void AGridHex::PlaceTile(ATile* NewTile)
 
 void AGridHex::RemoveTile()
 {
-	if (!Tile) return; //TODO Error 
+	if (!Tile) return; //TODO Error
 
 	for (const auto [NeighborPosition, NeighborPtr] : Tile->GetNeighbors())
 	{ //TODO This belongs in tile and not here
@@ -77,7 +77,7 @@ void AGridHex::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 }
 
-TSubclassOf<ATile> AGridHex::GetTileClass() const
+TSubclassOf<ATileGridInterface> AGridHex::GetTileClass() const
 {
 	return Tile ? Tile->StaticClass() : nullptr;
 }
@@ -93,7 +93,7 @@ AGridHex* AGridHex::GetNeighbor(const uint8 RelativePosition) const
 	return Neighbors[RelativePosition];
 }
 
-ATile* AGridHex::GetNeighborTile(const ERelativePosition RelativePosition) const
+ATileGridInterface* AGridHex::GetNeighborTile(const ERelativePosition RelativePosition) const
 {
 	const AGridHex* Neighbor = Neighbors[RelativePosition];
 	return Neighbor ? Neighbor->Tile : nullptr;
@@ -186,10 +186,4 @@ void AGridHex::ConnectWithHex(AGridHex* NewNeighbor, const ERelativePosition Its
 {
 	Neighbors[ItsRelativePosition] = NewNeighbor;
 	NewNeighbor->Neighbors[(ItsRelativePosition + 3) % 6] = this;
-}
-
-bool AGridHex::AddAffectingClockTower(const FGuid ClockTowerGuid)
-{
-	AffectingClockTowers.Add(ClockTowerGuid);
-	return AffectingClockTowers.Num() == 1;
 }

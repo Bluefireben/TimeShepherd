@@ -3,7 +3,7 @@
 class FTimeCrystal
 {
 public:
-	float SpeedOfTime;
+	float TimeFlow;
 	float MaxRange;
 	int Faces;
 };

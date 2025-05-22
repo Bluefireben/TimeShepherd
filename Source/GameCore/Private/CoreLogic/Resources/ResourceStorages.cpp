@@ -119,7 +119,7 @@ FStationaryResourceStorage::FStationaryResourceStorage()
 }
 
 FStationaryResourceStorage::FStationaryResourceStorage(const TArray<EResourceType>& AllowedResourceTypes,
-                                                       const float MaxWeight, const ATile* InStoragePosition) : FResourceStorage(
+                                                       const float MaxWeight, const ATileGridInterface* InStoragePosition) : FResourceStorage(
 	AllowedResourceTypes, MaxWeight)
 {
 	StoragePosition = InStoragePosition;

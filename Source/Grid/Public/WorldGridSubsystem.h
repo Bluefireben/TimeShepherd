@@ -10,12 +10,13 @@ struct GRID_API FHexGridArea
 {
 	FHexGridArea(AStaticMeshActor* InGridAreaRoot, const FIntVector2& InCenterIndex);
 
-	void Init(const FGuid ClockTowerGuid);
-
 	uint32 Radius;
 	FIntVector2 CenterIndex;
+	AGridHex* CenterHex;
 	TMap<FIntVector2, AGridHex*> Hexes;
 	AStaticMeshActor* GridAreaRoot;
+
+	AGridHex* operator[](const TArray<ERelativePosition>& DirectionsFromCenter) const;
 };
 
 namespace WorldConstants

@@ -9,11 +9,18 @@
 #include "Engine/World.h"
 #include "Construction/TileSystem/BuildingTile.h"
 
+void UConstructionManager::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+
+	BuildingFactory = GetWorld()->GetSubsystem<UBuildingFactory>();
+}
+
 UConstructionManager* UConstructionManager::GetConstructionManager(UCity* InCurrentCity)
 {
 	checkf(InCurrentCity, TEXT("ConstructionManager initialized with nullptr"))
 
-	if (!Instance)
+	if (!Instance) //TODO Remove
 	{
 		Instance = NewObject<UConstructionManager>();
 		Instance->AddToRoot();
@@ -47,9 +54,9 @@ void UConstructionManager::SelectConstructable(const EConstructableType Construc
 	AGridHex* HitHex;
 	FVector SpawnPos = FVector(0);
 	GetMouseLineTraceHit(HitHex, SpawnPos);
-	CurrentConstructableStub = FBuildingFactory::CreateStub(ConstructableType, City->GetWorld(), SpawnPos);
+	CurrentConstructableStub = BuildingFactory->CreateStub(ConstructableType, SpawnPos);
 	//TODO Fix Spawnpos to snap to grid?
-	CurrentCost = FBuildingFactory::GetBuildingCost(ConstructableType);
+	CurrentCost = BuildingFactory->GetBuildingCost(ConstructableType);
 	NeedsToTick = true;
 	PlayerController->bShowMouseCursor = false;
 }
@@ -78,47 +85,24 @@ void UConstructionManager::PlaceConstructable()
 
 	if (CurrentConstructableStub.IsA(ARoadStub::StaticClass())) //Road
 	{
-		const auto RoadTile = FBuildingFactory::CreateRoad(Cast<ARoadStub>(CurrentConstructableStub), City);
-		TArray<ATile*> Tiles = {RoadTile};
+		const auto RoadTile = BuildingFactory->CreateRoad(Cast<ARoadStub>(CurrentConstructableStub), City);
+		TArray<ATileGridInterface*> Tiles = {RoadTile};
 		CurrentConstructableStub->ConnectTiles(Tiles);
 		CurrentHexes[0]->PlaceTile(RoadTile);
+		City->RegisterRoad(RoadTile);
 	}
 	else //Building
 	{
-		const auto ConstructionSite = FBuildingFactory::PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
+		const auto ConstructionSite = BuildingFactory->PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
 				CurrentHexes, TopRight, City); //TODO Facing Direction
 
 		//Connect the Construction Site's Tiles to neighbors, where the building has a connection
 		auto Tiles = ConstructionSite->GetTiles();
 		//TODO CurrentConstructableStub->ConnectTiles(Tiles);
 		//TODO Figure out why ABuildingTile cannot be used in connectTiles, it is subclass of ATile, so no reason not to work
+		City->RegisterBuilding(ConstructionSite);
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such
-}
-
-void UConstructionManager::Tick(float DeltaTime)
-{
-	if (!NeedsToTick) return;
-	if (!CurrentConstructableStub)
-		LOG_RETURN(LogCycleConstruction, Warning, "Invalid ConstructableStub")
-	//CurrentBuildingAffordable = City->CanAfford(CurrentCost);
-	CurrentBuildingAffordable = true; //TODO Debug only
-	if (IsValidPlacement() && !WasValidLastTick)
-	{
-		WasValidLastTick = true;
-		CurrentConstructableStub->DisplayValidity(true);
-	}
-	else if (!IsValidPlacement() && WasValidLastTick)
-	{
-		WasValidLastTick = false;
-		CurrentConstructableStub->DisplayValidity(false);
-	}
-	HandleBuildingHovering();
-}
-
-TStatId UConstructionManager::GetStatId() const
-{
-	return UObject::GetStatID();
 }
 
 //----------------------------------- Private ----------------------------------------------

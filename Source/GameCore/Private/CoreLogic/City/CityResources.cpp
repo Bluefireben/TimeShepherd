@@ -1,7 +1,7 @@
 #include "CoreLogic/City/CityResources.h"
 #include "CoreLogic/City/City.h"
 #include "CoreMinimal.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 
 FCityResources::FCityResources()
@@ -55,16 +55,16 @@ bool FCityResources::CanAfford(const FResourcePackage& Cost) const
 	return true;
 }
 
-TArray<FResourceRetrievalTicket> FCityResources::RequestResources(ATile* SourcePosition, FResourcePackage& RequiredAmount)
+TArray<FResourceRetrievalTicket> FCityResources::RequestResources(ATileGridInterface* SourcePosition, FResourcePackage& RequiredAmount)
 {
 	TArray<FResourceRetrievalTicket> RetrievalTickets;
 	TMap<FStationaryResourceStorage*, uint16> DistanceMap;
 	for (const auto Storage : Sources)
 	{
-		if (auto Path = SourcePosition->FindPath(Storage->StoragePosition); !Path.IsEmpty())
+		/*if (auto Path = SourcePosition->FindPath(Storage->StoragePosition); !Path.IsEmpty())
 		{
 			DistanceMap.Add(Storage, Path.Pop()->GetRealPathLength(Path)); //TODO Get actual path length
-		}
+		} */ //TODO
 	}
 
 	DistanceMap.ValueSort([](const uint16 A, const uint16 B) { return A < B; });

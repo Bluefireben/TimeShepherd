@@ -1,12 +1,7 @@
 ﻿#pragma once
-#include "RotatableTileDataArray.h"
 #include "Chaos/Pair.h"
 #include "Enums/ConstructionEnums.h"
 #include "CommonUtil/CustomLogs.h"
-
-//TODO Rework this entire garbage, redistribute/delete typedefs
-typedef uint16 PossibleGridSize;
-typedef UE::Math::TVector2<uint8> FBuildingBounds;
 
 class FConstructionUtility
 {

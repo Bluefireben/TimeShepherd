@@ -7,12 +7,14 @@
 
 ARoadTile::ARoadTile()
 {
-	CreateDefaultSubobject<USceneComponent>("Root");
+	RootComponent = CreateDefaultSubobject<USceneComponent>("Root");
 	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("StaticMeshComponent");
+	MeshComponent->SetupAttachment(RootComponent);
 	PreviewMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("PreviewMeshComponent");
+	PreviewMeshComponent->SetupAttachment(RootComponent);
 }
 
-bool ARoadTile::CanConnect(const TSubclassOf<ATile> OtherTileClass, const ERelativePosition RelativePosition)
+bool ARoadTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, const ERelativePosition RelativePosition)
 {
 	return OtherTileClass == ARoadTile::StaticClass() || OtherTileClass == AEntryTile::StaticClass();
 }
@@ -30,9 +32,8 @@ void ARoadTile::AddNeighborPreview(const ERelativePosition RelativePosition)
 	PreviewMeshComponent->SetVisibility(true);
 }
 
-void ARoadTile::HandleConnectionLogic(ATile* OtherTile, ERelativePosition RelativePosition)
+void ARoadTile::HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePosition RelativePosition)
 {
-	//TODO _
 	auto [RoadType, Rotation, _] = FConstructionUtility::GetRoadTypeAndRotation(
 		GetNeighbourConnectionsMap(), FMath::RoundToInt(GetActorRotation().Roll));
 	const auto NewMesh = UAssetDatabase::GetRoadTypeMesh(RoadType, EMeshType::Final);
@@ -52,17 +53,12 @@ void ARoadTile::RemoveNeighborPreview() const
 	PreviewMeshComponent->SetVisibility(false);
 }
 
-TArray<const ATile*> ARoadTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
+TArray<const ATileGridInterface*> ARoadTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
 {
 	checkf(RoutingTable.Contains(TargetBuilding), TEXT("Target Building is not reachable from Tile"))
 	auto RemainingPath = RoutingTable[TargetBuilding].Key->ResolvePath(TargetBuilding);
 	RemainingPath.Push(this);
 	return RemainingPath;
-}
-
-float ARoadTile::GetTimeMultiplier()
-{
-	return SpeedOfTime;
 }
 
 uint8 ARoadTile::GetNeighbourConnectionsMap()

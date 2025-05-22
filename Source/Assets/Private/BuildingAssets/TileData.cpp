@@ -1,5 +1,5 @@
 ﻿#include "BuildingAssets/TileData.h"
-
+#include "TileGridInterface.h"
 #include "CommonUtil/CustomLogs.h"
 #include "GridHex.h"
 

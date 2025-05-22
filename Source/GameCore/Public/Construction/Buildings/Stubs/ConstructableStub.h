@@ -19,13 +19,13 @@ struct FModifiedTile
 	{
 	}
 
-	FModifiedTile(ATile* InModifiedTile, const uint8 InTileIndexAdjacentTo, const ERelativePosition InPosition) :
+	FModifiedTile(ATileGridInterface* InModifiedTile, const uint8 InTileIndexAdjacentTo, const ERelativePosition InPosition) :
 		ModifiedTile(InModifiedTile), TileIndexAdjacentTo(InTileIndexAdjacentTo), Position(InPosition)
 	{
 	}
 
 	UPROPERTY()
-	ATile* ModifiedTile;
+	ATileGridInterface* ModifiedTile;
 
 	uint8 TileIndexAdjacentTo;
 	ERelativePosition Position;
@@ -51,7 +51,7 @@ public:
 		AConstructableStub::GetInvalidHexes(), return {};);
 
 	virtual void UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewPositionValid);
-	virtual void ConnectTiles(TArray<ATile*>& ConstructableTiles) PURE_VIRTUAL(AConstructableStub::ConnectTiles()); //TODO const Ref?
+	virtual void ConnectTiles(TArray<ATileGridInterface*>& ConstructableTiles) PURE_VIRTUAL(AConstructableStub::ConnectTiles()); //TODO const Ref?
 	virtual void Rotate(ERotationDirection RotationDirection) PURE_VIRTUAL(AConstructableStub::RotateTiles());
 
 	UConstructableData* GetConstructableData() const { return ConstructableData; }

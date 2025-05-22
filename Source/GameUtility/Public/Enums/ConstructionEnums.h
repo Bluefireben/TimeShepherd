@@ -18,7 +18,7 @@ UENUM(BlueprintType, Blueprintable)
 enum class EConstructableType : uint8
 {
 	Uninitialized,
-
+	ClockTower,
 	Road,
 	//Producers
 	GoldMine,

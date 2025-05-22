@@ -1,24 +1,25 @@
 #include "CoreLogic/City/Pathfinding.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
 
-TArray<ATile*> FPathfinding::GetPath(ATile* Start, const ATile* Target)
+TArray<ATileGridInterface*> FPathfinding::GetPath(ATileGridInterface* Start, const ATileGridInterface* Target)
 {
+/*
 	FlushGrid(Start);
 
-	TArray<ATile*> ToSearch = {};
-	ToSearch.HeapPush(Start, [](const ATile& A, const ATile& B) { return A < B; });
+	TArray<ATileGridInterface*> ToSearch = {};
+	ToSearch.HeapPush(Start, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
 
-	auto Processed = TSet<ATile*>();
+	auto Processed = TSet<ATileGridInterface*>();
 
-	ATile* CurrentTile;
+	ATileGridInterface* CurrentTile;
 	while (!ToSearch.IsEmpty())
 	{
-		ToSearch.HeapPop(CurrentTile, [](const ATile& A, const ATile& B) { return A < B; });
+		ToSearch.HeapPop(CurrentTile, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
 		Processed.Add(CurrentTile);
 
 		if (CurrentTile == Target)
 		{
-			TArray<ATile*> ReturnPath;
+			TArray<ATileGridInterface*> ReturnPath;
 			CurrentTile->GetPath(ReturnPath);
 			return ReturnPath;
 		}
@@ -39,17 +40,18 @@ TArray<ATile*> FPathfinding::GetPath(ATile* Start, const ATile* Target)
 					const auto NeighborLoc = Neighbor->GetActorLocation();
 					const auto TargetLoc = Target->GetActorLocation();
 					Neighbor->SetH(FMath::Abs(TargetLoc.X - NeighborLoc.X) + FMath::Abs(TargetLoc.Y - NeighborLoc.Y));
-					ToSearch.HeapPush(Neighbor, [](const ATile& A, const ATile& B) { return A < B; });
+					ToSearch.HeapPush(Neighbor, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
 				}
 			}
 		}
 	}
+	*/
 
-	return TArray<ATile*>();
+	return TArray<ATileGridInterface*>();
 }
 
-void FPathfinding::FlushGrid(ATile* StartTile)
+void FPathfinding::FlushGrid(ATileGridInterface* StartTile)
 {
-	TArray<ATile*> FlushedTiles;
-	StartTile->Flush(FlushedTiles);
+	TArray<ATileGridInterface*> FlushedTiles;
+	//StartTile->Flush(FlushedTiles);
 }

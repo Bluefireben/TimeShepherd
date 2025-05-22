@@ -13,16 +13,17 @@ class UCity;
 
 
 UCLASS(BlueprintType)
-class GAMECORE_API UConstructionManager : public UObject, public FTickableGameObject
+class GAMECORE_API UConstructionManager : public UWorldSubsystem
 {
 	GENERATED_BODY()
 
 public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
 	/**
 	 * @brief Calibrates the ConstructionManager for the chosen City
 	 * @return A pointer to the ready to work manager
 	 */
-
 	UFUNCTION(BlueprintCallable)
 	static UConstructionManager* GetConstructionManager(UCity* InCurrentCity);
 
@@ -49,10 +50,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void PlaceConstructable();
 
-	virtual void Tick(float DeltaTime) override;
-	virtual TStatId GetStatId() const override;
-
 private:
+	UPROPERTY()
+	UBuildingFactory* BuildingFactory;
+
 	//Internal Setup
 	UConstructionManager();
 	inline static TObjectPtr<UConstructionManager> Instance = nullptr; //TODO Create ConstructionManager Instances for each city -> store settings

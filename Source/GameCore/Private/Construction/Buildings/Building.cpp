@@ -82,6 +82,11 @@ void ABuilding::Destroy()
 	//TODO Implement
 }
 
+void ABuilding::SetActive(const bool InActive)
+{
+	Active = InActive; //TODO?
+}
+
 // Called every frame
 void ABuilding::Tick(const float DeltaSeconds)
 {

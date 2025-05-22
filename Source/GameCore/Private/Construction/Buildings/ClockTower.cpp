@@ -1,5 +1,8 @@
 #include "Construction/Buildings/ClockTower.h"
 
+#include "Construction/TileSystem/BuildingTile.h"
+#include "Construction/TileSystem/EntryTile.h"
+
 FDistanceCategory FDistanceCategory::GetNextCategory()
 {
 	TArray<AGridHex*> NextCategoryHexes;
@@ -19,7 +22,7 @@ FDistanceCategory FDistanceCategory::GetNextCategory()
 
 AClockTower::AClockTower()
 {
-	
+
 }
 
 void AClockTower::SetClockCoreSlots(const int NewSlotAmount)
@@ -36,27 +39,29 @@ void AClockTower::SelectClockCore(AClockCore* ClockCore, const int Index, const 
 	ApplyClockCore(ClockCore, PercentUsage);
 }
 
-void AClockTower::SubscribeToOnSpeedOfTimeChanged(const TMulticastDelegate<void(const FGuid, const float)>::FDelegate&& Delegate)
-{
-	OnSpeedOfTimeChanged.Add(Delegate);
-}
-
 void AClockTower::ApplyClockCore(const AClockCore* ClockCore, const uint8 TargetRange)
 {
 	const auto OldRange = ClockCore->CurRange;
-	if(TargetRange < OldRange)
+	if(TargetRange < OldRange) //Decrease Range
 	{
 		for (auto CurRange = TargetRange + 1; CurRange <= OldRange; CurRange++)
 		{
-			//TODO ?
+			for (const auto TimeComponent : DistanceCategories[CurRange].TimeComponents)
+			{
+				TimeComponent->RemoveClockCore(ClockCore->GetTimeFlow());
+			}
 		}
-	} else
+	} else //Increase Range
 	{
 		for (auto CurRange = OldRange; CurRange <= TargetRange; CurRange++)
 		{
-			//TODO
+			for (const auto TimeComponent : DistanceCategories[CurRange].TimeComponents)
+			{
+				TimeComponent->AddClockCore(ClockCore->GetTimeFlow());
+			}
 		}
 	}
+	//TODO Visuals
 }
 
 void AClockTower::Pray(const uint16 Belief)
@@ -66,9 +71,48 @@ void AClockTower::Pray(const uint16 Belief)
 
 void AClockTower::BeginDestroy()
 {
-	HexDistances.Empty();
-	
+	DistanceCategories.Empty();
+
 	Super::BeginDestroy();
+}
+
+TArray<ABuildingTile*> AClockTower::GetEntryPoints() const
+{
+	TArray<ABuildingTile*> EntryPoints;
+	for (const auto Tile : Tiles)
+	{
+		if (!Tile->IsA(AEntryTile::StaticClass())) continue;
+		EntryPoints.Add(Tile);
+	}
+	return EntryPoints;
+}
+
+void AClockTower::RegisterTimeComponent(UTimeComponent* ObjectTimeComponent, TArray<AGridHex*> ObjectHexes)
+{
+	auto FurthestDistance = 0;
+	for (uint8 Distance = 0; Distance < DistanceCategories.Num(); Distance++)
+	{
+		if (ObjectHexes.Num() == 0) break;
+		const auto DistanceCategory = DistanceCategories[Distance];
+		for (int HexIndex = 0; HexIndex < ObjectHexes.Num(); HexIndex++)
+		{
+			if (!DistanceCategory.Hexes.Contains(ObjectHexes[HexIndex])) continue;
+			if (FurthestDistance < Distance) FurthestDistance = Distance;
+			ObjectHexes.RemoveAt(HexIndex);
+			HexIndex--;
+		}
+	}
+	DistanceCategories[FurthestDistance].TimeComponents.Add(ObjectTimeComponent);
+}
+
+void AClockTower::SweepSetActive()
+{
+	auto ParsedNodes = TArray<ATileGridInterface*>();
+
+	for (auto Tile : Tiles)
+	{
+		//TODO Sweep, pathfinding utility?
+	}
 }
 
 
@@ -86,9 +130,8 @@ void AClockTower::InitHexDistances(const uint8 Range)
 
 void AClockTower::UpdateHexDistances(const uint8 NewRange)
 {
-	const auto MaxCachedRange = (*HexDistances.end().operator--()).Key; //TODO Test
-	for (auto CurRange = MaxCachedRange; CurRange < NewRange; CurRange++)
+	for (auto CurRange = DistanceCategories.Num() - 1; CurRange < NewRange; CurRange++)
 	{
-		HexDistances.Add(CurRange + 1, HexDistances[CurRange].GetNextCategory());
+		DistanceCategories.Add(DistanceCategories[CurRange].GetNextCategory());
 	}
 }

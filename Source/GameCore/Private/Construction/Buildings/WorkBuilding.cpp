@@ -43,7 +43,7 @@ void AWorkBuilding::SelectTask(FVillagerTask* Task)
 void AWorkBuilding::RecalculateEfficiency()
 {
 	const float VillagerMultiplier = TotalVillagerSpace == 0 ? 1 : Villagers.Num() / TotalVillagerSpace;
-	CurrentEfficiency = VillagerMultiplier * SpeedOfTime;
+	//CurrentEfficiency = VillagerMultiplier * SpeedOfTime;
 }
 
 

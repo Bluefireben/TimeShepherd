@@ -1,6 +1,6 @@
 ﻿#include "Construction/TileSystem/WallTile.h"
 
-bool AWallTile::CanConnect(const TSubclassOf<ATile> OtherTileClass, const ERelativePosition RelativePosition)
+bool AWallTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, const ERelativePosition RelativePosition)
 {
 	return false;
 }
@@ -15,7 +15,7 @@ void AWallTile::RemoveNeighborPreview() const
 	unimplemented()
 }
 
-void AWallTile::HandleConnectionLogic(ATile* OtherTile, ERelativePosition RelativePosition)
+void AWallTile::HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePosition RelativePosition)
 {
 	unimplemented()
 }

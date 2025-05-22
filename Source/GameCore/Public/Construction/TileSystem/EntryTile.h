@@ -18,13 +18,13 @@ class GAMECORE_API AEntryTile : public ABuildingTile
 public:
 	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
 
-	virtual bool CanConnect(const TSubclassOf<ATile> OtherTileClass, ERelativePosition RelativePosition) override;
+	virtual bool CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, ERelativePosition RelativePosition) override;
 	virtual void AddNeighborPreview(ERelativePosition RelativePosition) override;
-	virtual void HandleConnectionLogic(ATile* OtherTile, ERelativePosition RelativePosition) override;
+	virtual void HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePosition RelativePosition) override;
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Entry; }
 
-	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
+	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
 	//FORCEINLINE bool Enter(AVillager* Villager) const {return Building->Enter(Villager);};
 private:

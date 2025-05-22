@@ -10,3 +10,8 @@ void AClockCore::Init(const FTimeCrystal& InTimeCrystal)
 	TimeCrystal = InTimeCrystal;
 	MaxRange = TimeCrystal.MaxRange;
 }
+
+const float* AClockCore::GetTimeFlow() const
+{
+	return &TimeCrystal.TimeFlow;
+}

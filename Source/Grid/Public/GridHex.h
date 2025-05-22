@@ -8,7 +8,7 @@
 
 
 class AClockTower;
-class ATile;
+class ATileGridInterface;
 
 UENUM()
 enum class EPositionInHex : uint8
@@ -51,31 +51,24 @@ public:
 	virtual void Init();
 
 	//Construction
-	void PlaceTile(ATile* NewTile);
+	void PlaceTile(ATileGridInterface* NewTile);
 	void RemoveTile();
 	virtual void SetTerrainType(const ETerrainType NewType) { TerrainType = NewType; }
 
 	//Getters
 	FORCEINLINE bool IsEmpty() const { return !Tile; }
 	FORCEINLINE ETerrainType GetTerrainType() const { return TerrainType; }
-	FORCEINLINE ATile* GetTile() const { return Tile; }
-	TSubclassOf<ATile> GetTileClass() const;
+	FORCEINLINE ATileGridInterface* GetTile() const { return Tile; }
+	TSubclassOf<ATileGridInterface> GetTileClass() const;
 	//AGridSquare* GetNeighbor(ERelativePosition RelativePosition) const; Deprecated
 	AGridHex* GetNeighbor(const uint8 RelativePosition) const;
-	ATile* GetNeighborTile(ERelativePosition RelativePosition) const;
+	ATileGridInterface* GetNeighborTile(ERelativePosition RelativePosition) const;
 
 	FVector GetNodeWorldPosition(const EPositionInHex NodePosition) const;
 	FVector GetNodeWorldPosition(const EPositionInHex NodePosition, const ERelativePosition ShiftedOriginPosition) const;
 
 	//Adds the NewNeighbor to own Neighbors and adds itself to the NewNeighbor's Neighbors
 	void ConnectWithHex(AGridHex* NewNeighbor, const ERelativePosition ItsRelativePosition);
-
-	/**
-	 *
-	 * @param ClockTowerGuid
-	 * @return Whether the [ClockTowerGuid] is the first ClockTower affecting this GridSquare
-	 */
-	bool AddAffectingClockTower(const FGuid ClockTowerGuid);
 
 protected:
 	// Called when the game starts
@@ -84,12 +77,10 @@ protected:
 
 private:
 	UPROPERTY()
-	ATile* Tile;
+	ATileGridInterface* Tile;
 	UPROPERTY()
 	ETerrainType TerrainType;
 	TStaticArray<AGridHex*, 6> Neighbors;
-
-	TArray<FGuid> AffectingClockTowers;
 
 	void RemoveTileNeighbor(ERelativePosition TilePosition) const;
 

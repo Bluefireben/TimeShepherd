@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Tile.h"
+#include "TileGridInterface.h"
 
 //TODO Move into common utility
 enum class EDirection
@@ -16,13 +16,13 @@ class FVillagerBehaviour
 public:
 	FVillagerBehaviour();
 
-	FORCEINLINE void SetPath(const TArray<ATile*> Path) { CurrentPath = Path; }
+	FORCEINLINE void SetPath(const TArray<ATileGridInterface*> Path) { CurrentPath = Path; }
 
 private:
-	TArray<TObjectPtr<ATile>> CurrentPath;
+	TArray<TObjectPtr<ATileGridInterface>> CurrentPath;
 
 	EDirection LastDirection;
-	TObjectPtr<ATile> CurrentTile;
+	TObjectPtr<ATileGridInterface> CurrentTile;
 	FVector NextPathNodePosition;
 	float CurrentSpeed;
 

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
 #include "BuildingAssets/TileSpecificInfo.h"
 #include "Construction/Buildings/Building.h"
 #include "BuildingTile.generated.h"
@@ -12,7 +12,7 @@ class UTileData;
 class ABuilding;
 
 UCLASS(Abstract)
-class ABuildingTile : public ATile
+class ABuildingTile : public ATileGridInterface
 {
 	GENERATED_BODY()
 
@@ -28,12 +28,12 @@ public:
 	virtual void RemoveNeighborPreview() const override {} //TODO
 	FORCEINLINE ABuilding* GetBuilding() const { return Building; }
 
-	virtual TArray<const ATile*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
+	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
+	virtual void SetActive(bool InActive) override;
 protected:
 	//For property access in subclasses
 	ERelativePosition GetFacingDirection() const {return Building->FacingDirection;}
-	
+
 private:
-	virtual float GetTimeMultiplier() override;
 };

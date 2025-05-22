@@ -4,12 +4,12 @@
 #include "CoreLogic/Villagers/VillagerBehaviour.h"
 #include "CoreLogic/Villagers/VillagerProperties.h"
 #include "CoreLogic/Villagers/VillagerTask.h"
-#include "Construction/Interfaces/AffectedByTime.h"
+#include "Construction/Interfaces/TimeComponent.h"
 #include "Villager.generated.h"
 
 
 UCLASS(Blueprintable)
-class GAMECORE_API AVillager final : public APawn, public ISelectable, public IAffectedByTime
+class GAMECORE_API AVillager final : public APawn, public ISelectable
 {
 	GENERATED_BODY()
 
@@ -19,10 +19,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual UUIData* GetInfo() override;
 
-	FORCEINLINE ATile* GetCurrentTile() const { return CurrentTile; }
+	FORCEINLINE ATileGridInterface* GetCurrentTile() const { return CurrentTile; }
 
 	//Task Management
-	void ForceAssignTask(const FVillagerTask& Task, const TArray<ATile*>& Path);
+	void ForceAssignTask(const FVillagerTask& Task, const TArray<ATileGridInterface*>& Path);
 	void TaskComplete();
 
 	void IncreaseFrustration(const uint16 Amount);
@@ -38,9 +38,9 @@ private:
 
 	//Pathfinding
 	UPROPERTY()
-	TArray<TObjectPtr<ATile>> CurrentPath; //Stack of PathTiles (final target is first entry)
+	TArray<TObjectPtr<ATileGridInterface>> CurrentPath; //Stack of PathTiles (final target is first entry)
 	UPROPERTY()
-	TObjectPtr<ATile> CurrentTile;
+	TObjectPtr<ATileGridInterface> CurrentTile;
 	FVector CurrentTargetPos; // 2 * CurrentPath.Pop() - CurLocation = next tileborder (if curloc is tileborder)
 
 	//Task Management
@@ -56,7 +56,7 @@ private:
 	bool IsSleeping;
 
 	void MoveTowards(FVector Target, float DeltaTime);
-	void VerifyPath(ATile* RemovedTile);
+	void VerifyPath(ATileGridInterface* RemovedTile);
 	virtual void Tick(const float DeltaSeconds) override;
 };
 

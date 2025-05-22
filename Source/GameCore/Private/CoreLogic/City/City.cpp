@@ -1,6 +1,7 @@
 #include "CoreLogic/City/City.h"
 #include "Construction/ConstructionManager.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
+#include "Construction/TileSystem/BuildingTile.h"
 #include "CoreLogic/Villagers/Villager.h"
 
 
@@ -9,7 +10,21 @@ UCity::UCity()
 	CityCouncil = FCouncil();
 }
 
-TTuple<FVillagerTask, TArray<ATile*>> UCity::GetTask(AVillager* Villager)
+void UCity::Init(AClockTower* ClockTower)
+{
+	CityClockTower = ClockTower;
+}
+
+void UCity::RegisterBuilding(const ABuildingBase* Building)
+{
+	CityClockTower->RegisterTimeComponent(Building->GetAffectedByTimeComponent(), Building->GetHexes());
+}
+
+void UCity::RegisterRoad(const ARoadTile* Road)
+{
+}
+
+TTuple<FVillagerTask, TArray<ATileGridInterface*>> UCity::GetTask(AVillager* Villager)
 {
 	TArray<FVillagerTask> RelevantTasks;
 	for (auto [Key, Value] : Tasks)
@@ -22,7 +37,7 @@ TTuple<FVillagerTask, TArray<ATile*>> UCity::GetTask(AVillager* Villager)
 
 	if (RelevantTasks.Num() == 0)
 	{
-		return {FVillagerTask(), TArray<ATile*>()}; //TODO Get Random path for idling
+		return {FVillagerTask(), TArray<ATileGridInterface*>()}; //TODO Get Random path for idling
 	}
 
 	auto RoutingTable = BreadthFirstSearch(Villager->GetCurrentTile(), RelevantTasks, Villager->GetWeightCarried());
@@ -42,6 +57,12 @@ TTuple<FVillagerTask, TArray<ATile*>> UCity::GetTask(AVillager* Villager)
 	auto TaskToAssign = TaskPriorityMap.Array()[0].Key; //TODO Find better way
 	Tasks[TaskToAssign]--;
 	return {TaskToAssign, RoutingTable[TaskToAssign].Key};
+}
+
+void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
+{
+	//TODO Increase performance as required
+
 }
 
 void UCity::UpdateFaith(const AVillager* Villager, const uint32 NewAmount)
@@ -109,27 +130,28 @@ void UCity::UpdateTickBasedProperties()
 	AvgHappiness = HappinessSum / Inhabitants.Num();
 }
 
-TMap<FVillagerTask, TTuple<TArray<ATile*>, uint32>> UCity::BreadthFirstSearch(ATile* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight)
+TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>> UCity::BreadthFirstSearch(ATileGridInterface* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight)
 {
-	auto RoutingTable = TMap<FVillagerTask, TTuple<TArray<ATile*>, uint32>>();
-	TArray<ATile*> TargetTiles;
+	auto RoutingTable = TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>>();
+	TArray<ATileGridInterface*> TargetTiles;
 	for (auto Task : AvailableTasks)
 	{
 		TargetTiles.Add(Task.TaskTile);
 	}
 
-	TArray<ATile*> ProcessingHeap = {};
-	ProcessingHeap.HeapPush(StartTile, [](const ATile& A, const ATile& B) { return A < B; });
-	TArray<ATile*> ProcessedTiles;
+	TArray<ATileGridInterface*> ProcessingHeap = {};
+	ProcessingHeap.HeapPush(StartTile, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
+	TArray<ATileGridInterface*> ProcessedTiles;
 
-	ATile* CurrentTile;
+	/* TODO
+	ATileGridInterface* CurrentTile;
 	while (!ProcessingHeap.IsEmpty())
 	{
-		ProcessingHeap.HeapPop(CurrentTile, [](const ATile& A, const ATile& B) { return A < B; });
+		ProcessingHeap.HeapPop(CurrentTile, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
 		if (TargetTiles.Contains(CurrentTile))
 		{
 			TargetTiles.Remove(CurrentTile);
-			auto Path = TArray<ATile*>();
+			auto Path = TArray<ATileGridInterface*>();
 			CurrentTile->GetPath(Path),
 				RoutingTable.Add(FVillagerTask(), {Path, CurrentTile->GetG()}); //TODO Map tiles to tasks
 			if (TargetTiles.IsEmpty()) break;
@@ -147,11 +169,12 @@ TMap<FVillagerTask, TTuple<TArray<ATile*>, uint32>> UCity::BreadthFirstSearch(AT
 			}
 
 			Neighbor->SetG(NewNeighborG);
-			ProcessingHeap.HeapPush(Neighbor, [](const ATile& A, const ATile& B) { return A < B; });
+			ProcessingHeap.HeapPush(Neighbor, [](const ATileGridInterface& A, const ATileGridInterface& B) { return A < B; });
 		}
 
 		ProcessedTiles.Add(CurrentTile);
 	}
+	*/
 
 	return RoutingTable;
 }

@@ -1,8 +1,7 @@
 ﻿#pragma once
 #include "ConstructableStub.h"
-#include "Construction/Util/RotatableTileDataArray.h"
 #include "Enums/Enums.h"
-#include "Tile.h"
+#include "TileGridInterface.h"
 #include "Construction/Util/ConstructionUtility.h"
 #include "RoadStub.generated.h"
 
@@ -23,7 +22,7 @@ public:
 	virtual TArray<AGridHex*> GetInvalidHexes(const TArray<AGridHex*>& Hexes) const override;
 	virtual void Rotate(ERotationDirection RotationDirection) override;
 	virtual void UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewPositionValid) override;
-	virtual void ConnectTiles(TArray<ATile*>& ConstructableTiles) override;
+	virtual void ConnectTiles(TArray<ATileGridInterface*>& ConstructableTiles) override;
 	virtual EPositionInHex GetCenterPositionType() const override;
 
 private:

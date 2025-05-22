@@ -1,7 +1,7 @@
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 #include "CoreLogic/Resources/ResourceStorages.h"
 
-FResourceRetrievalTicket::FResourceRetrievalTicket(const ATile* InStoragePosition, FResourcePackage InRetrievableAmount,
+FResourceRetrievalTicket::FResourceRetrievalTicket(const ATileGridInterface* InStoragePosition, FResourcePackage InRetrievableAmount,
 									                 FStationaryResourceStorage* InSource) : RemainingAmount(InRetrievableAmount)
 {
 	//TODO ! Not CopyAssignable anymore due to reference property !
@@ -27,7 +27,7 @@ void FResourceRetrievalTicket::DeleteResources() const
 	RemainingAmount.Empty();
 }
 
-const ATile* FResourceRetrievalTicket::GetTargetTile() const
+const ATileGridInterface* FResourceRetrievalTicket::GetTargetTile() const
 {
 	return StoragePosition;
 }

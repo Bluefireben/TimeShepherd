@@ -3,7 +3,6 @@
 #pragma once
 #include "ConstructableStub.h"
 #include "Construction/Util/ConstructionUtility.h"
-#include "Construction/Util/RotatableTileDataArray.h"
 #include "CoreMinimal.h"
 #include "BuildingStub.generated.h"
 

@@ -9,8 +9,6 @@
 #include "GameFramework/Actor.h"
 #include "Engine/StaticMesh.h"
 
-#include "Construction/Interfaces/AffectedByTime.h"
-
 #include "Building.generated.h"
 
 class ABuildingTile;
@@ -46,6 +44,7 @@ public:
 	FORCEINLINE UCity* GetCorrespondingCity() const { return City; }
 	void AddNeighbor(const ERelativePosition NeighborPosition, const ARoadTile* Neighbor);
 	virtual void Destroy();
+	void SetActive(const bool InActive);
 
 protected:
 	bool Active;

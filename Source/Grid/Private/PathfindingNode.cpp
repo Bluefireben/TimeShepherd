@@ -3,7 +3,7 @@
 
 #include "PathfindingNode.h"
 
-TArray<ATile*> IPathfindingNode::GetPath(const IPathfindingNode* Target) const
+TArray<ATileGridInterface*> IPathfindingNode::GetPath(const IPathfindingNode* Target) const
 {
 	if(!RoutingTable.Contains(Target)) return {};
 	return RoutingTable[Target];

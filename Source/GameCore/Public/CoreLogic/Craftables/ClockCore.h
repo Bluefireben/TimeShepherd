@@ -15,6 +15,7 @@ public:
 	AClockCore();
 
 	void Init(const FTimeCrystal& InTimeCrystal);
+	const float* GetTimeFlow() const;
 
 private:
 	FTimeCrystal TimeCrystal; //TODO UObjectPtr

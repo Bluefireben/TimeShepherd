@@ -12,7 +12,7 @@
 struct FResourceRetrievalTicket;
 class UConstructionManager;
 class AClockTower;
-class ATile;
+class ATileGridInterface;
 class AVillager;
 
 UCLASS(Blueprintable)
@@ -23,6 +23,10 @@ class GAMECORE_API UCity final : public UObject
 	//Depends on the implementation of the procedural generation
 public:
 	UCity();
+	void Init(AClockTower* ClockTower);
+
+	void RegisterBuilding(const ABuildingBase* Building);
+	void RegisterRoad(const ARoadTile* Road);
 
 	//Tasks
 
@@ -40,7 +44,7 @@ public:
 
 	//Resource Management
 	bool CanAfford(const FResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
-	FORCEINLINE TArray<FResourceRetrievalTicket> RequestResources(ATile* SourcePosition, FResourcePackage& RequiredAmount)
+	FORCEINLINE TArray<FResourceRetrievalTicket> RequestResources(ATileGridInterface* SourcePosition, FResourcePackage& RequiredAmount)
 	{
 		return CityResources.RequestResources(SourcePosition, RequiredAmount);
 	}
@@ -51,21 +55,25 @@ public:
 	 * @brief Calculates the task with the highest priority concerning this villager and assigns him to the task, does NOT set the villager's values however
 	 * @return A Tuple consisting of the assigned task and the path leading to it from the villager's current square
 	 */
-	TTuple<FVillagerTask, TArray<ATile*>> GetTask(AVillager* Villager);
+	TTuple<FVillagerTask, TArray<ATileGridInterface*>> GetTask(AVillager* Villager);
+
+	void OnRemoveRoad(const ARoadTile* RoadTile);
 
 private:
 	FCouncil CityCouncil;
 
 	UPROPERTY()
-	TArray<TObjectPtr<ATile>> CityTiles;
+	TArray<TObjectPtr<ATileGridInterface>> CityTiles;
 	UPROPERTY()
 	TArray<ABuilding*> CityBuildings;
-
 	TMap<FVillagerTask, uint8> Tasks;
+	UPROPERTY()
 	TArray<AVillager*> Inhabitants;
 	FCityResources CityResources;
 	UPROPERTY()
-	TObjectPtr<AClockTower> CityClock;
+	TObjectPtr<AClockTower> CityClockTower;
+	UPROPERTY()
+	TObjectPtr<AClockTower> PrimaryClockTower;
 
 	//Stat Display Properties
 	UPROPERTY()
@@ -92,7 +100,7 @@ private:
 	 * @brief Calculates a "RoutingTable" for the given tasks
 	 * @return A Map containing a matching of Tasks to their respective paths and pathlengths
 	 */
-	static TMap<FVillagerTask, TTuple<TArray<ATile*>, uint32>> BreadthFirstSearch(ATile* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight);
+	static TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>> BreadthFirstSearch(ATileGridInterface* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight);
 
 
 	/**

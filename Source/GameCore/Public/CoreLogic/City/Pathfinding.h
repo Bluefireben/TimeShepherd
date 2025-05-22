@@ -1,6 +1,6 @@
 #pragma once
 
-class ATile;
+class ATileGridInterface;
 class AWorkBuilding;
 
 class FPathfinding
@@ -10,7 +10,7 @@ public:
  * @brief Calculates a path between two tiles using A*. If no path is found an empty array is returned
  * @return The Path as a stack, with the next tile on top and the final tile (the [End] tile) on bottom
  */
-	static TArray<ATile*> GetPath(ATile* Start, const ATile* Target);
+	static TArray<ATileGridInterface*> GetPath(ATileGridInterface* Start, const ATileGridInterface* Target);
 	/**
 	 *
 	 * @param Start WorkBuilding to start searching from
@@ -21,5 +21,5 @@ public:
 
 private:
 	//Resets the G and H Values of all Tiles reachable from the StartTile
-	static void FlushGrid(ATile* StartTile);
+	static void FlushGrid(ATileGridInterface* StartTile);
 };

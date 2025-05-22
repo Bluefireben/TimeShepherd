@@ -50,7 +50,7 @@ void AConstructionSite::PlaceBuilding()
 	{
 		Hex->RemoveTile(); //Cleanup own tiles
 	}
-	FBuildingFactory::PlaceBuilding(BuildingData, Hexes,Hexes[0]->GetNodeWorldPosition
+	GetWorld()->GetSubsystem<UBuildingFactory>()->PlaceBuilding(BuildingData, Hexes,Hexes[0]->GetNodeWorldPosition
 		(BuildingData->CenterPositionType), City, FacingDirection);
 
 	Destroy();

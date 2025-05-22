@@ -2,9 +2,8 @@
 #include "Engine/StaticMesh.h"
 
 #include "Enums/PositionalEnums.h"
+#include "TileGridInterface.h"
 #include "TileSpecificInfo.generated.h"
-
-class ATile;
 
 UENUM()
 enum class EConnectionPieceType : uint8
@@ -26,7 +25,7 @@ class ASSETS_API UAllowedTilesToPlaceOnInformation : public UOptionalTileData
 	GENERATED_BODY()
 public:
 	UPROPERTY(EditAnywhere)
-	TArray<TSubclassOf<ATile>> AllowedTilesToPlaceOn; //Add other special conditions if needed
+	TArray<TSubclassOf<ATileGridInterface>> AllowedTilesToPlaceOn; //Add other special conditions if needed
 };
 
 UCLASS(Within="TileData")
@@ -40,7 +39,7 @@ public:
 	EConnectionPieceType ConnectionPieceType;
 	UPROPERTY()
 	TObjectPtr<UStaticMesh> ConnectionPieceMesh;
-	
+
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 };
 

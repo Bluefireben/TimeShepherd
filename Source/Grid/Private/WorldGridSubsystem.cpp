@@ -14,14 +14,17 @@ FHexGridArea::FHexGridArea(AStaticMeshActor* InGridAreaRoot, const FIntVector2& 
 	GridAreaRoot = InGridAreaRoot;
 	CenterIndex = InCenterIndex;
 	Radius = 0;
+	CenterHex = nullptr;
 }
 
-void FHexGridArea::Init(const FGuid ClockTowerGuid)
+AGridHex* FHexGridArea::operator[](const TArray<ERelativePosition>& DirectionsFromCenter) const
 {
-	for (auto [Position, GridHex] : Hexes)
+	auto CurHex = CenterHex;
+	for (const auto Direction : DirectionsFromCenter)
 	{
-		GridHex->AddAffectingClockTower(ClockTowerGuid);
+		CurHex = CurHex->GetNeighbor(Direction);
 	}
+	return CurHex;
 }
 
 void UWorldGridSubsystem::OnWorldBeginPlay(UWorld& InWorld)
@@ -63,7 +66,7 @@ AGridHex* UWorldGridSubsystem::SpawnHex(AActor* Parent, const FVector& Position,
 
 void UWorldGridSubsystem::SpawnHexes(FHexGridArea& HexGridArea, const uint32 Radius)
 {
-	//TODO Store Area Center Indices and Sizes, so merge is possible
+	//TODO Store Area Center Indices and Sizes, to avoid collisions
 	const auto AreaRoot = HexGridArea.GridAreaRoot;
 	for (const auto Index : GetMapIndicesOfArea(HexGridArea.CenterIndex, Radius))
 	{
@@ -79,6 +82,10 @@ void UWorldGridSubsystem::SpawnHexes(FHexGridArea& HexGridArea, const uint32 Rad
 			{
 				CurHex->ConnectWithHex(HexGridArea.Hexes[NeighborIndex], RelativePosition);
 			}
+		}
+		if (Index == HexGridArea.CenterIndex)
+		{
+			HexGridArea.CenterHex = CurHex;
 		}
 	}
 }

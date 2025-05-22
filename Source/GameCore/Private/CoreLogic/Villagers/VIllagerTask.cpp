@@ -59,7 +59,8 @@ float FVillagerTask::GetProgressInPercent() const
 
 uint16 FVillagerTask::GetEstimatedRemainingTimeInSeconds() const
 {
-	return (TotalTimeNeededInSeconds - ProvidedTimeInSeconds) / CurrentWorkers.Num() / SourceBuilding->GetSpeedOfTime();
+	//return (TotalTimeNeededInSeconds - ProvidedTimeInSeconds) / CurrentWorkers.Num() / SourceBuilding->GetSpeedOfTime();
+    return 0; //TODO
 }
 
 void FVillagerTask::Tick()

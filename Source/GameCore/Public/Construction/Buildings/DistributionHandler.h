@@ -1,7 +1,7 @@
 #pragma once
 
 class AWorkBuilding;
-class ATile;
+class ATileGridInterface;
 enum class EResourceType;
 
 struct FDistributionQueue
@@ -25,7 +25,7 @@ public:
 	//Items reserved for buildings
 	TMap<TTuple<AWorkBuilding*, EResourceType>, uint32> BuildingStashes;
 
-	TMap<EResourceType, TArray<ATile*>> RetrievalPaths; //Paths to retrieve required resources
+	TMap<EResourceType, TArray<ATileGridInterface*>> RetrievalPaths; //Paths to retrieve required resources
 
 	/// Sets up DistributionQueues based on reservations
 	/// @param ReservedProduction Production reserved for other buildings in units/minute

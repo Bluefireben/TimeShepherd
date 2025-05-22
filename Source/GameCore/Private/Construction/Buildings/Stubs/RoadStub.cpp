@@ -92,7 +92,7 @@ void ARoadStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewP
 	ApplyMesh();
 }
 
-void ARoadStub::ConnectTiles(TArray<ATile*>& ConstructableTiles)
+void ARoadStub::ConnectTiles(TArray<ATileGridInterface*>& ConstructableTiles)
 {
 	const auto RoadTile = ConstructableTiles[0];
 	for (auto [NeighborTile, _, ConnectionPosition] : ModifiedTilePreviews)

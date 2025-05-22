@@ -2,7 +2,7 @@
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 
-class ATile;
+class ATileGridInterface;
 
 class FCityResources final : FResourceStorageObserver
 {
@@ -19,7 +19,7 @@ public:
 	void RemoveSource(FStationaryResourceStorage* Source);
 	bool CanAfford(const FResourcePackage& Cost) const;
 
-	TArray<FResourceRetrievalTicket> RequestResources(ATile* SourcePosition, FResourcePackage& RequiredAmount);
+	TArray<FResourceRetrievalTicket> RequestResources(ATileGridInterface* SourcePosition, FResourcePackage& RequiredAmount);
 	/**
 	 * @brief Does NOT check if [Cost] is affordable, should always be predecessed by a call to CanAfford()
 	 */
