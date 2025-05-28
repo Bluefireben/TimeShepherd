@@ -5,7 +5,7 @@
 #include "AssetsInterface/AssetDatabase.h"
 #include "CommonUtil/CustomLogs.h"
 
-UUIData* ARoadTile::GetInfo() const
+void ARoadTile::PerformDebug() const
 {
 	UE_LOG(LogTemp, Warning, TEXT("Neighbors at:"))
 	for (int X = 0; X < 6; X++)
@@ -13,7 +13,6 @@ UUIData* ARoadTile::GetInfo() const
 		if (AdjacentTiles[X] == nullptr) continue;
 		UE_LOG(LogTemp, Warning, TEXT("%d"), X)
 	}
-	return nullptr;
 }
 
 ARoadTile::ARoadTile()
@@ -23,8 +22,9 @@ ARoadTile::ARoadTile()
 	MeshComponent->SetupAttachment(RootComponent);
 	PreviewMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("PreviewMeshComponent");
 	PreviewMeshComponent->SetupAttachment(RootComponent);
-	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
-	PreviewMeshComponent->SetupAttachment(RootComponent);
+	DebugComponent = CreateDefaultSubobject<UDebugComponent>("DebugComponent");
+	DebugComponent->Init(MeshComponent);
+	DebugComponent->OnPerformDebug.BindUObject(this, &ARoadTile::PerformDebug);
 }
 
 bool ARoadTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, const ERelativePosition RelativePosition)

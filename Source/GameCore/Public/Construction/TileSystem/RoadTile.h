@@ -3,6 +3,7 @@
 #include "Construction/Buildings/ClockTower.h"
 #include "TileGridInterface.h"
 #include "Construction/Buildings/Stubs/RoadStub.h"
+#include "Interfaces/DebugComponent.h"
 #include "RoadTile.generated.h"
 
 
@@ -15,7 +16,7 @@ class ARoadTile : public ATileGridInterface //TODO Selectable only for debug?
 public:
 	ARoadTile();
 
-	UUIData* GetInfo() const;
+	void PerformDebug() const;
 	//Overrides
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Road; }
 	virtual bool CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, ERelativePosition RelativePosition) override;
@@ -38,7 +39,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> MeshComponent;
 
 	UPROPERTY()
-	TObjectPtr<USelectionComponent> SelectionComponent;
+	TObjectPtr<UDebugComponent> DebugComponent;
 
 	bool Active;
 
