@@ -7,7 +7,7 @@ class AHousing : public ABuilding
 {
 	GENERATED_BODY()
 public:
-	virtual UUIData* GetInfo() override;
+	virtual UUIData* GetInfo() const override;
 
 	TArray<AVillager*> Residents;
 	int MaxResidents;

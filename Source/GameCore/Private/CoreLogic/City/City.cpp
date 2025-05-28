@@ -12,16 +12,28 @@ UCity::UCity()
 
 void UCity::Init(AClockTower* ClockTower)
 {
+	ensureMsgf(false, TEXT("Received ClockTowerPointer: %p"), ClockTower);
 	CityClockTower = ClockTower;
+}
+
+void UCity::RegisterConstructionSite(const AConstructionSite* ConstructionSite)
+{
+	CityClockTower->RegisterTimeComponent(ConstructionSite->GetAffectedByTimeComponent(), ConstructionSite->GetHexes());
 }
 
 void UCity::RegisterBuilding(const ABuildingBase* Building)
 {
+	ensureMsgf(false, TEXT("this: %p, clocktower: %p"), this, CityClockTower.Get());
 	CityClockTower->RegisterTimeComponent(Building->GetAffectedByTimeComponent(), Building->GetHexes());
 }
 
 void UCity::RegisterRoad(const ARoadTile* Road)
 {
+}
+
+void UCity::DestroyBuilding(const ABuildingBase* Building)
+{
+	const_cast<ABuildingBase*>(Building)->Destroy(); //TODO Implement
 }
 
 TTuple<FVillagerTask, TArray<ATileGridInterface*>> UCity::GetTask(AVillager* Villager)

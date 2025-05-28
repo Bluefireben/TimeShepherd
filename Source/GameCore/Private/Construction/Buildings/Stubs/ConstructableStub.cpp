@@ -10,9 +10,9 @@ AConstructableStub::AConstructableStub()
 
 void AConstructableStub::Destroyed()
 {
-	for (const auto ModifiedTilePreview : ModifiedTilePreviews)
+	for (const auto ModifiedTile : ModifiedTilePreviews)
 	{
-		ModifiedTilePreview.ModifiedTile->RemoveNeighborPreview();
+		ModifiedTile->RemoveNeighborPreview();
 	}
 	Super::Destroyed();
 }
@@ -29,7 +29,7 @@ TTuple<UStaticMesh*, FRotator> AConstructableStub::GetFinalMeshAndRotation() con
 
 void AConstructableStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewPositionValid)
 {
-	for (const auto [ModifiedTile, Index, Position] : ModifiedTilePreviews)
+	for (const auto ModifiedTile : ModifiedTilePreviews)
 	{
 		ModifiedTile->RemoveNeighborPreview();
 	}

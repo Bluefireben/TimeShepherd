@@ -17,7 +17,7 @@ struct GRID_API FHexGridArea
 	AStaticMeshActor* GridAreaRoot;
 
 	AGridHex* operator[](const TArray<ERelativePosition>& DirectionsFromCenter) const;
-};
+}; //TODO Set TempCenter for easier access
 
 namespace WorldConstants
 {

@@ -83,22 +83,12 @@ void ARoadStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewP
 			NeighborConnectionsMap |= 1 << RelativePosition;
 			if (!IsNewPositionValid) continue;
 
-			//TODO
-			//ModifiedTilePreviews.Add(FModifiedTile(NeighborTile, {0, 0}, RelativePosition));
+			ModifiedTilePreviews.Add(NeighborTile);
 			NeighborTile->AddNeighborPreview(InvertPosition(RelativePosition));
 		}
 	}
 	UpdateRoadType();
 	ApplyMesh();
-}
-
-void ARoadStub::ConnectTiles(TArray<ATileGridInterface*>& ConstructableTiles)
-{
-	const auto RoadTile = ConstructableTiles[0];
-	for (auto [NeighborTile, _, ConnectionPosition] : ModifiedTilePreviews)
-	{
-		RoadTile->ConnectToTile(NeighborTile, ConnectionPosition);
-	}
 }
 
 EPositionInHex ARoadStub::GetCenterPositionType() const

@@ -4,23 +4,25 @@
 #include "Construction/Interfaces/TimeComponent.h"
 #include "Enums/PositionalEnums.h"
 #include "Interfaces/ObjectSelection.h"
-#include "ABuildingBase.generated.h"
+#include "BuildingBase.generated.h"
 
 class UCity;
 class UBuildingData;
 class ABuildingTile;
 
 UCLASS(Abstract)
-class ABuildingBase :  public AActor, public ISelectable, public IPathfindingNode
+class GAMECORE_API ABuildingBase :  public AActor, public IPathfindingNode
 {
 	GENERATED_BODY()
 public:
 	ABuildingBase();
-	void InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity);
+	virtual void InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity);
 
 	TArray<ABuildingTile*> GetTiles() const { return Tiles; }
 	TArray<AGridHex*> GetHexes() const { return Hexes; }
-	UTimeComponent* GetAffectedByTimeComponent() const {return AffectedByTimeComponent;}
+	UTimeComponent* GetAffectedByTimeComponent() const {return TimeComponent;}
+
+	virtual UUIData* GetInfo() const PURE_VIRTUAL(ABuildingBase::GetInfo(), return nullptr;)
 
 protected:
 	UPROPERTY()
@@ -37,7 +39,7 @@ protected:
 	UPROPERTY()
 	TObjectPtr<USelectionComponent> SelectionComponent;
 	UPROPERTY()
-	TObjectPtr<UTimeComponent> AffectedByTimeComponent;
+	TObjectPtr<UTimeComponent> TimeComponent;
 
 	friend class ABuildingTile;
 };

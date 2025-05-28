@@ -5,12 +5,25 @@
 #include "AssetsInterface/AssetDatabase.h"
 #include "CommonUtil/CustomLogs.h"
 
+UUIData* ARoadTile::GetInfo() const
+{
+	UE_LOG(LogTemp, Warning, TEXT("Neighbors at:"))
+	for (int X = 0; X < 6; X++)
+	{
+		if (AdjacentTiles[X] == nullptr) continue;
+		UE_LOG(LogTemp, Warning, TEXT("%d"), X)
+	}
+	return nullptr;
+}
+
 ARoadTile::ARoadTile()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>("Root");
 	MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("StaticMeshComponent");
 	MeshComponent->SetupAttachment(RootComponent);
 	PreviewMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>("PreviewMeshComponent");
+	PreviewMeshComponent->SetupAttachment(RootComponent);
+	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
 	PreviewMeshComponent->SetupAttachment(RootComponent);
 }
 

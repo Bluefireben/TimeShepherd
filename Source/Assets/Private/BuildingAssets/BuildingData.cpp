@@ -4,7 +4,6 @@
 
 UBuildingData::UBuildingData(): PreviewMesh(nullptr), FinalMesh(nullptr)
 {
-	ConstructableType = EConstructableType::Uninitialized;
 	Cost = FResourcePackage();
 	Name = "";
 	ToolTip = "";

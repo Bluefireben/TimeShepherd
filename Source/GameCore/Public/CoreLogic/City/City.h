@@ -14,6 +14,7 @@ class UConstructionManager;
 class AClockTower;
 class ATileGridInterface;
 class AVillager;
+class AConstructionSite;
 
 UCLASS(Blueprintable)
 class GAMECORE_API UCity final : public UObject
@@ -25,8 +26,10 @@ public:
 	UCity();
 	void Init(AClockTower* ClockTower);
 
+	void RegisterConstructionSite(const AConstructionSite* ConstructionSite);
 	void RegisterBuilding(const ABuildingBase* Building);
 	void RegisterRoad(const ARoadTile* Road);
+	void DestroyBuilding(const ABuildingBase* Building);
 
 	//Tasks
 

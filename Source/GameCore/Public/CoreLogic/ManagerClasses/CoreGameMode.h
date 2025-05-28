@@ -26,9 +26,6 @@ public:
 	void GenerateHexes(FIntVector2 CenterIndex) const; //TODO Put Elsewhere, AGameModeBase only instanced on server?
 
 	UFUNCTION(BlueprintCallable, Category="PlayerProperties")
-	UConstructionManager* GetConstructionManager() const;
-
-	UFUNCTION(BlueprintCallable, Category="PlayerProperties")
 	UCity* GetCurrentCity() const; //TODO Needed?
 
 	UFUNCTION(BlueprintCallable, Category="PlayerProperties")

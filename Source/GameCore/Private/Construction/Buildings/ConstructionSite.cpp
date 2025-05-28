@@ -4,6 +4,7 @@
 #include "Construction/TileSystem/BuildingTile.h"
 #include "BuildingAssets/BuildingData.h"
 #include "GridHex.h"
+#include "GameUI/UIInterfaces/ConstructionSiteUIInterface.h"
 
 AConstructionSite::AConstructionSite()
 {
@@ -16,17 +17,11 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	FacingDirection = InFacingDirection;
 }
 
-UUIData* AConstructionSite::GetInfo()
+UUIData* AConstructionSite::GetInfo() const
 {
-	const auto ConstructionSiteInfo = NewObject<UConstructionSiteInfo>();
-	ConstructionSiteInfo->Name = "Unknown ConstructionSite";
-	ConstructionSiteInfo->Description = "No Description provided";
-	ConstructionSiteInfo->RemainingTime = 100;
-
-	ConstructionSiteInfo->BindFunctions(this, {{EUIFunctionType::Destroy, &AConstructionSite::Destroy},
-	{EUIFunctionType::PlaceBuilding, &AConstructionSite::PlaceBuilding}});
-
-	return ConstructionSiteInfo;
+	const auto ConstructionSiteUIInterface = NewObject<UConstructionSiteUIInterface>();
+	ConstructionSiteUIInterface->Init(this);
+	return ConstructionSiteUIInterface;
 }
 
 void AConstructionSite::Destroy()
@@ -54,11 +49,4 @@ void AConstructionSite::PlaceBuilding()
 		(BuildingData->CenterPositionType), City, FacingDirection);
 
 	Destroy();
-}
-
-//ConstructionSiteInfo
-
-UConstructionSiteInfo::UConstructionSiteInfo()
-{
-	UIWindowType = EUIWindowType::ConstructionSite;
 }

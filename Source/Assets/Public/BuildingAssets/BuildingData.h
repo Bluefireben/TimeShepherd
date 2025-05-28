@@ -23,4 +23,7 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	UStaticMesh* FinalMesh;
+
+	UPROPERTY(EditAnywhere, meta=(AllowedClasses= "/Script/GameCore.BuildingBase"))
+	TSubclassOf<AActor> BuildingClass;
 };

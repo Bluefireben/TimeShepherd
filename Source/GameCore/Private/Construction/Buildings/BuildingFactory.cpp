@@ -14,10 +14,11 @@
 #include "CoreLogic/City/City.h"
 
 
-AConstructableStub* UBuildingFactory::CreateStub(const EConstructableType ConstructableType, const FVector& Position)
+AConstructableStub* UBuildingFactory::CreateStub(const EConstructableType ConstructableType, const FVector& Position) const
 {
 	const auto ConstructableData = UAssetDatabase::GetConstructableData(ConstructableType);
 	checkf(ConstructableData, TEXT("ConstructableData invalid"))
+	checkf(GetWorld(), TEXT("World invalid"));
 
 	const auto TargetClass = ConstructableType == EConstructableType::Road ? ARoadStub::StaticClass() : ABuildingStub::StaticClass();
 	const auto ConstructableStub = GetWorld()->SpawnActor<AConstructableStub>(TargetClass, Position, FRotator::ZeroRotator);
@@ -43,11 +44,10 @@ ABuilding* UBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
                                             UCity* CorrespondingCity, const ERelativePosition FacingDirection)
 {
 	const auto BuildingTileDataArray = BuildingData->Tiles;
-	const TSubclassOf<ABuilding> BuildingSubClass = GetBuildingSubClass(BuildingData->ConstructableType);
 	CurrentCenter = Center;
 	CurrentFacingDirection = FacingDirection;
 
-	ABuilding* Building = GetWorld()->SpawnActor<ABuilding>(BuildingSubClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
+	ABuilding* Building = GetWorld()->SpawnActor<ABuilding>(BuildingData->BuildingClass, CurrentCenter, FRotator::ZeroRotator); //TODO Add rotation
 
 	const auto BuildingTiles = GenerateBuildingTileArray(BuildingTileDataArray, Building);
 
@@ -126,17 +126,4 @@ TArray<ABuildingTile*> UBuildingFactory::GenerateBuildingTileArray(const TArray<
 	}
 
 	return BuildingTiles;
-}
-
-TSubclassOf<ABuilding> UBuildingFactory::GetBuildingSubClass(const EConstructableType Building)
-{
-	const TSubclassOf<ABuilding> Subclass = ABuilding::StaticClass();
-	switch (Building)
-	{
-	case EConstructableType::GoldMine: break; // TODO Instead of subclass storage just return immediately
-	case EConstructableType::RowHouse: break;
-	case EConstructableType::NotImplementedYet: break;
-	default: ;
-	}
-	return Subclass;
 }

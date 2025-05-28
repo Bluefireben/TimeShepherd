@@ -22,12 +22,6 @@ void ACoreGameMode::GenerateHexes(const FIntVector2 CenterIndex) const
 	WorldGenerationSubsystem->GenerateGridArea(CenterIndex);
 }
 
-UConstructionManager* ACoreGameMode::GetConstructionManager() const
-{
-	checkf(GetGameState<ACoreGameState>()->CurrentCity, TEXT("Current city is invalid"))
-	return UConstructionManager::GetConstructionManager(GetGameState<ACoreGameState>()->CurrentCity);
-}
-
 UCity* ACoreGameMode::GetCurrentCity() const
 {
 	return GetGameState<ACoreGameState>()->CurrentCity;

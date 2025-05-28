@@ -10,7 +10,7 @@
 #include "ConstructableStub.generated.h"
 
 class AGridHex;
-
+/* DEPRECATED TODO
 USTRUCT()
 struct FModifiedTile
 {
@@ -30,6 +30,7 @@ struct FModifiedTile
 	uint8 TileIndexAdjacentTo;
 	ERelativePosition Position;
 };
+*/
 
 UCLASS(Abstract)
 class AConstructableStub : public AActor
@@ -51,7 +52,6 @@ public:
 		AConstructableStub::GetInvalidHexes(), return {};);
 
 	virtual void UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewPositionValid);
-	virtual void ConnectTiles(TArray<ATileGridInterface*>& ConstructableTiles) PURE_VIRTUAL(AConstructableStub::ConnectTiles()); //TODO const Ref?
 	virtual void Rotate(ERotationDirection RotationDirection) PURE_VIRTUAL(AConstructableStub::RotateTiles());
 
 	UConstructableData* GetConstructableData() const { return ConstructableData; }
@@ -63,7 +63,7 @@ protected:
 	UStaticMeshComponent* StaticMeshComponent;
 
 	UPROPERTY()
-	TArray<FModifiedTile> ModifiedTilePreviews;
+	TArray<ATileGridInterface*> ModifiedTilePreviews;
 
 	UPROPERTY()
 	UConstructableData* ConstructableData;

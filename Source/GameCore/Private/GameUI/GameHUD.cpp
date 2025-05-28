@@ -1,4 +1,4 @@
-#include "UI/GameHUD.h"
+#include "GameUI/GameHUD.h"
 
 void AGameHUD::RegisterMenu(UUserWidget* Menu) {
 	OpenedMenus.Push(Menu);

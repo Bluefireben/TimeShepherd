@@ -176,21 +176,12 @@ TArray<FIntVector2> UWorldGridSubsystem::GetNeighborIndices(const FIntVector2& I
 	NeighborIndices.Add({Index.X, Index.Y - 1}); //Left
 	NeighborIndices.Add({Index.X + 1, Index.Y - (IsOffset ? 0 : 1)}); //TopLeft
 
-	LOG_DEBUG("CenterIndex: %d, %d", Index.X, Index.Y)
-
-	for (auto NeighborIndex : NeighborIndices)
-	{
-		LOG_DEBUG("NeighborIndex: %d, %d", NeighborIndex.X, NeighborIndex.Y)
-	}
-
 	return NeighborIndices;
 }
 
 TOptional<FVector> UWorldGridSubsystem::GetWorldPosFromIndex(const FIntVector2 MapIndex)
 {
 	//TODO Check whether valid or blocked hex
-	LOG_DEBUG("MapIndex: %d, %d", MapIndex.X, MapIndex.Y)
 	const auto ColOffset = MapIndex.Y * AGridHex::Width + (MapIndex.X % 2 == 1 ? AGridHex::Width / 2 : 0);
-	LOG_DEBUG("WorldPos: %s", *FVector(WorldConstants::FirstRowCoordinates + MapIndex.X * AGridHex::Height * 3/4, WorldConstants::FirstColumnCoordinates + ColOffset, AGridHex::ZCoordinate).ToString())
 	return FVector(WorldConstants::FirstRowCoordinates + MapIndex.X * AGridHex::Height * 3/4, WorldConstants::FirstColumnCoordinates + ColOffset, AGridHex::ZCoordinate);
 }

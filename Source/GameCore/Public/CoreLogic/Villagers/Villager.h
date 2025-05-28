@@ -9,7 +9,7 @@
 
 
 UCLASS(Blueprintable)
-class GAMECORE_API AVillager final : public APawn, public ISelectable
+class GAMECORE_API AVillager final : public APawn
 {
 	GENERATED_BODY()
 
@@ -17,7 +17,7 @@ public:
 	AVillager();
 
 	UFUNCTION(BlueprintCallable)
-	virtual UUIData* GetInfo() override;
+	virtual UUIData* GetInfo();
 
 	FORCEINLINE ATileGridInterface* GetCurrentTile() const { return CurrentTile; }
 

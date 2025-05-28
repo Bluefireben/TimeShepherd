@@ -8,10 +8,13 @@
 #include "Construction/TileSystem/RoadTile.h"
 #include "Components/StaticMeshComponent.h"
 #include "CommonUtil/CustomLogs.h"
+#include "GameUI/UIInterfaces/WorkBuildingUIInterface.h"
 
 ABuilding::ABuilding()
 {
 	Active = false;
+
+	SelectionComponent->UIDataDelegate.BindUObject(this, &ABuilding::GetInfo);
 }
 
 void ABuilding::Init(UStaticMesh* StaticMesh)
@@ -23,12 +26,10 @@ void ABuilding::Init(UStaticMesh* StaticMesh)
 	Active = true;
 }
 
-UUIData* ABuilding::GetInfo()
+UUIData* ABuilding::GetInfo() const
 {
-	const auto BuildingInfo = NewObject<UBuildingInfo>();
-	BuildingInfo->Name = "Unknown Building";
-	BuildingInfo->Description = "No Description provided";
-	BuildingInfo->UIFunctions[EUIFunctionType::Destroy].BindUObject(this, &ABuilding::Destroy);
+	const auto BuildingInfo = NewObject<UWorkBuildingUIInterface>(); //TODO
+	BuildingInfo->Init(this);
 	return BuildingInfo;
 }
 

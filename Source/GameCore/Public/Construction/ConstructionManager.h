@@ -13,19 +13,15 @@ class UCity;
 
 
 UCLASS(BlueprintType)
-class GAMECORE_API UConstructionManager : public UWorldSubsystem
+class GAMECORE_API UConstructionManager : public UWorldSubsystem, public FTickableGameObject
 {
 	GENERATED_BODY()
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	/**
-	 * @brief Calibrates the ConstructionManager for the chosen City
-	 * @return A pointer to the ready to work manager
-	 */
 	UFUNCTION(BlueprintCallable)
-	static UConstructionManager* GetConstructionManager(UCity* InCurrentCity);
+	void SetCity(UCity* InCurrentCity);
 
 	//TODO Get Price of BuildingType, check with city resources if affordable => mark building red/normal, repeat every frame for smooth transition
 	//TODO once enough resources are available
@@ -50,19 +46,20 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void PlaceConstructable();
 
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
 private:
 	UPROPERTY()
 	UBuildingFactory* BuildingFactory;
 
 	//Internal Setup
 	UConstructionManager();
-	inline static TObjectPtr<UConstructionManager> Instance = nullptr; //TODO Create ConstructionManager Instances for each city -> store settings
+
 	UPROPERTY()
 	UCity* City;
 	UPROPERTY()
 	APlayerController* PlayerController;
-	UPROPERTY()
-	UWorld* World;
 
 	UPROPERTY()
 	TObjectPtr<AConstructableStub> CurrentConstructableStub;
@@ -98,4 +95,5 @@ private:
 	//These mark/unmark GridSquares to display whether placing the current Constructable on them is valid or not
 	static void MarkHexes(TArray<AGridHex*> Hexes);
 	static void UnmarkHexes(TArray<AGridHex*> Hexes);
+
 };

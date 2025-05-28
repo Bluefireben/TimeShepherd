@@ -41,7 +41,7 @@ public:
 		for (auto [FunctionType, Function] : Functions)
 		{
 			UIFunctions.Add(FunctionType);
-			UIFunctions[FunctionType].BindUObject(ObjectContext, Function);
+			UIFunctions[FunctionType].BindLambda([=]{ObjectContext->Function();});
 		}
 	}
 
@@ -65,37 +65,21 @@ public:
 	FString Description;
 };
 
-UCLASS(ClassGroup="Object Selection")
+UCLASS(BlueprintType, ClassGroup="Object Selection")
 class GAMEUTILITY_API USelectionComponent : public UActorComponent
 {
 	GENERATED_BODY()
 public:
+	DECLARE_DELEGATE_RetVal(UUIData*, FGetUIData)
+
 	//Initializes StaticMesh-RootComponent
 	void Init(UStaticMesh* StaticMesh);
 
 	UPROPERTY()
 	UStaticMeshComponent* StaticMeshComponent;
-};
 
-UINTERFACE(NotBlueprintable, BlueprintType)
-class USelectable : public UInterface
-{
-	GENERATED_BODY()
-};
-
-class GAMEUTILITY_API ISelectable
-{
-	GENERATED_BODY()
-public:
-
-	ISelectable()
-	{
-
-	}
+	FGetUIData UIDataDelegate;
 
 	UFUNCTION(BlueprintCallable)
-	virtual UUIData* GetInfo() { return NewObject<UUIData>(); }
-
-	FString Tooltip;
-	FString Description;
+	UUIData* GetUIData() const {return UIDataDelegate.Execute();}
 };

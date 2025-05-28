@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "ABuildingBase.h"
+#include "BuildingBase.h"
 #include "PathfindingNode.h"
 #include "Interfaces/ObjectSelection.h"
 #include "GameFramework/Actor.h"
@@ -35,8 +35,6 @@ public:
 	void Start() { Active = true; } //TODO move active to buildingbase
 
 	//Overrides
-	UFUNCTION(BlueprintCallable)
-	virtual UUIData* GetInfo() override;
 
 	virtual bool Enter(AVillager* Villager);
 	virtual void Exit(AVillager* Villager);
@@ -45,6 +43,9 @@ public:
 	void AddNeighbor(const ERelativePosition NeighborPosition, const ARoadTile* Neighbor);
 	virtual void Destroy();
 	void SetActive(const bool InActive);
+
+	//UI Info
+	virtual UUIData* GetInfo() const override;
 
 protected:
 	bool Active;

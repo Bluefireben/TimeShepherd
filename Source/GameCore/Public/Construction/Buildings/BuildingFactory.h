@@ -8,10 +8,10 @@
 #include "ConstructionSite.h"
 #include "Stubs/RoadStub.h"
 #include "Construction/TileSystem/RoadTile.h"
+#include "Construction/Buildings/Stubs/BuildingStub.h"
 #include "BuildingFactory.generated.h"
-
+//TODO Move includes into cpp file
 class ABuilding;
-class ABuildingStub;
 class ABuildingTile;
 class UCity;
 
@@ -20,7 +20,7 @@ class GAMECORE_API UBuildingFactory : public UWorldSubsystem
 {
 	GENERATED_BODY()
 public:
-	AConstructableStub* CreateStub(const EConstructableType ConstructableType, const FVector& Position);
+	AConstructableStub* CreateStub(const EConstructableType ConstructableType, const FVector& Position) const;
 	ARoadTile* CreateRoad(const ARoadStub* StubToUseAsBase, UCity* CorrespondingCity);
 	AConstructionSite* PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, ERelativePosition FacingDirection, UCity* CorrespondingCity);
 	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, TArray<AGridHex*>& Hexes, const FVector& Center, UCity* CorrespondingCity, ERelativePosition
@@ -29,8 +29,6 @@ public:
 
 	FResourcePackage GetBuildingCost(const EConstructableType BuildingType);
 
-	//TODO optional: add level or similar
-
 private:
 	//These exist to avoid unnecessary parameter passing, temporary storage for Building-Generation-Relevant properties
 	FVector CurrentCenter = FVector();
@@ -38,6 +36,4 @@ private:
 
 	TArray<ABuildingTile*> GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray) const;
 	TArray<ABuildingTile*> GenerateBuildingTileArray(const TArray<UTileData*>& TileArray, ABuilding* Building) const;
-
-	TSubclassOf<ABuilding> GetBuildingSubClass(const EConstructableType Building);
 };

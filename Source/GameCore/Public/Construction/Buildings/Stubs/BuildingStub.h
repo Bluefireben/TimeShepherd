@@ -22,14 +22,12 @@ public:
 	//Overrides
 	virtual void Rotate(ERotationDirection RotationDirection) override;
 	virtual void UpdatePosition(const TArray<AGridHex*>& Hexes, const bool IsNewPositionValid) override;
-	//virtual void ConnectTiles(TArray<ATile*>& ConstructableTiles) override; TODO Deprecated
 	virtual FResourcePackage GetCost() const override;
 	virtual UStaticMesh* GetFinalMesh() const override;
 	virtual TArray<AGridHex*> GetInvalidHexes(const TArray<AGridHex*>& Hexes) const override;
 	virtual EPositionInHex GetCenterPositionType() const override;
 
 	//Getters
-	EConstructableType GetBuildingType() const;
 	TArray<UTileData*> GetTileDataArray() const {return TileDataArray;}
 
 private:

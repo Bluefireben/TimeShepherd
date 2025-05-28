@@ -24,15 +24,9 @@ void ABuildingStub::Init(UConstructableData* InConstructableData)
 	FacingDirection = TopRight; //TODO Custom Facing directions on certain buildings?
 }
 
-EConstructableType ABuildingStub::GetBuildingType() const
-{
-	if (!ConstructableData) return EConstructableType::Uninitialized;
-	return Cast<UBuildingData>(ConstructableData)->ConstructableType; //TODO Store all properties locally to avoid repeated casts
-}
-
 void ABuildingStub::Rotate(const ERotationDirection RotationDirection)
 {
-	const auto RotationAmount = FConstructionUtility::GetRotationStep(ConstructableData->ConstructableType);
+	const auto RotationAmount = 120; //TODO
 	FacingDirection = StaticCast<ERelativePosition>(FacingDirection +
 			StaticCast<uint8>(RotationDirection * RotationAmount / 60) % 6); //TODO Design RotationAmount
 	AddActorLocalRotation(FRotator(0, RotationAmount * RotationDirection, 0));
@@ -46,7 +40,7 @@ void ABuildingStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool Is
 	for (auto [TileData, GridSquare, Index]
 	     : TIndexedZipContainer(TileDataArray, Hexes))
 	{
-		if (!(TileData->OptionalTileDataFlags & HasConnection)) continue;
+		if (!TileData->OptionalTileData.Contains(HasConnection)) continue;
 
 		const auto ConnectionPosition = Cast<UConnectionInformation>(TileData->OptionalTileData[HasConnection])->ConnectionPosition;
 		const auto RotatedConnectionPosition = ConnectionPosition + FacingDirection;
@@ -56,22 +50,11 @@ void ABuildingStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool Is
 		{
 			DisplayConnection(Index, GridSquare->GetActorLocation(), RotatedConnectionPosition);
 			if (!IsNewPositionValid) continue;
-			ModifiedTilePreviews.Add(FModifiedTile(NeighborTile, Index, RotatedConnectionPosition));
+			ModifiedTilePreviews.Add(NeighborTile);
 			NeighborTile->AddNeighborPreview(InvertPosition(RotatedConnectionPosition));
 		}
 	}
 }
-/* TODO Deprecated
-void ABuildingStub::ConnectTiles(TArray<ATile*>& ConstructableTiles)
-{
-	for (const auto [NeighborTile, IndexAdjacentTo, ConnectionPosition] : ModifiedTilePreviews)
-	{
-		const auto TileAdjacentTo = ConstructableTiles[IndexAdjacentTo];
-		TileAdjacentTo->ConnectToTile(NeighborTile, ConnectionPosition);
-		NeighborTile->ConnectToTile(TileAdjacentTo, InvertPosition(ConnectionPosition));
-	}
-}
-*/
 
 FResourcePackage ABuildingStub::GetCost() const
 {

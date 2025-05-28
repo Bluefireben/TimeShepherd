@@ -14,28 +14,17 @@ void UConstructionManager::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	BuildingFactory = GetWorld()->GetSubsystem<UBuildingFactory>();
+
 }
 
-UConstructionManager* UConstructionManager::GetConstructionManager(UCity* InCurrentCity)
+void UConstructionManager::SetCity(UCity* InCurrentCity)
 {
-	checkf(InCurrentCity, TEXT("ConstructionManager initialized with nullptr"))
-
-	if (!Instance) //TODO Remove
-	{
-		Instance = NewObject<UConstructionManager>();
-		Instance->AddToRoot();
-	}
-	Instance->City = InCurrentCity;
-	Instance->World = InCurrentCity->GetWorld();
-	checkf(Instance->World, TEXT("World is nullptr"))
-	Instance->PlayerController = UGameplayStatics::GetPlayerController(Instance->World, 0);
-	return Instance;
+	City = InCurrentCity;
 }
 
 UConstructionManager::UConstructionManager()
 {
 	PlayerController = nullptr;
-	World = nullptr;
 	CurrentConstructableStub = nullptr;
 	CurrentCenter = FVector(0, 0, 0);
 	CurrentHexes = TArray<AGridHex*>();
@@ -49,11 +38,13 @@ UConstructionManager::UConstructionManager()
 
 void UConstructionManager::SelectConstructable(const EConstructableType ConstructableType)
 {
+	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0); //TODO Better solution
 	if (CurrentConstructableStub) CurrentConstructableStub->Destroy();
 
 	AGridHex* HitHex;
 	FVector SpawnPos = FVector(0);
 	GetMouseLineTraceHit(HitHex, SpawnPos);
+	checkf(GetWorld(), TEXT("World is nullptr"))
 	CurrentConstructableStub = BuildingFactory->CreateStub(ConstructableType, SpawnPos);
 	//TODO Fix Spawnpos to snap to grid?
 	CurrentCost = BuildingFactory->GetBuildingCost(ConstructableType);
@@ -86,8 +77,6 @@ void UConstructionManager::PlaceConstructable()
 	if (CurrentConstructableStub.IsA(ARoadStub::StaticClass())) //Road
 	{
 		const auto RoadTile = BuildingFactory->CreateRoad(Cast<ARoadStub>(CurrentConstructableStub), City);
-		TArray<ATileGridInterface*> Tiles = {RoadTile};
-		CurrentConstructableStub->ConnectTiles(Tiles);
 		CurrentHexes[0]->PlaceTile(RoadTile);
 		City->RegisterRoad(RoadTile);
 	}
@@ -96,13 +85,20 @@ void UConstructionManager::PlaceConstructable()
 		const auto ConstructionSite = BuildingFactory->PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
 				CurrentHexes, TopRight, City); //TODO Facing Direction
 
-		//Connect the Construction Site's Tiles to neighbors, where the building has a connection
-		auto Tiles = ConstructionSite->GetTiles();
-		//TODO CurrentConstructableStub->ConnectTiles(Tiles);
-		//TODO Figure out why ABuildingTile cannot be used in connectTiles, it is subclass of ATile, so no reason not to work
 		City->RegisterBuilding(ConstructionSite);
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such
+}
+
+void UConstructionManager::Tick(float DeltaTime)
+{
+	if (!NeedsToTick) return;
+	HandleBuildingHovering();
+}
+
+TStatId UConstructionManager::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UMyTickableSubsystem, STATGROUP_Tickables);
 }
 
 //----------------------------------- Private ----------------------------------------------
@@ -124,7 +120,7 @@ bool UConstructionManager::GetMouseLineTraceHit(AGridHex*& HitHex, FVector& HitP
 	const FVector TraceStart = WorldLocation;
 	const FVector TraceEnd = TraceStart + WorldDirection * 30000.0f; //TODO Figure out how long trace needs to be
 	TArray<FHitResult> Hits;
-	World->LineTraceMultiByChannel(Hits, TraceStart, TraceEnd, ECC_GameTraceChannel1);
+	GetWorld()->LineTraceMultiByChannel(Hits, TraceStart, TraceEnd, ECC_GameTraceChannel1);
 	if (Hits.IsEmpty())
 	{
 		LOG_DEBUG("Nothing hit")

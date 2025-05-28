@@ -17,12 +17,17 @@ FDistanceCategory FDistanceCategory::GetNextCategory()
 			NextCategoryHexes.Add(Neighbor);
 		}
 	}
-	return FDistanceCategory(this, NextCategoryHexes);
+	return FDistanceCategory(NextCategoryHexes, this);
 }
 
 AClockTower::AClockTower()
 {
+}
 
+void AClockTower::InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
+{
+	Super::InitBase(InTiles, InHexes, InCity);
+	InitHexDistances(8);
 }
 
 void AClockTower::SetClockCoreSlots(const int NewSlotAmount)
@@ -46,18 +51,18 @@ void AClockTower::ApplyClockCore(const AClockCore* ClockCore, const uint8 Target
 	{
 		for (auto CurRange = TargetRange + 1; CurRange <= OldRange; CurRange++)
 		{
-			for (const auto TimeComponent : DistanceCategories[CurRange].TimeComponents)
+			for (const auto StoredTimeComponent : DistanceCategories[CurRange].TimeComponents)
 			{
-				TimeComponent->RemoveClockCore(ClockCore->GetTimeFlow());
+				StoredTimeComponent->RemoveClockCore(ClockCore->GetTimeFlow());
 			}
 		}
 	} else //Increase Range
 	{
 		for (auto CurRange = OldRange; CurRange <= TargetRange; CurRange++)
 		{
-			for (const auto TimeComponent : DistanceCategories[CurRange].TimeComponents)
+			for (const auto StoredTimeComponent : DistanceCategories[CurRange].TimeComponents)
 			{
-				TimeComponent->AddClockCore(ClockCore->GetTimeFlow());
+				StoredTimeComponent->AddClockCore(ClockCore->GetTimeFlow());
 			}
 		}
 	}
@@ -123,9 +128,10 @@ void AClockTower::Tick(const float DeltaSeconds)
 
 void AClockTower::InitHexDistances(const uint8 Range)
 {
-	auto BorderTiles = Tiles;
-	BorderTiles.RemoveAt(0);
-	// HexDistances.Add(0); //TODO Clocktower knows own hexes
+	auto BorderHexes = Hexes;
+	BorderHexes.RemoveAt(0); //Remove CenterHex
+	DistanceCategories.Add(FDistanceCategory(BorderHexes, nullptr)); //Set first Category
+	UpdateHexDistances(Range);
 }
 
 void AClockTower::UpdateHexDistances(const uint8 NewRange)

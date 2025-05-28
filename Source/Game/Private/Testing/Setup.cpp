@@ -4,11 +4,16 @@
 #include "AssetsInterface/AssetDatabase.h"
 #include "Construction/Buildings/BuildingFactory.h"
 #include "Construction/Buildings/Stubs/RoadStub.h"
+#include "Construction/Buildings/ClockTower.h"
+#include "Construction/ConstructionManager.h"
 #include "BuildingAssets/BuildingData.h"
 
 void USetup::BasicSetup()
 {
+
+
 	BuildingFactory = GetWorld()->GetSubsystem<UBuildingFactory>();
+
 	const auto AreaCenterIndex = FIntVector2(20, 20);
 	const auto WorldGridSubsystem = GetWorld()->GetSubsystem<UWorldGridSubsystem>();
 	ensureMsgf(WorldGridSubsystem, TEXT("Subsystem is null"));
@@ -23,6 +28,7 @@ void USetup::BasicSetup()
 	const auto ClockTowerTuple = BuildingFactory->PlaceClockTower(ClockTowerHexes, ClockTowerHexes[0]->GetActorLocation());
 	City = ClockTowerTuple.Value;
 	checkf(City, TEXT("Invalid City"))
+	GetWorld()->GetSubsystem<UConstructionManager>()->SetCity(City); //TODO Cleaner
 
 	const auto BuildingA = PlaceBuilding(EConstructableType::GoldMine, BuildingAHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner), BuildingAHexes);
 	const auto BuildingB = PlaceBuilding(EConstructableType::GoldMine, BuildingBHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner), BuildingBHexes);

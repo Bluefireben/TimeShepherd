@@ -1,6 +1,6 @@
 ﻿#include "Construction/Buildings/Housing.h"
 
-UUIData* AHousing::GetInfo()
+UUIData* AHousing::GetInfo() const
 {
 	const auto UIData = NewObject<UHousingInfo>();
 	UIData->Residents = Residents;

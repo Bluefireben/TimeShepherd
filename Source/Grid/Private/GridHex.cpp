@@ -20,10 +20,6 @@ AGridHex::AGridHex()
 		StaticMeshComponentPtr->SetStaticMesh(AssetDirectory);
 	}
 
-	for (const auto RelativePosition : TEnumRange<ERelativePosition>())
-	{
-		Neighbors[RelativePosition] = nullptr;
-	}
 	PrimaryActorTick.bCanEverTick = true;
 }
 

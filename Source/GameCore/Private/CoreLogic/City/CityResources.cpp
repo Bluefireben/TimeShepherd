@@ -84,6 +84,7 @@ bool FCityResources::PayResources(const FResourcePackage& Cost)
 {
 	auto RemainingCost = Cost;
 	TArray<FResourceRetrievalTicket> RetrievalTickets;
+	Sources = {}; //TODO Debug
 	for (const auto Storage : Sources)
 	{
 		RetrievalTickets.Add(Storage->ReserveResources(RemainingCost));

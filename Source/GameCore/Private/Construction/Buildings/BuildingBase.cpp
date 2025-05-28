@@ -1,11 +1,13 @@
-#include "Construction/Buildings/ABuildingBase.h"
+#include "Construction/Buildings/BuildingBase.h"
 
 ABuildingBase::ABuildingBase()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>("RootComponent");
 	SelectionComponent = CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
-	AffectedByTimeComponent = CreateDefaultSubobject<UTimeComponent>("AffectedByTimeComponent");
+	TimeComponent = CreateDefaultSubobject<UTimeComponent>("TimeComponent");
 	PrimaryActorTick.bCanEverTick = true;
+
+	SelectionComponent->UIDataDelegate.BindLambda([this] {return GetInfo();}); //Lambda for dynamic resolve
 }
 
 void ABuildingBase::InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)

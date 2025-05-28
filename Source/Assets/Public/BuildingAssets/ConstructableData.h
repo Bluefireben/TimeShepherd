@@ -27,7 +27,4 @@ public:
 
 	UPROPERTY(EditAnywhere, Category="ChangedViaEditor")
 	EPositionInHex CenterPositionType;
-
-	UPROPERTY(EditAnywhere)
-	EConstructableType ConstructableType; //TODO Check if required
 };

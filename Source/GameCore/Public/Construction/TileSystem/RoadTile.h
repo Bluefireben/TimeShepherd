@@ -7,13 +7,15 @@
 
 
 UCLASS(HideDropdown)
-class ARoadTile : public ATileGridInterface
-{ //TODO Rename to Road/Split into RoadTile and Road?
+class ARoadTile : public ATileGridInterface //TODO Selectable only for debug?
+{
+	//TODO Rename to Road/Split into RoadTile and Road?
 	GENERATED_BODY()
 
 public:
 	ARoadTile();
 
+	UUIData* GetInfo() const;
 	//Overrides
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Road; }
 	virtual bool CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, ERelativePosition RelativePosition) override;
@@ -34,6 +36,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> MeshComponent;
+
+	UPROPERTY()
+	TObjectPtr<USelectionComponent> SelectionComponent;
 
 	bool Active;
 
