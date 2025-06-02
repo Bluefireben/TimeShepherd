@@ -5,6 +5,7 @@
 #include "Engine/StaticMesh.h"
 
 #include "BuildingAssets/BuildingData.h"
+#include "BuildingAssets/RoadData.h"
 #include "RecipeAssets/RecipeData.h"
 #include "Enums/ConstructionEnums.h"
 #include "AssetDirectory.generated.h"
@@ -18,17 +19,14 @@ class ASSETS_API UAssetDirectory : public UDataAsset
 
 public:
 	UPROPERTY(EditAnywhere)
-	TMap<EConstructableType, UConstructableData*> ConstructableDictionary;
+	TMap<EBuildingType, UBuildingData*> BuildingDictionary;
 
 	UPROPERTY(EditAnywhere)
-	TMap<ERoadType, UStaticMesh*> RoadTypePreviewMeshes;
-
-	UPROPERTY(EditAnywhere)
-	TMap<ERoadType, UStaticMesh*> RoadTypeFinalMeshes;
+	TMap<uint8, URoadData*> RoadDictionary; //Maps road level to RoadData
 
 	UPROPERTY(EditAnywhere)
 	TMap<ERecipeType, URecipeData*> RecipeDictionary;
-	
+
 	UPROPERTY(EditAnywhere)
 	UMaterialInterface* ValidPlacementMaterial;
 

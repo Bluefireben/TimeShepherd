@@ -1,13 +1,13 @@
 #include "Construction/ConstructionManager.h"
 
 #include "WorldGridSubsystem.h"
+#include "AssetsInterface/AssetDatabase.h"
+#include "BuildingAssets/RoadData.h"
 #include "CoreLogic/City/City.h"
 #include "CommonUtil/CustomLogs.h"
-#include "DataStructures/ZipContainer.h"
 #include "Construction/Buildings/Stubs/RoadStub.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
-#include "Construction/TileSystem/BuildingTile.h"
 
 void UConstructionManager::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -36,7 +36,23 @@ UConstructionManager::UConstructionManager()
 	NeedsToTick = false;
 }
 
-void UConstructionManager::SelectConstructable(const EConstructableType ConstructableType)
+void UConstructionManager::SelectBuilding(const EBuildingType ConstructableType)
+{
+	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0); //TODO Better solution
+	if (CurrentConstructableStub) CurrentConstructableStub->Destroy();
+
+	AGridHex* HitHex;
+	FVector SpawnPos = FVector(0);
+	GetMouseLineTraceHit(HitHex, SpawnPos); //TODO What if miss
+	checkf(GetWorld(), TEXT("World is nullptr"))
+	CurrentConstructableStub = BuildingFactory->CreateBuildingStub(ConstructableType, SpawnPos);
+	//TODO Fix Spawnpos to snap to grid?
+	CurrentCost = BuildingFactory->GetBuildingCost(ConstructableType);
+	NeedsToTick = true;
+	PlayerController->bShowMouseCursor = false;
+}
+
+void UConstructionManager::SelectRoad()
 {
 	PlayerController = UGameplayStatics::GetPlayerController(GetWorld(), 0); //TODO Better solution
 	if (CurrentConstructableStub) CurrentConstructableStub->Destroy();
@@ -44,12 +60,12 @@ void UConstructionManager::SelectConstructable(const EConstructableType Construc
 	AGridHex* HitHex;
 	FVector SpawnPos = FVector(0);
 	GetMouseLineTraceHit(HitHex, SpawnPos);
-	checkf(GetWorld(), TEXT("World is nullptr"))
-	CurrentConstructableStub = BuildingFactory->CreateStub(ConstructableType, SpawnPos);
+	const auto RoadLevel = City->GetRoadLevel();
+	CurrentConstructableStub = BuildingFactory->CreateRoadStub(RoadLevel, SpawnPos);
 	//TODO Fix Spawnpos to snap to grid?
-	CurrentCost = BuildingFactory->GetBuildingCost(ConstructableType);
+	CurrentCost = BuildingFactory->GetRoadCost(RoadLevel);
 	NeedsToTick = true;
-	PlayerController->bShowMouseCursor = false;
+	PlayerController->bShowMouseCursor = false; //TODO Combine common code with SelectBuilding
 }
 
 void UConstructionManager::CancelSelection()
@@ -76,15 +92,14 @@ void UConstructionManager::PlaceConstructable()
 
 	if (CurrentConstructableStub.IsA(ARoadStub::StaticClass())) //Road
 	{
-		const auto RoadTile = BuildingFactory->CreateRoad(Cast<ARoadStub>(CurrentConstructableStub), City);
-		CurrentHexes[0]->PlaceTile(RoadTile);
+		const auto RoadHex = CurrentHexes[0];
+		const auto RoadTile = BuildingFactory->PlaceRoad(0, RoadHex, RoadHex->GetActorLocation(), City);
 		City->RegisterRoad(RoadTile);
 	}
 	else //Building
 	{
 		const auto ConstructionSite = BuildingFactory->PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
 				CurrentHexes, TopRight, City); //TODO Facing Direction
-
 		City->RegisterBuilding(ConstructionSite);
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such

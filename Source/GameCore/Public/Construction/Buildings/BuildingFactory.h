@@ -6,6 +6,7 @@
 #include "Enums/ConstructionEnums.h"
 #include "Building.h"
 #include "ConstructionSite.h"
+#include "AssetsInterface/AssetDatabase.h"
 #include "Stubs/RoadStub.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "Construction/Buildings/Stubs/BuildingStub.h"
@@ -20,16 +21,24 @@ class GAMECORE_API UBuildingFactory : public UWorldSubsystem
 {
 	GENERATED_BODY()
 public:
-	AConstructableStub* CreateStub(const EConstructableType ConstructableType, const FVector& Position) const;
-	ARoadTile* CreateRoad(const ARoadStub* StubToUseAsBase, UCity* CorrespondingCity);
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	ABuildingStub* CreateBuildingStub(const EBuildingType BuildingType, const FVector& Position) const;
+	ARoadStub* CreateRoadStub(const uint8 Level, const FVector& Position) const;
+
+	ARoadTile* PlaceRoad(uint8 RoadLevel, AGridHex* Hex, const FVector& Center, UCity* CorrespondingCity);
 	AConstructionSite* PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, ERelativePosition FacingDirection, UCity* CorrespondingCity);
 	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, TArray<AGridHex*>& Hexes, const FVector& Center, UCity* CorrespondingCity, ERelativePosition
 	                                 FacingDirection);
 	TTuple<AClockTower*, UCity*> PlaceClockTower(TArray<AGridHex*>& Hexes, const FVector& Center);
 
-	FResourcePackage GetBuildingCost(const EConstructableType BuildingType);
+	FResourcePackage GetRoadCost(const uint8 Level) const;
+	FResourcePackage GetBuildingCost(const EBuildingType BuildingType) const;
 
 private:
+	UPROPERTY()
+	UAssetDatabase* AssetDatabase;
+
 	//These exist to avoid unnecessary parameter passing, temporary storage for Building-Generation-Relevant properties
 	FVector CurrentCenter = FVector();
 	ERelativePosition CurrentFacingDirection = TopRight;

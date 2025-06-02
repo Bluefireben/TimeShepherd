@@ -14,34 +14,40 @@ AGridHex::AGridHex()
 
 	const ConstructorHelpers::FObjectFinder<UStaticMesh>
 		ObjectFinder(TEXT("/Game/Assets/Models/SM_HexTile.SM_HexTile")); //TODO Path constants
-	if (const auto AssetDirectory = ObjectFinder.Object)
+	if (const auto StaticMesh = ObjectFinder.Object)
 	{
 		const auto StaticMeshComponentPtr = GetStaticMeshComponent();
-		StaticMeshComponentPtr->SetStaticMesh(AssetDirectory);
+		StaticMeshComponentPtr->SetStaticMesh(StaticMesh);
 	}
 
 	PrimaryActorTick.bCanEverTick = true;
+
+	DebugComponent = CreateDefaultSubobject<UDebugComponent>(TEXT("DebugComponent"));
+	DebugComponent->Init(GetStaticMeshComponent());
+	DebugComponent->OnPerformDebug.BindUObject(this, &AGridHex::PerformDebug);
 }
 
 void AGridHex::Init()
 {
 	GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1, ECR_Block);
+	GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel3, ECR_Block);
 }
 
 void AGridHex::PlaceTile(ATileGridInterface* NewTile)
 {
-	if (Tile) return; //TODO Debug LogError
+	ensureMsgf(!Tile, TEXT("Placing Tile on existing Tile"));
+	UE_LOG(LogTemp, Warning, TEXT("Tile placed on hex %p at %s"), this, *GetActorLocation().ToString())
 	Tile = NewTile;
 	for (const auto RelativePosition : TEnumRange<ERelativePosition>())
 	{
 		const auto NeighborTile = GetNeighborTile(RelativePosition);
 		if (!NeighborTile) continue;
+		UE_LOG(LogTemp, Warning, TEXT("NeighborTile found at %d"), RelativePosition)
+		UE_LOG(LogTemp, Warning, TEXT("TileClass: %s"), *Tile->GetClass()->GetName())
 		if (!Tile->CanConnect(NeighborTile->GetClass(), RelativePosition)) continue;
-		Tile->ConnectToTile(NeighborTile, RelativePosition); //TODO Shorten doubleconnect?
-		NeighborTile->ConnectToTile(NeighborTile, InvertPosition(RelativePosition));
+		UE_LOG(LogTemp, Warning, TEXT("NeighborTile can be connected to"))
+		ATileGridInterface::ConnectTiles(Tile, NeighborTile, RelativePosition);
 	}
-
-	//TODO Notify Tile about Affecting ClockTowers
 }
 
 void AGridHex::RemoveTile()
@@ -58,6 +64,16 @@ void AGridHex::RemoveTile()
 void AGridHex::RemoveTileNeighbor(const ERelativePosition TilePosition) const
 {
 	Tile->RemoveTileNeighbor(TilePosition); //TODO Tile pointer invalid
+}
+
+void AGridHex::PerformDebug()
+{
+	UE_LOG(LogTemp, Warning, TEXT("Performing Debug for hex %p at pos %s"), this, *GetActorLocation().ToString())
+	for (const auto RelativePosition : TEnumRange<ERelativePosition>())
+	{
+		const auto CurNeighbor = Neighbors[RelativePosition];
+		UE_LOG(LogTemp, Warning, TEXT("Neighbor at %d: %p, pos: %s"), RelativePosition, CurNeighbor, *CurNeighbor->GetActorLocation().ToString())
+	}
 }
 
 // Called when the game starts
@@ -92,6 +108,13 @@ AGridHex* AGridHex::GetNeighbor(const uint8 RelativePosition) const
 ATileGridInterface* AGridHex::GetNeighborTile(const ERelativePosition RelativePosition) const
 {
 	const AGridHex* Neighbor = Neighbors[RelativePosition];
+	UE_LOG(LogTemp, Warning, TEXT("Logging Hex %p at %s"), this, *GetActorLocation().ToString())
+	for (auto RelativePositionA : TEnumRange<ERelativePosition>())
+	{
+		const auto CurNeighbor = Neighbors[RelativePositionA];
+		UE_LOG(LogTemp, Warning, TEXT("Neighbor at Pos %d: %p. Tile: %p"), RelativePositionA, CurNeighbor, CurNeighbor ? CurNeighbor->Tile : nullptr)
+	}
+
 	return Neighbor ? Neighbor->Tile : nullptr;
 }
 

@@ -14,7 +14,7 @@ public:
 	template<typename T> static TArray<T*> ResolveGraph(T* GraphEntryPoint);
 	template<typename T1, typename T2> static TArray<T1*> ResolveGraphOnGrid(T1* GridEntryPoint, TArray<T2*> GraphData);
 
-	static uint8 GetRotationStep(EConstructableType ConstructableType);
+	static uint8 GetRotationStep(EBuildingType ConstructableType);
 
 private:
 	template<typename T> static void ResolveGraphInternal(TArray<T*>& OutNeighbors, T* CurGridNode);

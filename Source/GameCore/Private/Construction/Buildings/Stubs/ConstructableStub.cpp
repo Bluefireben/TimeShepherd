@@ -38,7 +38,8 @@ void AConstructableStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bo
 
 void AConstructableStub::DisplayValidity(const bool IsValid) const
 {
-	StaticMeshComponent->SetMaterial(0, UAssetDatabase::GetValidityMaterial(IsValid));
+	//TODO Nah bro
+	StaticMeshComponent->SetMaterial(0, GetWorld()->GetGameInstance()->GetSubsystem<UAssetDatabase>()->GetValidityMaterial(IsValid));
 }
 
 UStaticMesh* AConstructableStub::GetMesh() const

@@ -1,5 +1,6 @@
 #pragma once
 #include "BuildingAssets/ConstructableData.h"
+#include "BuildingAssets/RoadData.h"
 #include "Engine/StaticMesh.h"
 
 #include "RecipeAssets/RecipeData.h"
@@ -8,7 +9,7 @@
 enum class EBuildingSize : uint8;
 enum class ERecipeType;
 enum class ERoadType : uint8;
-enum class EConstructableType : uint8;
+enum class EBuildingType : uint8;
 enum class EConnectionPieceType : uint8;
 class UBuildingData;
 class UAssetDirectory;
@@ -20,24 +21,21 @@ enum class EMeshType
 };
 
 UCLASS()
-class ASSETS_API UAssetDatabase : public UObject
+class ASSETS_API UAssetDatabase : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
 public:
 	UAssetDatabase();
 
-	static UConstructableData* GetConstructableData(const EConstructableType ConstructableType);
-	static UStaticMesh* GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType);
-	static UStaticMesh* GetRoadTypeMesh(const ERoadType RoadType, const EMeshType MeshType);
-	static UMaterialInterface* GetValidityMaterial(bool IsValid);
-	static URecipeData* GetRecipe(const ERecipeType RecipeType);
+	UBuildingData* GetBuildingData(const EBuildingType BuildingType) const;
+	UStaticMesh* GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType) const;
+	UMaterialInterface* GetValidityMaterial(bool IsValid) const;
+	URecipeData* GetRecipe(const ERecipeType RecipeType) const;
+	URoadData* GetRoadData(const uint8 Level) const;
 
 
 private:
-	static void EnsureInstance();
-	inline static UAssetDatabase* Instance = nullptr;
-
 	UPROPERTY()
 	TObjectPtr<UAssetDirectory> AssetDatabase;
 

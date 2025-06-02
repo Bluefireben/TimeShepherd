@@ -12,7 +12,7 @@ void UConnectionInformation::PostEditChangeProperty(FPropertyChangedEvent& Prope
 	const FName PropertyName = (PropertyChangedEvent.Property != nullptr) ? PropertyChangedEvent.Property->GetFName() : NAME_None;
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(UConnectionInformation, ConnectionPieceType))
 	{
-		ConnectionPieceMesh = UAssetDatabase::GetConnectionPieceMesh(ConnectionPieceType, EMeshType::Preview);
+		//ConnectionPieceMesh = (ConnectionPieceType, EMeshType::Preview); TODO
 	}
 	Super::PostEditChangeProperty(PropertyChangedEvent);
 }

@@ -23,6 +23,7 @@ public:
 	UTimeComponent* GetAffectedByTimeComponent() const {return TimeComponent;}
 
 	virtual UUIData* GetInfo() const PURE_VIRTUAL(ABuildingBase::GetInfo(), return nullptr;)
+	virtual UUIData* GetInfoWithDebug() const;
 
 protected:
 	UPROPERTY()

@@ -31,7 +31,9 @@ public:
 	//void SetCurrentStubSpawnPos(const FVector NewStubSpawnPos) { CurrentStubSpawnPos = NewStubSpawnPos; }
 	//Stub
 	UFUNCTION(BlueprintCallable)
-	void SelectConstructable(EConstructableType ConstructableType);
+	void SelectBuilding(EBuildingType ConstructableType);
+	UFUNCTION(BlueprintCallable)
+	void SelectRoad();
 	UFUNCTION(BlueprintCallable)
 	void CancelSelection();
 	//Actual Building Placement

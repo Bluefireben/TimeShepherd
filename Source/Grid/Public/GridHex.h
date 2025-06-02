@@ -4,6 +4,7 @@
 #include "Engine/StaticMeshActor.h"
 
 #include "Enums/ConstructionEnums.h"
+#include "Interfaces/DebugComponent.h"
 #include "GridHex.generated.h"
 
 
@@ -85,4 +86,10 @@ private:
 	void RemoveTileNeighbor(ERelativePosition TilePosition) const;
 
 	friend class UWorldGridSubsystem;
+
+	//Debug
+	UPROPERTY()
+	UDebugComponent* DebugComponent;
+
+	void PerformDebug();
 };

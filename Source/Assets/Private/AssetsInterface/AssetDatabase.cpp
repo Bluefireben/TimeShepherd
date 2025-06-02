@@ -1,43 +1,25 @@
 #include "AssetsInterface/AssetDatabase.h"
 #include "UObject/ConstructorHelpers.h"
-#include "GameUtility/Public/CommonUtil/CustomLogs.h"
 
 #include "AssetsInterface/AssetDirectory.h"
-
-void UAssetDatabase::EnsureInstance()
-{
-	if (Instance->IsValidLowLevel()) return;
-	//if (Instance) return;
-	Instance = NewObject<UAssetDatabase>();
-	Instance->AddToRoot();
-}
 
 UAssetDatabase::UAssetDatabase()
 {
 	AssetDatabase = ConstructorHelpers::FObjectFinder<UAssetDirectory>(AssetDirectoryPath).Object;
 }
 
-UConstructableData* UAssetDatabase::GetConstructableData(const EConstructableType ConstructableType)
+UBuildingData* UAssetDatabase::GetBuildingData(const EBuildingType BuildingType) const
 {
-	EnsureInstance();
-
-	const auto AssetDatabase = Instance->AssetDatabase;
-
-	const auto ConstructableDictionary = AssetDatabase->ConstructableDictionary;
-	if (!CheckContains(ConstructableDictionary, ConstructableType))
+	const auto BuildingDictionary = AssetDatabase->BuildingDictionary;
+	if (!CheckContains(BuildingDictionary, BuildingType))
 	{
 		return nullptr;
 	}
-	LOG_DEBUG("ConstructableData: %p", ConstructableDictionary[ConstructableType])
-	LOG_DEBUG("Len Tiles: %d", ConstructableDictionary[ConstructableType]->Tiles.Num())
-	return ConstructableDictionary[ConstructableType];
+	return BuildingDictionary[BuildingType];
 }
 
-UStaticMesh* UAssetDatabase::GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType)
+UStaticMesh* UAssetDatabase::GetConnectionPieceMesh(const EConnectionPieceType ConnectionPieceType, const EMeshType MeshType) const
 {
-	EnsureInstance();
-
-	const auto AssetDatabase = Instance->AssetDatabase;
 	const auto ConnectionPieceMeshDictionary = MeshType == EMeshType::Preview
 		                                           ? AssetDatabase->PreviewConnectionPieceMeshes
 		                                           : AssetDatabase ->FinishedConnectionPieceMeshes;
@@ -46,31 +28,19 @@ UStaticMesh* UAssetDatabase::GetConnectionPieceMesh(const EConnectionPieceType C
 	return ConnectionPieceMeshDictionary[ConnectionPieceType];
 }
 
-UStaticMesh* UAssetDatabase::GetRoadTypeMesh(const ERoadType RoadType, const EMeshType MeshType)
+UMaterialInterface* UAssetDatabase::GetValidityMaterial(const bool IsValid) const
 {
-	EnsureInstance();
-
-	const auto AssetDatabase = Instance->AssetDatabase;
-	const auto RoadTypeDictionary = MeshType == EMeshType::Preview
-		                                ? AssetDatabase->RoadTypePreviewMeshes
-		                                : AssetDatabase->RoadTypeFinalMeshes;
-	if (!CheckContains(RoadTypeDictionary, RoadType)) return nullptr;
-
-	return RoadTypeDictionary[RoadType];
-}
-
-UMaterialInterface* UAssetDatabase::GetValidityMaterial(const bool IsValid)
-{
-	EnsureInstance();
-
-	const auto AssetDatabase = Instance->AssetDatabase;
 	return IsValid ? AssetDatabase->ValidPlacementMaterial : AssetDatabase->InvalidPlacementMaterial;
 }
 
-URecipeData* UAssetDatabase::GetRecipe(const ERecipeType RecipeType)
+URecipeData* UAssetDatabase::GetRecipe(const ERecipeType RecipeType) const
 {
-	EnsureInstance();
 	return nullptr;
+}
+
+URoadData* UAssetDatabase::GetRoadData(const uint8 Level) const
+{
+	return AssetDatabase->RoadDictionary[Level];
 }
 
 template <typename KeyType, typename ValueType>

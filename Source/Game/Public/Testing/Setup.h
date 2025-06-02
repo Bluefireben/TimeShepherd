@@ -25,9 +25,9 @@ private:
 
 	void PreSetup();
 
-	ABuilding* PlaceBuilding(EConstructableType ConstructableType, const FVector& MeshCenter, TArray<AGridHex*>& Hexes);
+	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter, TArray<AGridHex*>& Hexes);
 
-	ARoadTile* PlaceRoad(AGridHex* TargetHex, URoadData* RoadData) const;
+	ARoadTile* PlaceRoad(AGridHex* TargetHex, uint8 RoadLevel) const;
 
 	FVector CalculateCenter(const TArray<AGridHex*>& Hexes);
 	void SetCamera(const FVector& Position, const FRotator& Rotation);

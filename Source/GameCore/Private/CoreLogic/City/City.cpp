@@ -12,7 +12,6 @@ UCity::UCity()
 
 void UCity::Init(AClockTower* ClockTower)
 {
-	ensureMsgf(false, TEXT("Received ClockTowerPointer: %p"), ClockTower);
 	CityClockTower = ClockTower;
 }
 
@@ -75,6 +74,11 @@ void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
 {
 	//TODO Increase performance as required
 
+}
+
+uint8 UCity::GetRoadLevel()
+{
+	return 0; //TODO Implement
 }
 
 void UCity::UpdateFaith(const AVillager* Villager, const uint32 NewAmount)

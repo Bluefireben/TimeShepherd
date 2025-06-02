@@ -145,19 +145,17 @@ TTuple<ERoadType, int16, bool> FConstructionUtility::GetRoadTypeAndRotation(cons
 	}
 }
 
-uint8 FConstructionUtility::GetRotationStep(const EConstructableType ConstructableType)
+uint8 FConstructionUtility::GetRotationStep(const EBuildingType ConstructableType)
 {
 	switch (ConstructableType)
 	{
-	case EConstructableType::Uninitialized:
+	case EBuildingType::Uninitialized:
 		checkf(false, TEXT("Invalid ConstructableType passed to GetRotationStep: Uninitialized"))
-	case EConstructableType::Road:
-		return 0; //TODO What to do here? Rotate Mesh maybe?
-	case EConstructableType::GoldMine:
+	case EBuildingType::GoldMine:
 		return 120;
-	case EConstructableType::RowHouse:
+	case EBuildingType::RowHouse:
 		return 180;
-	case EConstructableType::NotImplementedYet:
+	case EBuildingType::NotImplementedYet:
 		return 0;
 	}
 	return 0;

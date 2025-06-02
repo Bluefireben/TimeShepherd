@@ -9,34 +9,53 @@
 #include "Construction/TileSystem/InputTile.h"
 #include "Construction/TileSystem/RoadTile.h"
 #include "GridHex.h"
+#include "BuildingAssets/RoadData.h"
 #include "Construction/TileSystem/WallTile.h"
 #include "DataStructures/ZipContainer.h"
 #include "CoreLogic/City/City.h"
 
 
-AConstructableStub* UBuildingFactory::CreateStub(const EConstructableType ConstructableType, const FVector& Position) const
+void UBuildingFactory::Initialize(FSubsystemCollectionBase& Collection)
 {
-	const auto ConstructableData = UAssetDatabase::GetConstructableData(ConstructableType);
+	Super::Initialize(Collection);
+	if (const auto GameInstance = GetWorld()->GetGameInstance())
+	{
+		AssetDatabase = GameInstance->GetSubsystem<UAssetDatabase>();
+	}
+}
+
+ABuildingStub* UBuildingFactory::CreateBuildingStub(const EBuildingType BuildingType, const FVector& Position) const
+{
+	const auto ConstructableData = AssetDatabase->GetBuildingData(BuildingType);
 	checkf(ConstructableData, TEXT("ConstructableData invalid"))
 	checkf(GetWorld(), TEXT("World invalid"));
 
-	const auto TargetClass = ConstructableType == EConstructableType::Road ? ARoadStub::StaticClass() : ABuildingStub::StaticClass();
-	const auto ConstructableStub = GetWorld()->SpawnActor<AConstructableStub>(TargetClass, Position, FRotator::ZeroRotator);
+	const auto BuildingStub = GetWorld()->SpawnActor<ABuildingStub>(Position, FRotator::ZeroRotator);
+	BuildingStub->Init(ConstructableData);
 
-	ConstructableStub->Init(ConstructableData);
-
-
-	return ConstructableStub;
+	return BuildingStub;
 }
 
-ARoadTile* UBuildingFactory::CreateRoad(const ARoadStub* StubToUseAsBase, UCity* CorrespondingCity)
-{ //TODO Place Road instead of create road
-	CurrentCenter = StubToUseAsBase->GetActorLocation();
+ARoadStub* UBuildingFactory::CreateRoadStub(const uint8 Level, const FVector& Position) const
+{
+	const auto RoadData = AssetDatabase->GetRoadData(Level);
+	const auto RoadStub = GetWorld()->SpawnActor<ARoadStub>(Position, FRotator::ZeroRotator);
+	RoadStub->Init(RoadData);
+	return RoadStub;
+
+}
+
+ARoadTile* UBuildingFactory::PlaceRoad(const uint8 RoadLevel, AGridHex* Hex, const FVector& Center, UCity* CorrespondingCity)
+{
+	//TODO City
+	CurrentCenter = Center;
+	const auto RoadData = AssetDatabase->GetRoadData(RoadLevel);
 
 	ARoadTile* RoadTile = GetWorld()->SpawnActor<ARoadTile>(CurrentCenter, FRotator::ZeroRotator);
-	RoadTile->SetActorRotation(StubToUseAsBase->GetActorRotation()); //TODO
-	RoadTile->Init(StubToUseAsBase);
+	RoadTile->Init(RoadData->RoadTypeFinalMeshes, RoadData->RoadTypePreviewMeshes);
+	Hex->PlaceTile(RoadTile);
 
+	CorrespondingCity->RegisterRoad(RoadTile);
 	return RoadTile;
 }
 
@@ -59,6 +78,7 @@ ABuilding* UBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 
 	Building->InitBase(BuildingTiles, Hexes, CorrespondingCity);
 	Building->Init(BuildingData->FinalMesh);
+
 	Building->Start();
 	return Building;
 }
@@ -66,12 +86,18 @@ ABuilding* UBuildingFactory::PlaceBuilding(const UBuildingData* BuildingData, TA
 TTuple<AClockTower*, UCity*> UBuildingFactory::PlaceClockTower(TArray<AGridHex*>& Hexes, const FVector& Center)
 {
 	//TODO
-	const auto ClockTowerData = Cast<UBuildingData>(UAssetDatabase::GetConstructableData(EConstructableType::ClockTower));
+	const auto ClockTowerData = AssetDatabase->GetBuildingData(EBuildingType::ClockTower);
 	auto City = NewObject<UCity>();
-	auto ClockTower = PlaceBuilding(ClockTowerData, Hexes, Center, City, TopRight);
-	City->Init(Cast<AClockTower>(ClockTower));
+	auto ClockTower = Cast<AClockTower>(
+		PlaceBuilding(ClockTowerData, Hexes, Center, City, TopRight));
+	City->Init(ClockTower);
 
-	return {Cast<AClockTower>(ClockTower), City}; //TODO
+	return {ClockTower, City}; //TODO
+}
+
+FResourcePackage UBuildingFactory::GetRoadCost(const uint8 Level) const
+{
+	return {};
 }
 
 AConstructionSite* UBuildingFactory::PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, const ERelativePosition FacingDirection, UCity* CorrespondingCity)
@@ -94,9 +120,9 @@ AConstructionSite* UBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 	return ConstructionSite;
 }
 
-FResourcePackage UBuildingFactory::GetBuildingCost(const EConstructableType BuildingType)
+FResourcePackage UBuildingFactory::GetBuildingCost(const EBuildingType BuildingType) const
 {
-	const auto Cost = UAssetDatabase::GetConstructableData(BuildingType)->Cost;
+	const auto Cost = AssetDatabase->GetBuildingData(BuildingType)->Cost;
 	return FResourcePackage(); //TODO Implement
 }
 

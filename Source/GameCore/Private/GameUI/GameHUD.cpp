@@ -1,6 +1,6 @@
 #include "GameUI/GameHUD.h"
 
-void AGameHUD::RegisterMenu(UUserWidget* Menu) {
+   void AGameHUD::RegisterMenu(UUserWidget* Menu) {
 	OpenedMenus.Push(Menu);
 	Menu->AddToViewport(OpenedMenus.Num() - 1);
 }

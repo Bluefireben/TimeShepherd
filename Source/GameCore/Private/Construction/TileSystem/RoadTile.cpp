@@ -29,6 +29,8 @@ ARoadTile::ARoadTile()
 
 bool ARoadTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, const ERelativePosition RelativePosition)
 {
+	UE_LOG(LogTemp, Warning, TEXT("Connection attempt at position: %s"), *GetActorLocation().ToString())
+	UE_LOG(LogTemp, Warning, TEXT("Trying to connect to class: %s, at Relative Position: %d"), *OtherTileClass->GetName(), RelativePosition)
 	return OtherTileClass == ARoadTile::StaticClass() || OtherTileClass == AEntryTile::StaticClass();
 }
 
@@ -39,7 +41,7 @@ void ARoadTile::AddNeighborPreview(const ERelativePosition RelativePosition)
 	auto [PreviewRoadType, PreviewRotation, _] = FConstructionUtility::GetRoadTypeAndRotation( //TODO _
 		NeighborMap, FMath::RoundToInt(GetActorRotation().Roll));
 
-	const auto DisplayMesh = UAssetDatabase::GetRoadTypeMesh(PreviewRoadType, EMeshType::Preview);
+	const auto DisplayMesh = PreviewMeshes[PreviewRoadType];
 	PreviewMeshComponent->SetStaticMesh(DisplayMesh);
 	PreviewMeshComponent->SetWorldRotation(FRotator(0, PreviewRotation, 0));
 	PreviewMeshComponent->SetVisibility(true);
@@ -49,16 +51,15 @@ void ARoadTile::HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePo
 {
 	auto [RoadType, Rotation, _] = FConstructionUtility::GetRoadTypeAndRotation(
 		GetNeighbourConnectionsMap(), FMath::RoundToInt(GetActorRotation().Roll));
-	const auto NewMesh = UAssetDatabase::GetRoadTypeMesh(RoadType, EMeshType::Final);
+	const auto NewMesh = BaseMeshes[RoadType];
 	MeshComponent->SetStaticMesh(NewMesh);
 	SetActorRotation(FRotator(0, Rotation, 0));
 }
 
-void ARoadTile::Init(const ARoadStub* RoadStubToUseAsBase)
+void ARoadTile::Init(const TMap<ERoadType, UStaticMesh*>& InBaseMeshes, const TMap<ERoadType, UStaticMesh*>& InPreviewMeshes)
 {
-	const auto [RoadMesh, Rotation] = RoadStubToUseAsBase->GetFinalMeshAndRotation();
-	MeshComponent->SetStaticMesh(RoadMesh);
-	SetActorRotation(Rotation);
+	BaseMeshes = InBaseMeshes;
+	PreviewMeshes = InPreviewMeshes;
 }
 
 void ARoadTile::RemoveNeighborPreview() const

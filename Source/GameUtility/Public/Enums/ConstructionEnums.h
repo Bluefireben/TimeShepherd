@@ -15,11 +15,10 @@ enum class ETerrainType : uint8
 ENUM_RANGE_BY_COUNT(ETerrainType, ETerrainType::NotImplementedYet)
 
 UENUM(BlueprintType, Blueprintable)
-enum class EConstructableType : uint8
+enum class EBuildingType : uint8
 {
 	Uninitialized,
 	ClockTower,
-	Road,
 	//Producers
 	GoldMine,
 

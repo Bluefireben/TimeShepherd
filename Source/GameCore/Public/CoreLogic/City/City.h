@@ -61,6 +61,7 @@ public:
 	TTuple<FVillagerTask, TArray<ATileGridInterface*>> GetTask(AVillager* Villager);
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
+	uint8 GetRoadLevel();
 
 private:
 	FCouncil CityCouncil;

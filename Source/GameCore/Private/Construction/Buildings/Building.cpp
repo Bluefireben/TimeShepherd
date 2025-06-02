@@ -29,6 +29,7 @@ void ABuilding::Init(UStaticMesh* StaticMesh)
 UUIData* ABuilding::GetInfo() const
 {
 	const auto BuildingInfo = NewObject<UWorkBuildingUIInterface>(); //TODO
+	BuildingInfo->UIWindowType = EUIWindowType::Basic;
 	BuildingInfo->Init(this);
 	return BuildingInfo;
 }

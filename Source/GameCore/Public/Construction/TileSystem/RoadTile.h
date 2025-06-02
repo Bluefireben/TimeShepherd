@@ -25,7 +25,7 @@ public:
 	//Recursively returns the remaining (total as for the starting RoadTile) path to target building
 	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
 
-	void Init(const ARoadStub* RoadStubToUseAsBase);
+	void Init(const TMap<ERoadType, UStaticMesh*>& InBaseMeshes, const TMap<ERoadType, UStaticMesh*>& InPreviewMeshes);
 
 private:
 	uint8 GetNeighbourConnectionsMap();
@@ -40,6 +40,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UDebugComponent> DebugComponent;
+
+	UPROPERTY()
+	TMap<ERoadType, UStaticMesh*> BaseMeshes;
+	UPROPERTY()
+	TMap<ERoadType, UStaticMesh*> PreviewMeshes;
 
 	bool Active;
 
