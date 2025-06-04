@@ -7,6 +7,8 @@
 #include "CityResources.h"
 #include "Council.h"
 #include "Construction/Buildings/Building.h"
+#include "ResourceManagement/CityResourceManager.h"
+#include "Tasks/SimpleTask.h"
 #include "City.generated.h"
 
 struct FResourceRetrievalTicket;
@@ -27,14 +29,14 @@ public:
 	void Init(AClockTower* ClockTower);
 
 	void RegisterConstructionSite(const AConstructionSite* ConstructionSite);
-	void RegisterBuilding(const ABuildingBase* Building);
+	void RegisterBuilding(ABuildingBase* Building);
 	void RegisterRoad(const ARoadTile* Road);
 	void DestroyBuilding(const ABuildingBase* Building);
 
 	//Tasks
 
-	void AddTask(const FVillagerTask& Task);
-	void RemoveTask(const FVillagerTask& Task);
+	void AddTask(USimpleTask* Task);
+	void RemoveTask(USimpleTask* Task);
 
 	//Modify City Properties
 
@@ -69,11 +71,14 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<ATileGridInterface>> CityTiles;
 	UPROPERTY()
-	TArray<ABuilding*> CityBuildings;
-	TMap<FVillagerTask, uint8> Tasks;
+	TArray<ABuildingBase*> CityBuildings;
+	UPROPERTY()
+	TArray<USimpleTask*> PendingTasks;
 	UPROPERTY()
 	TArray<AVillager*> Inhabitants;
 	FCityResources CityResources;
+	FCityResourceManager CityResourceManager;
+
 	UPROPERTY()
 	TObjectPtr<AClockTower> CityClockTower;
 	UPROPERTY()

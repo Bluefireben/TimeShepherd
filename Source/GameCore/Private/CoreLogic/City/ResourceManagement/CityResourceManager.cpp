@@ -5,7 +5,6 @@ void FCityResourceManager::RegisterBuilding(const AWorkBuilding* NewWorkBuilding
 {
 	const auto TurnOver = NewWorkBuilding->GetResourceThroughput();
 
-
 	for (auto [ResourceType, Amount] : TurnOver)
 	{
 		if (!ResourceGraphs.Contains(ResourceType))
@@ -19,7 +18,24 @@ void FCityResourceManager::RegisterBuilding(const AWorkBuilding* NewWorkBuilding
 	//Bind to on change
 }
 
-void FCityResourceManager::RecalculateMinCostFlow(const EResourceType ResourceType)
+void FCityResourceManager::UpdateBuilding(const AWorkBuilding* Building)
+{
+	const auto TurnOver = Building->GetResourceThroughput();
+
+	for (auto [ResourceType, Amount] : TurnOver)
+	{
+		if (!ResourceGraphs.Contains(ResourceType))
+		{
+			ResourceGraphs.Add(ResourceType, FResourceGraph(CreateGetPathLengthDelegate(), ResourceType));
+			ResourceGraphs[ResourceType].AddBuilding(Building, Amount);
+		} else
+		{
+			ResourceGraphs[ResourceType].UpdateBuildingThroughput(Building, Amount);
+		}
+	}
+}
+
+void FCityResourceManager::RecalculateDistribution(const EResourceType ResourceType)
 {
 	for (auto [ProducerPointer, ConsumerPointer, Flow] : ResourceGraphs[ResourceType].CalculateMinCostFlow())
 	{

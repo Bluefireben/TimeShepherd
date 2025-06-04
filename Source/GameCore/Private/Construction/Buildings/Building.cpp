@@ -13,8 +13,6 @@
 ABuilding::ABuilding()
 {
 	Active = false;
-
-	SelectionComponent->UIDataDelegate.BindUObject(this, &ABuilding::GetInfo);
 }
 
 void ABuilding::Init(UStaticMesh* StaticMesh)

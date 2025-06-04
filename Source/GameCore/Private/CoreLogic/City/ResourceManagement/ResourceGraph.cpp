@@ -44,10 +44,13 @@ void FResourceGraph::RemoveBuilding(const void* WorkBuilding)
 	boost::remove_vertex(TargetVertex, Graph);
 }
 
-void FResourceGraph::UpdateBuildingThroughput(const void* WorkBuilding, const std::unordered_map<EResourceType, int32_t>& Throughput)
+void FResourceGraph::UpdateBuildingThroughput(const void* WorkBuilding, const int32_t NewThroughput)
 {
-	//Assume resource type in map and throughput != 0, otherwise Manager would've just removed the building
-	const auto NewThroughput = Throughput.at(ResourceType);
+	if (NewThroughput == 0) {
+		RemoveBuilding(WorkBuilding);
+		return;
+	}
+
 	const auto ProductionType = Producers.contains(WorkBuilding) ? EProductionType::Producer : EProductionType::Consumer;
 	if (ProductionType == EProductionType::Producer)
 	{

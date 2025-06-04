@@ -77,7 +77,7 @@ public:
 	void AddBuilding(const void* WorkBuilding, int32_t Throughput);
 	void RemoveBuilding(const void* WorkBuilding);
 	void UpdateBuildingThroughput(const void* WorkBuilding,
-	                              const std::unordered_map<EResourceType, int32_t>& Throughput);
+	                              int32_t NewThroughput);
 	void UpdateDistance(const void* Producer, const void* Consumer, int32_t NewDistance);
 
 private:

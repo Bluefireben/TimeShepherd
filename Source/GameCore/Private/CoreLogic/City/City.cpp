@@ -20,10 +20,12 @@ void UCity::RegisterConstructionSite(const AConstructionSite* ConstructionSite)
 	CityClockTower->RegisterTimeComponent(ConstructionSite->GetAffectedByTimeComponent(), ConstructionSite->GetHexes());
 }
 
-void UCity::RegisterBuilding(const ABuildingBase* Building)
+void UCity::RegisterBuilding(ABuildingBase* Building)
 {
-	ensureMsgf(false, TEXT("this: %p, clocktower: %p"), this, CityClockTower.Get());
 	CityClockTower->RegisterTimeComponent(Building->GetAffectedByTimeComponent(), Building->GetHexes());
+	if (Building->IsA(AWorkBuilding::StaticClass())) CityResourceManager.RegisterBuilding(Cast<AWorkBuilding>(Building));
+
+	CityBuildings.Add(Building);
 }
 
 void UCity::RegisterRoad(const ARoadTile* Road)
@@ -38,13 +40,13 @@ void UCity::DestroyBuilding(const ABuildingBase* Building)
 TTuple<FVillagerTask, TArray<ATileGridInterface*>> UCity::GetTask(AVillager* Villager)
 {
 	TArray<FVillagerTask> RelevantTasks;
-	for (auto [Key, Value] : Tasks)
+	/*for (auto [Key, Value] : Tasks) TODO
 	{
 		if (Value != 0)
 		{
 			RelevantTasks.Add(Key);
 		}
-	}
+	}*/
 
 	if (RelevantTasks.Num() == 0)
 	{
@@ -66,7 +68,7 @@ TTuple<FVillagerTask, TArray<ATileGridInterface*>> UCity::GetTask(AVillager* Vil
 	TaskPriorityMap.ValueSort(TGreater<uint16>());
 
 	auto TaskToAssign = TaskPriorityMap.Array()[0].Key; //TODO Find better way
-	Tasks[TaskToAssign]--;
+	//Tasks[TaskToAssign]--; TODO
 	return {TaskToAssign, RoutingTable[TaskToAssign].Key};
 }
 
@@ -95,14 +97,14 @@ void UCity::IncreaseFrustration(const uint16 Amount)
 	}
 }
 
-void UCity::AddTask(const FVillagerTask& Task)
+void UCity::AddTask(USimpleTask* Task)
 {
-	Tasks.Add(Task, Task.AmountOfWorkersTotal);
+	PendingTasks.Add(Task);
 }
 
-void UCity::RemoveTask(const FVillagerTask& Task)
+void UCity::RemoveTask(USimpleTask* Task)
 {
-	Tasks.Remove(Task);
+	PendingTasks.Remove(Task);
 }
 
 uint16 UCity::GetPriorityValueOfTravelDistance(const float Distance)

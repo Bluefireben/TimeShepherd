@@ -13,13 +13,12 @@ public:
 
 private:
 	typedef std::function<int32(const void*, const void*)> FGetPathLengthDelegateType;
-	
+
 	TMap<EResourceType, FResourceGraph> ResourceGraphs;
 
-	void UpdateProducer(const UProducer* Producer); //TODO Bind to on-change event
-	void UpdateConsumer(const UConsumer* Consumer);
-	void RecalculateMinCostFlow(const EResourceType ResourceType);
-	
+	void UpdateBuilding(const AWorkBuilding* Building);
+	void RecalculateDistribution(const EResourceType ResourceType);
+
 	//ONLY CALL WITH AWorkbuilding*!! Dumbed down for boost min-cost-flow
 	static FGetPathLengthDelegateType CreateGetPathLengthDelegate();
 };

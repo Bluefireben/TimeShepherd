@@ -16,8 +16,8 @@ AGridHex::AGridHex()
 		ObjectFinder(TEXT("/Game/Assets/Models/SM_HexTile.SM_HexTile")); //TODO Path constants
 	if (const auto StaticMesh = ObjectFinder.Object)
 	{
-		const auto StaticMeshComponentPtr = GetStaticMeshComponent();
-		StaticMeshComponentPtr->SetStaticMesh(StaticMesh);
+		GetStaticMeshComponent()->SetStaticMesh(StaticMesh);
+		GetStaticMeshComponent()->SetupAttachment(RootComponent);
 	}
 
 	PrimaryActorTick.bCanEverTick = true;
