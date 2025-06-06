@@ -3,8 +3,15 @@
 
 #include "CoreLogic/City/Tasks/ConstructionTask.h"
 
-void UConstructionTask::Init(const FResourcePackage& InCost, const uint32 InNumWorkTicksRequired)
+USimpleTask* UConstructionTask::GetNextTask()
+{
+	return Tasks.Pop();
+}
+
+void UConstructionTask::Init(UResourcePackage* InCost, const uint32 InNumWorkTicksRequired)
 {
 	Cost = InCost;
 	NumWorkTicksRequired = InNumWorkTicksRequired;
+
+	//Fill Tasks
 }

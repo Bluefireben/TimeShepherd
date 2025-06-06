@@ -12,7 +12,7 @@ void AOutputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 {
 }
 
-void AOutputTile::TakeResources(FResourceStorage ResourceAmountToFill) const //TODO Validate Retrieval Ticket?
+void AOutputTile::TakeResources(UResourceStorage ResourceAmountToFill) const //TODO Validate Retrieval Ticket?
 {
 	//ResourceAmountToFill += StoredResources;
 }

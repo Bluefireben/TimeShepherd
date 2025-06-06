@@ -95,7 +95,7 @@ TTuple<AClockTower*, UCity*> UBuildingFactory::PlaceClockTower(TArray<AGridHex*>
 	return {ClockTower, City}; //TODO
 }
 
-FResourcePackage UBuildingFactory::GetRoadCost(const uint8 Level) const
+UResourcePackage* UBuildingFactory::GetRoadCost(const uint8 Level) const
 {
 	return {};
 }
@@ -120,10 +120,10 @@ AConstructionSite* UBuildingFactory::PlaceConstructionSite(const ABuildingStub* 
 	return ConstructionSite;
 }
 
-FResourcePackage UBuildingFactory::GetBuildingCost(const EBuildingType BuildingType) const
+UResourcePackage* UBuildingFactory::GetBuildingCost(const EBuildingType BuildingType) const
 {
 	const auto Cost = AssetDatabase->GetBuildingData(BuildingType)->Cost;
-	return FResourcePackage(); //TODO Implement
+	return NewObject<UResourcePackage>(); //TODO Implement
 }
 
 TArray<ABuildingTile*> UBuildingFactory::GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray) const

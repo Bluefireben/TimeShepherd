@@ -17,7 +17,7 @@ public:
 
 	virtual void Init(UConstructableData* InConstructableData) override;
 
-	virtual FResourcePackage GetCost() const override;
+	virtual UResourcePackage* GetCost() const override;
 	virtual UStaticMesh* GetFinalMesh() const override;
 	virtual TArray<AGridHex*> GetInvalidHexes(const TArray<AGridHex*>& Hexes) const override;
 	virtual void Rotate(ERotationDirection RotationDirection) override;

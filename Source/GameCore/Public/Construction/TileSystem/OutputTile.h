@@ -21,9 +21,9 @@ public:
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Output; }
 
-	void TakeResources(const FResourceStorage ResourceAmountToFill) const;
+	void TakeResources(const UResourceStorage ResourceAmountToFill) const;
 
 private:
-	FResourceStorage* StoredResources;
+	UResourceStorage* StoredResources;
 	ERelativePosition OutputPosition; //TODO Multiple Opens?
 };

@@ -16,12 +16,16 @@ class GAMECORE_API UConstructionTask : public UTaskBase
 {
 	GENERATED_BODY()
 public:
-	void Init(const FResourcePackage& InCost, uint32 InNumWorkTicksRequired);
+	virtual USimpleTask* GetNextTask() override;
+	void Init(UResourcePackage* InCost, uint32 InNumWorkTicksRequired);
 
 private:
 	UPROPERTY()
-	FResourcePackage Cost;
+	UResourcePackage* Cost;
 
 	UPROPERTY()
 	uint32 NumWorkTicksRequired;
+
+	UPROPERTY()
+	TArray<USimpleTask*> Tasks;
 };

@@ -1,75 +1,64 @@
 ﻿#include "CoreLogic/Resources/ResourceStorages.h"
+#include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 
 // -------------------------- ResourceStorage ------------------------------------
 
-
-FResourceStorage::FResourceStorage()
-
+UResourceStorage::UResourceStorage(const TArray<EResourceType>& InAllowedResourceTypes, const float InMaxWeight)
 {
-	CurrentWeight = 0;
-	MaxWeight = 0;
-	//TODO default init?
-}
-
-FResourceStorage::FResourceStorage(const TArray<EResourceType>& InAllowedResourceTypes, const float InMaxWeight)
-{
-	CurrentResources = {};
 	AllowedResourceTypes = InAllowedResourceTypes;
 	CurrentWeight = 0;
 	MaxWeight = InMaxWeight;
-	Observers = {};
 	for (const auto ResourceType : AllowedResourceTypes)
 	{
-		CurrentResources.Add(ResourceType, 0);
+		StoredResources.Add(ResourceType, 0);
 	}
 }
 
-void FResourceStorage::SetAllowedResources(const TArray<EResourceType>& InAllowedResourceTypes)
+void UResourceStorage::SetAllowedResources(const TArray<EResourceType>& InAllowedResourceTypes)
 {
 	AllowedResourceTypes = InAllowedResourceTypes;
 	//TODO Remove Reserved Resources, cancel pending tickets for those resources, return all remaining resources to target warehouse/city
 }
 
-bool FResourceStorage::CanAfford(const TTuple<EResourceType, uint32>& ResourceTuple)
+bool UResourceStorage::CanAfford(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
 	const auto ResourceType = ResourceTuple.Key;
-	const auto AvailableAmount = CurrentResources.Find(ResourceType);
+	const auto AvailableAmount = StoredResources.Find(ResourceType);
 	return AvailableAmount && *AvailableAmount >= ResourceTuple.Value;
 }
 
-bool FResourceStorage::CanAfford(const FResourceAmount& ResourceAmount)
+bool UResourceStorage::CanAfford(const UResourceAmount* ResourceAmount)
 {
-	for (auto [ResourceType, RequiredAmount] : ResourceAmount)
+	for (auto [ResourceType, RequiredAmount] : *ResourceAmount)
 	{
-		if (const auto AvailableAmount = CurrentResources.Find(ResourceType);
-			!AvailableAmount || *AvailableAmount < RequiredAmount)
-			return false;
+		const auto AvailableAmount = StoredResources.Find(ResourceType);
+		if (!AvailableAmount || *AvailableAmount < RequiredAmount) return false;
 	}
 	return true;
 }
 
-FResourcePackage FResourceStorage::GetTransferableAmount(FResourceAmount& SourceToTakeFrom)
+UResourcePackage* UResourceStorage::GetTransferableAmount(UResourceAmount* SourceToTakeFrom)
 {
-	auto TransportableAmount = FResourcePackage();
-	for (auto [ResourceType, AvailableAmount] : SourceToTakeFrom)
+	auto TransportableAmount = NewObject<UResourcePackage>();
+	for (auto [ResourceType, AvailableAmount] : *SourceToTakeFrom)
 	{
-		TransportableAmount += {
+		TransportableAmount->Add({
 			ResourceType,
-			FMath::Min(AvailableAmount, GetWeightOfResourceUnit(ResourceType) - CurrentResources[ResourceType])
-		};
+			FMath::Min(AvailableAmount, GetWeightOfResourceUnit(ResourceType) - StoredResources[ResourceType])
+		});
 	}
 	return TransportableAmount;
 }
 
-FResourcePackage FResourceStorage::Transfer(FResourcePackage& PackageToTakeFrom)
+UResourcePackage* UResourceStorage::Transfer(UResourcePackage* PackageToTakeFrom)
 {
-	FResourcePackage ResourcesTransferred = FResourcePackage();
-	for (auto [ResourceType, Amount] : PackageToTakeFrom)
+	auto ResourcesTransferred = NewObject<UResourcePackage>();
+	for (auto [ResourceType, Amount] : *PackageToTakeFrom)
 	{
 		const uint32 OpenSpace = OpenWeight() / GetWeightOfResourceUnit(ResourceType);
 		const uint32 AmountToBeTransferred = FMath::Min(Amount, OpenSpace);
-		ResourcesTransferred += {ResourceType, AmountToBeTransferred};
-		CurrentResources[ResourceType] += AmountToBeTransferred;
+		ResourcesTransferred->Add({ResourceType, AmountToBeTransferred});
+		StoredResources[ResourceType] += AmountToBeTransferred;
 
 		for (const auto Observer : Observers)
 		{
@@ -80,81 +69,74 @@ FResourcePackage FResourceStorage::Transfer(FResourcePackage& PackageToTakeFrom)
 		}
 	}
 
-	PackageToTakeFrom -= ResourcesTransferred;
+	PackageToTakeFrom->Remove(ResourcesTransferred); //TODO
 	return ResourcesTransferred;
 }
 
-void FResourceStorage::operator-=(const TTuple<const EResourceType, const uint32> Amount)
+void UResourceStorage::Remove(const TTuple<const EResourceType, const uint32> Amount)
 {
-	checkf(CurrentResources[Amount.Key] < Amount.Value, TEXT("Removing too many Resources from ResourceAmount"))
-	CurrentResources[Amount.Key] -= Amount.Value;
+	checkf(StoredResources[Amount.Key] < Amount.Value, TEXT("Removing too many Resources from ResourceAmount"))
+	StoredResources[Amount.Key] -= Amount.Value;
 }
 
-void FResourceStorage::operator-=(const FResourceAmount& OtherResourceAmount)
+void UResourceStorage::Remove(const UResourceAmount* OtherResourceAmount)
 {
-	for (const auto ResourcePair : OtherResourceAmount)
+	for (const auto ResourcePair : *OtherResourceAmount)
 	{
-		*this -= ResourcePair;
+		Remove(ResourcePair);
 	}
 }
 
-void FResourceStorage::operator+=(const TTuple<EResourceType, uint32> ResourceTuple)
+void UResourceStorage::Add(const TTuple<EResourceType, uint32> ResourceTuple)
 {
-	CurrentResources[ResourceTuple.Key] += ResourceTuple.Value;
+	StoredResources[ResourceTuple.Key] += ResourceTuple.Value;
 }
 
-void FResourceStorage::operator+=(FResourceAmount& OtherResourceAmount)
+void UResourceStorage::Add(UResourceAmount* OtherResourceAmount)
 {
-	for (auto [ResourceType, Amount] : OtherResourceAmount)
+	for (auto [ResourceType, Amount] : *OtherResourceAmount)
 	{
-		CurrentResources[ResourceType] += Amount;
+		StoredResources[ResourceType] += Amount;
 	}
 }
 
 // ----------------------------- StationaryResourceStorage ---------------------------------------
 
-FStationaryResourceStorage::FStationaryResourceStorage()
+UStationaryResourceStorage::UStationaryResourceStorage()
 {
 	StoragePosition = nullptr;
 }
 
-FStationaryResourceStorage::FStationaryResourceStorage(const TArray<EResourceType>& AllowedResourceTypes,
-                                                       const float MaxWeight, const ATileGridInterface* InStoragePosition) : FResourceStorage(
-	AllowedResourceTypes, MaxWeight)
+void UStationaryResourceStorage::Init(const TArray<EResourceType>& InAllowedResourceTypes, const float InMaxWeight,
+	const ATileGridInterface* InStoragePosition)
 {
+	AllowedResourceTypes = InAllowedResourceTypes;
 	StoragePosition = InStoragePosition;
+	MaxWeight = InMaxWeight;
 }
 
-bool FStationaryResourceStorage::ReserveResourceTuple(TTuple<EResourceType, uint32>& ResourceTuple)
+UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResourcePackage* Resources)
 {
-	auto [ResourceType, RequestedAmount] = ResourceTuple;
-	const auto AvailableResources = CurrentResources[ResourceType] - ReservedResources[ResourceType];
-	const auto AmountToBeReserved = FMath::Min(ResourceTuple.Value, AvailableResources);
-	ReservedResources[ResourceType] += AmountToBeReserved;
-	ResourceTuple.Value -= AmountToBeReserved;
-	return ResourceTuple.Value == 0;
-}
-
-FResourceRetrievalTicket FStationaryResourceStorage::ReserveResources(FResourcePackage& Resources)
-{
-	auto ResourcesToReserve = FResourcePackage();
-	for (const auto [ResourceType, RequiredAmount] : Resources)
+	auto ResourcesToReserve = NewObject<UResourcePackage>();
+	for (const auto [ResourceType, RequiredAmount] : *Resources)
 	{
-		const auto AvailableResources = CurrentResources[ResourceType] - ReservedResources[ResourceType];
-		const auto AmountToBeReserved = FMath::Min(RequiredAmount, AvailableResources);
-		ResourcesToReserve += {ResourceType, AmountToBeReserved};
+		const auto NumOfResourceTypeAvailable = AvailableResources[ResourceType];
+		const auto AmountToBeReserved = FMath::Min(RequiredAmount, NumOfResourceTypeAvailable);
+		ResourcesToReserve->Add({ResourceType, AmountToBeReserved});
 	}
-	Resources -= ResourcesToReserve;
-	return FResourceRetrievalTicket(StoragePosition, ResourcesToReserve, this);
+	Resources->Remove(ResourcesToReserve);
+	const auto ResourceRetrievalTicket = NewObject<UResourceRetrievalTicket>();
+	ResourceRetrievalTicket->Init(StoragePosition, this);
+	return ResourceRetrievalTicket;
 }
 
-void FStationaryResourceStorage::Retrieve(const FResourceAmount& ResourcesToBeRetrieved)
+void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTicket)
 {
-	for (auto [ResourceType, AmountToBeRetrieved] : ResourcesToBeRetrieved)
+	const auto ResourcesToRetrieve = ReservedResources.FindAndRemoveChecked(RetrievalTicket);
+	for (auto [ResourceType, AmountToBeRetrieved] : *ResourcesToRetrieve)
 	{
-		CurrentResources[ResourceType] -= AmountToBeRetrieved;
-		ReservedResources[ResourceType] -= AmountToBeRetrieved;
-		for (const auto Observer : Observers) //TODO Maybe just forward the entire FResourceAmount
+		StoredResources[ResourceType] -= AmountToBeRetrieved;
+		for (const auto Observer : Observers) //TODO Maybe just forward the entire UResourceAmount
 		{
 			if (Observer) //TODO Replace this idiotism with a delegate
 			{
@@ -162,42 +144,40 @@ void FStationaryResourceStorage::Retrieve(const FResourceAmount& ResourcesToBeRe
 			} //TODO Remove Observer if null to avoid stacking the array, find a way to avoid invalidating the iteration
 		}
 	}
+	RetrievalTicket->Fill(ResourcesToRetrieve);
 }
 
-void FStationaryResourceStorage::ReleaseResources(FResourcePackage& Resources)
+void UStationaryResourceStorage::ReleaseResources(const UResourceRetrievalTicket* ResourceRetrievalTicket)
 {
-	for (const auto [ResourceType, AmountToBeReleased] : Resources)
+	for (const auto [ResourceType, AmountToBeReleased] : *ReservedResources.FindAndRemoveChecked(ResourceRetrievalTicket))
 	{
-		ReservedResources[ResourceType] -= AmountToBeReleased;
+		AvailableResources[ResourceType] += AmountToBeReleased;
 	}
 }
 
-bool FStationaryResourceStorage::CanAfford(const TTuple<EResourceType, uint32>& ResourceTuple)
+bool UStationaryResourceStorage::CanAfford(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
 	const auto ResourceType = ResourceTuple.Key;
-	const auto AvailableAmount = CurrentResources.Find(ResourceType);
-	return AvailableAmount && *AvailableAmount - ReservedResources[ResourceType] >= ResourceTuple.Value;
+	const auto AvailableAmount = AvailableResources.Find(ResourceType);
+	return AvailableAmount && *AvailableAmount >= ResourceTuple.Value;
 }
 
-bool FStationaryResourceStorage::CanAfford(const FResourceAmount& ResourceAmount)
+bool UStationaryResourceStorage::CanAfford(const UResourceAmount* ResourceAmount)
 {
-	for (auto [ResourceType, RequiredAmount] : ResourceAmount)
+	for (auto [ResourceType, RequiredAmount] : *ResourceAmount)
 	{
-		if (const auto AvailableAmount = CurrentResources.Find(ResourceType);
-			!AvailableAmount || *AvailableAmount - ReservedResources[ResourceType] < RequiredAmount)
-			return false;
+		const auto AvailableAmount = AvailableResources.Find(ResourceType);
+		if (!AvailableAmount || *AvailableAmount < RequiredAmount) return false;
 	}
 	return true;
 }
 
-void FStationaryResourceStorage::AddObserver(FResourceStorageObserver* Observer)
+void UStationaryResourceStorage::AddObserver(FResourceStorageObserver* Observer)
 {
-	Observer->AddResources(FResourcePackage(CurrentResources));
 	Observers.Add(Observer);
 }
 
-void FStationaryResourceStorage::RemoveObserver(FResourceStorageObserver* Observer)
+void UStationaryResourceStorage::RemoveObserver(FResourceStorageObserver* Observer)
 {
-	Observer->RemoveResources(FResourcePackage(CurrentResources));
 	Observers.Remove(Observer);
 }

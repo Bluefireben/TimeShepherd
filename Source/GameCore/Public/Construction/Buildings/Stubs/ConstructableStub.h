@@ -45,7 +45,7 @@ public:
 
 	virtual EPositionInHex GetCenterPositionType() const PURE_VIRTUAL(AConstructableStub::GetCenterPositionType(),
 	                                                                  return {EPositionInHex::Uninitialized};);
-	virtual FResourcePackage GetCost() const PURE_VIRTUAL(AConstructableStub::GetCost(), return {};);
+	virtual UResourcePackage* GetCost() const PURE_VIRTUAL(AConstructableStub::GetCost(), return {};);
 	TTuple<UStaticMesh*, FRotator> GetFinalMeshAndRotation() const;
 
 	virtual TArray<AGridHex*> GetInvalidHexes(const TArray<AGridHex*>& Hexes) const PURE_VIRTUAL(

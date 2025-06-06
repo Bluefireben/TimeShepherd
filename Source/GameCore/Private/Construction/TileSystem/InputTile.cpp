@@ -16,7 +16,7 @@ void AInputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
  * Fills the InputTile with Resources from the given ResourceAmount and leaves excess resources in the given object
  * @param ResourceAmount Amount available to be given to this Tile
  */
-void AInputTile::AddResources(FResourceAmount& ResourceAmount) const
+void AInputTile::AddResources(UResourceAmount& ResourceAmount) const
 {
 	//StoredResources += ResourceAmount;
 }

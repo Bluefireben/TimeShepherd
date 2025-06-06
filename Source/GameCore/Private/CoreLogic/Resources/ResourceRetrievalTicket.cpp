@@ -1,33 +1,35 @@
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 #include "CoreLogic/Resources/ResourceStorages.h"
 
-FResourceRetrievalTicket::FResourceRetrievalTicket(const ATileGridInterface* InStoragePosition, FResourcePackage InRetrievableAmount,
-									                 FStationaryResourceStorage* InSource) : RemainingAmount(InRetrievableAmount)
+void UResourceRetrievalTicket::Init(const ATileGridInterface* InStoragePosition, UStationaryResourceStorage* InSource)
 {
-	//TODO ! Not CopyAssignable anymore due to reference property !
-	//TODO Check what happens here? Local copy -> Reference (RetrievableAmount)
 	StoragePosition = InStoragePosition;
 	Source = InSource;
 }
 
-void FResourceRetrievalTicket::Retrieve(FResourceStorage& ContainerToFillInto) const
+void UResourceRetrievalTicket::Fill(UResourcePackage* Package)
 {
-	Source->Retrieve(ContainerToFillInto.Transfer(RemainingAmount));
+	StoredResources = Package;
 }
 
-void FResourceRetrievalTicket::ReleaseResources() const
+void UResourceRetrievalTicket::Retrieve(UResourceStorage* ContainerToFillInto)
 {
-	Source->ReleaseResources(RemainingAmount);
-	RemainingAmount.Empty();
+	//Source->Retrieve(ContainerToFillInto.Transfer(StoredResources)); TODO
 }
 
-void FResourceRetrievalTicket::DeleteResources() const
+void UResourceRetrievalTicket::ReleaseResources()
 {
-	Source->Retrieve(RemainingAmount);
-	RemainingAmount.Empty();
+	Source->ReleaseResources(this);
+	StoredResources->Empty(); //TODO Default when this is destroyed?
 }
 
-const ATileGridInterface* FResourceRetrievalTicket::GetTargetTile() const
+void UResourceRetrievalTicket::DeleteResources()
+{
+	Source->Retrieve(this);
+	StoredResources->Empty(); //TODO Default when this is destroyed?
+}
+
+const ATileGridInterface* UResourceRetrievalTicket::GetTargetTile() const
 {
 	return StoragePosition;
 }

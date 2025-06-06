@@ -18,13 +18,13 @@ class GAMECORE_API AInputTile : public ABuildingTile
 public:
 	AInputTile();
 	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
-	FORCEINLINE void SetupStorageLink(FStationaryResourceStorage* InResourceStorage) { ResourceStorage = InResourceStorage; }
+	FORCEINLINE void SetupStorageLink(UStationaryResourceStorage* InResourceStorage) { ResourceStorage = InResourceStorage; }
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Entry; }
 
-	void AddResources(FResourceAmount& ResourceAmount) const;
+	void AddResources(UResourceAmount& ResourceAmount) const;
 
 private:
 	ERelativePosition InputPosition;
-	FStationaryResourceStorage* ResourceStorage;
+	UStationaryResourceStorage* ResourceStorage;
 };

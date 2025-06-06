@@ -56,9 +56,9 @@ void ABuildingStub::UpdatePosition(const TArray<AGridHex*>& Hexes, const bool Is
 	}
 }
 
-FResourcePackage ABuildingStub::GetCost() const
+UResourcePackage* ABuildingStub::GetCost() const
 {
-	return FResourcePackage();
+	return NewObject<UResourcePackage>();
 }
 
 UStaticMesh* ABuildingStub::GetFinalMesh() const

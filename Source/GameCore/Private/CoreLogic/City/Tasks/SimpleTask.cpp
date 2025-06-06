@@ -2,15 +2,28 @@
 
 void USimpleTask::MarkTaskDone()
 {
-	OnTaskDone.Execute();
 }
 
 void USimpleTask::CancelTask()
 {
-	OnTaskCancelled.Execute();
 }
 
 void USimpleTask::AssignWorker(AVillager* Villager)
 {
-	AssignedVillagers.Add(Villager);
+}
+
+USimpleTask* USimpleTask::MakeBasicTask(ATileGridInterface* InTargetTile, uint8* OpenSlots, const TTuple<FVillagerAction, FVillagerAction>& TaskDelegates)
+{
+	const auto Task = NewObject<USimpleTask>();
+	Task->TargetTile = InTargetTile;
+	Task->NumAdditionalWorkersRequired = OpenSlots;
+	Task->OnStart = TaskDelegates.Key;
+	Task->OnInterrupt = TaskDelegates.Value;
+
+	return Task;
+}
+
+USimpleTask* USimpleTask::MakeResourceDeliveryTask()
+{
+	return nullptr;
 }

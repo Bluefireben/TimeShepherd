@@ -15,6 +15,8 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	SelectionComponent->Init(InBuildingData->ConstructionSiteMesh);
 	BuildingData = InBuildingData;
 	FacingDirection = InFacingDirection;
+
+	//TODO Register Construction Task
 }
 
 UUIData* AConstructionSite::GetInfo() const

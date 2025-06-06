@@ -11,7 +11,7 @@
 #include "Tasks/SimpleTask.h"
 #include "City.generated.h"
 
-struct FResourceRetrievalTicket;
+class UResourceRetrievalTicket;
 class UConstructionManager;
 class AClockTower;
 class ATileGridInterface;
@@ -41,20 +41,20 @@ public:
 	//Modify City Properties
 
 	FORCEINLINE uint16 GetAmountOfInhabitants() const { return Inhabitants.Num(); }
-	FORCEINLINE void AddResourceStorage(FStationaryResourceStorage* NewStorage) { CityResources.AddSource(NewStorage); }
-	FORCEINLINE void RemoveResourceStorage(FStationaryResourceStorage* OldStorage) { CityResources.AddSource(OldStorage); }
+	FORCEINLINE void AddResourceStorage(UStationaryResourceStorage* NewStorage) { CityResources.AddSource(NewStorage); }
+	FORCEINLINE void RemoveResourceStorage(UStationaryResourceStorage* OldStorage) { CityResources.AddSource(OldStorage); }
 
 	void UpdateFaith(const AVillager* Villager, uint32 NewAmount);
 	void IncreaseFrustration(const uint16 Amount);
 
 	//Resource Management
-	bool CanAfford(const FResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
-	FORCEINLINE TArray<FResourceRetrievalTicket> RequestResources(ATileGridInterface* SourcePosition, FResourcePackage& RequiredAmount)
+	bool CanAfford(const UResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
+	TArray<UResourceRetrievalTicket*> RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
 	{
 		return CityResources.RequestResources(SourcePosition, RequiredAmount);
 	}
 
-	bool PayResources(const FResourcePackage& Cost) { return CityResources.PayResources(Cost); }
+	bool PayResources(UResourcePackage* Cost) { return CityResources.PayResources(Cost); }
 
 	/**
 	 * @brief Calculates the task with the highest priority concerning this villager and assigns him to the task, does NOT set the villager's values however

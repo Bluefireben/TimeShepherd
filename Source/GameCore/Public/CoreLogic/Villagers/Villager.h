@@ -4,7 +4,6 @@
 #include "CoreLogic/Villagers/VillagerBehaviour.h"
 #include "CoreLogic/Villagers/VillagerProperties.h"
 #include "CoreLogic/Villagers/VillagerTask.h"
-#include "Construction/Interfaces/TimeComponent.h"
 #include "Villager.generated.h"
 
 

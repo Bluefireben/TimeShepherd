@@ -20,9 +20,9 @@ void ARoadStub::Init(UConstructableData* InConstructableData)
 	RoadData = Cast<URoadData>(InConstructableData);
 }
 
-FResourcePackage ARoadStub::GetCost() const
+UResourcePackage* ARoadStub::GetCost() const
 {
-	return FResourcePackage();
+	return NewObject<UResourcePackage>();
 }
 
 UStaticMesh* ARoadStub::GetFinalMesh() const

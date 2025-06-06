@@ -1,53 +1,50 @@
 #include "CoreLogic/City/CityResources.h"
 #include "CoreLogic/City/City.h"
-#include "CoreMinimal.h"
-#include "TileGridInterface.h"
-#include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 
 FCityResources::FCityResources()
 {
-	TotalResources = FResourcePackage();
+	TotalResources = NewObject<UResourcePackage>();
 }
 
 void FCityResources::AddResources(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
-	TotalResources += ResourceTuple;
+	TotalResources->Add(ResourceTuple);
 }
 
-void FCityResources::AddResources(const FResourcePackage& ResourcePackage)
+void FCityResources::AddResources(const UResourcePackage* ResourcePackage)
 {
-	TotalResources += ResourcePackage;
+	TotalResources->Add(ResourcePackage);
 }
 
 void FCityResources::RemoveResources(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
-	TotalResources += ResourceTuple;
+	TotalResources->Remove(ResourceTuple);
 }
 
-void FCityResources::RemoveResources(const FResourcePackage& ResourcePackage)
+void FCityResources::RemoveResources(const UResourcePackage* ResourcePackage)
 {
-	TotalResources += ResourcePackage;
+	TotalResources->Remove(ResourcePackage);
 }
 
-void FCityResources::AddSource(FStationaryResourceStorage* Source)
+void FCityResources::AddSource(UStationaryResourceStorage* Source)
 {
 	Source->AddObserver(this);
 	Sources.Add(Source);
 }
 
-void FCityResources::RemoveSource(FStationaryResourceStorage* Source)
+void FCityResources::RemoveSource(UStationaryResourceStorage* Source)
 {
 	Source->RemoveObserver(this);
 	Sources.Remove(Source);
 }
 
-bool FCityResources::CanAfford(const FResourcePackage& Cost) const
+bool FCityResources::CanAfford(const UResourcePackage& Cost) const
 {
 	for (auto [ResourceType, Amount] : Cost)
 	{
 		for (const auto Storage : Sources)
 		{
-			Amount -= Storage->CurrentResources[ResourceType];
+			Amount -= Storage->StoredResources[ResourceType];
 			if (Amount <= 0) break;
 		}
 		if (Amount > 0) return false;
@@ -55,10 +52,10 @@ bool FCityResources::CanAfford(const FResourcePackage& Cost) const
 	return true;
 }
 
-TArray<FResourceRetrievalTicket> FCityResources::RequestResources(ATileGridInterface* SourcePosition, FResourcePackage& RequiredAmount)
+TArray<UResourceRetrievalTicket*> FCityResources::RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
 {
-	TArray<FResourceRetrievalTicket> RetrievalTickets;
-	TMap<FStationaryResourceStorage*, uint16> DistanceMap;
+	TArray<UResourceRetrievalTicket*> RetrievalTickets;
+	TMap<UStationaryResourceStorage*, uint16> DistanceMap;
 	for (const auto Storage : Sources)
 	{
 		/*if (auto Path = SourcePosition->FindPath(Storage->StoragePosition); !Path.IsEmpty())
@@ -71,37 +68,37 @@ TArray<FResourceRetrievalTicket> FCityResources::RequestResources(ATileGridInter
 	for (auto [Storage, Distance] : DistanceMap)
 	{
 		RetrievalTickets.Add(Storage->ReserveResources(RequiredAmount));
-		if (RequiredAmount.IsEmpty()) return RetrievalTickets;
+		if (RequiredAmount->IsEmpty()) return RetrievalTickets;
 	}
 	for (auto RetrievalTicket : RetrievalTickets)
 	{
-		RetrievalTicket.ReleaseResources();
+		RetrievalTicket->ReleaseResources();
 	} //TODO Implement version where we return as many resources as possible
-	return TArray<FResourceRetrievalTicket>();
+	return TArray<UResourceRetrievalTicket*>();
 }
 
-bool FCityResources::PayResources(const FResourcePackage& Cost)
+bool FCityResources::PayResources(UResourcePackage* Cost)
 {
 	auto RemainingCost = Cost;
-	TArray<FResourceRetrievalTicket> RetrievalTickets;
+	TArray<UResourceRetrievalTicket*> RetrievalTickets;
 	Sources = {}; //TODO Debug
-	for (const auto Storage : Sources)
+	for (auto Storage : Sources)
 	{
 		RetrievalTickets.Add(Storage->ReserveResources(RemainingCost));
-		if (RemainingCost.IsEmpty()) break;
+		if (RemainingCost->IsEmpty()) break;
 	}
 
-	if (!RemainingCost.IsEmpty())
+	if (!RemainingCost->IsEmpty())
 	{
 		for (auto RetrievalTicket : RetrievalTickets) {
-			RetrievalTicket.ReleaseResources();
+			RetrievalTicket->ReleaseResources();
 		}
 		return false;
 	}
 
 	for (auto RetrievalTicket : RetrievalTickets)
 	{
-		RetrievalTicket.DeleteResources();
+		RetrievalTicket->DeleteResources();
 	}
 	return true;
 }

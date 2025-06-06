@@ -20,7 +20,7 @@ public:
 	FString ToolTip;
 
 	UPROPERTY(EditAnywhere)
-	FResourcePackage Cost;
+	UResourcePackage* Cost;
 
 	UPROPERTY(EditAnywhere, Category="ChangedViaEditor")
 	TArray<UTileData*> Tiles; //Index 0 = Center

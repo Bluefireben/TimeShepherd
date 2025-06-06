@@ -4,7 +4,7 @@
 
 UBuildingData::UBuildingData(): PreviewMesh(nullptr), FinalMesh(nullptr)
 {
-	Cost = FResourcePackage();
+	Cost = NewObject<UResourcePackage>();
 	Name = "";
 	ToolTip = "";
 }

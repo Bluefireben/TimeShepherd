@@ -1,21 +1,30 @@
 #pragma once
-#include "Resources/ResourceTypes.h"
+#include "Resources/ResourceAmount.h"
+#include "ResourceRetrievalTicket.generated.h"
 
 class ATileGridInterface;
-struct FResourcePackage;
-struct FResourceStorage;
-struct FStationaryResourceStorage;
+class UResourcePackage;
+class UResourceStorage;
+class UStationaryResourceStorage;
 
-struct GAMECORE_API FResourceRetrievalTicket
+UCLASS()
+class GAMECORE_API UResourceRetrievalTicket : public UObject
 {
-	FResourceRetrievalTicket(const ATileGridInterface* InStoragePosition, FResourcePackage InRetrievableAmount, FStationaryResourceStorage* InSource);
+	GENERATED_BODY()
+public:
+	void Init(const ATileGridInterface* InStoragePosition, UStationaryResourceStorage* InSource);
 
+	UPROPERTY()
 	const ATileGridInterface* StoragePosition;
-	FResourcePackage& RemainingAmount;
-	FStationaryResourceStorage* Source;
+	UPROPERTY()
+	UResourcePackage* StoredResources;
 
-	void Retrieve(FResourceStorage& ContainerToFillInto) const; //TODO Validate at extraction point? (Same Storage, same tile etc.)
-	void ReleaseResources() const;
-	void DeleteResources() const;
+	UPROPERTY()
+	UStationaryResourceStorage* Source;
+
+	void Fill(UResourcePackage* Package);
+	void Retrieve(UResourceStorage* ContainerToFillInto); //TODO Validate at extraction point? (Same Storage, same tile etc.)
+	void ReleaseResources();
+	void DeleteResources();
 	const ATileGridInterface* GetTargetTile() const;
 };

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "SimpleTask.h"
+#include "TaskTarget.h"
 #include "UObject/Object.h"
 #include "TaskBase.generated.h"
 
@@ -17,4 +18,15 @@ class GAMECORE_API UTaskBase : public UObject
 
 	//TODO const?
 	virtual USimpleTask* GetNextTask() PURE_VIRTUAL(UTaskBase::GetNextTask(), return nullptr;);
+	void InitBase(const uint8 NumberOfWorkers, const TArray<ITaskTarget*>& InTaskTargets);
+
+protected:
+	UPROPERTY()
+	TArray<AVillager*> AssignedVillagers;
+
+	UPROPERTY()
+	uint8 OpenSlots;
+
+	UPROPERTY()
+	TArray<ITaskTarget*> TaskTargets;
 };

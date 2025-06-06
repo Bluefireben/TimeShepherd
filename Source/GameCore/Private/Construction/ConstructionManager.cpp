@@ -32,7 +32,7 @@ UConstructionManager::UConstructionManager()
 	CurrentBuildingAffordable = false;
 	CurrentLocationValidPlacement = false;
 	City = nullptr;
-	CurrentCost = FResourcePackage();
+	CurrentCost = NewObject<UResourcePackage>();
 	NeedsToTick = false;
 }
 

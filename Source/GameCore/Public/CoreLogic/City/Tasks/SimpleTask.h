@@ -1,11 +1,10 @@
 #pragma once
-#include "TileGridInterface.h"
+#include "TaskTarget.h"
 #include "SimpleTask.generated.h"
 
 class AVillager;
-DECLARE_DELEGATE(FBasicDelegate)
 
-UCLASS(Abstract)
+UCLASS()
 class USimpleTask : public UObject
 {
 	GENERATED_BODY()
@@ -17,15 +16,22 @@ public:
 	void CancelTask();
 	void AssignWorker(AVillager* Villager);
 
-	FBasicDelegate OnTaskDone;
-	FBasicDelegate OnTaskCancelled;
+	FVillagerAction OnStart;
+	TOptional<FVillagerAction> OnInterrupt;
 
-	UPROPERTY()
-	TArray<AVillager*> AssignedVillagers;
-
-	UPROPERTY()
-	uint8 NumRequestedWorkers; //Workers required in addition to already assigned ones
+	uint8* NumAdditionalWorkersRequired;
 
 	UPROPERTY()
 	ATileGridInterface* TargetTile;
+
+
+	UPROPERTY()
+	bool CanInterrupt;
+	UPROPERTY()
+	float TaskDuration;
+
+	//Construction, Work, Pray, Idle, Sleep
+	static USimpleTask* MakeBasicTask(ATileGridInterface* InTargetTile, uint8* OpenSlots, const TTuple<FVillagerAction, FVillagerAction>& TaskDelegates);
+	static USimpleTask* MakeResourcePickupTask(ATileGridInterface* InTargetTile, uint8 OpenSlots, const TTuple<FVillagerAction, FVillagerAction>& InOnInterrupt);
+	static USimpleTask* MakeResourceDeliveryTask();
 };

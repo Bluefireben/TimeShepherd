@@ -61,8 +61,9 @@ void AWorkBuilding::ReserveProduction(const TMap<AWorkBuilding*, TTuple<EResourc
 void AWorkBuilding::RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight)
 {
 	InputTile = InInputTile;
-	InputStorage = FStationaryResourceStorage({}, MaximumWeight, InputTile);
-	InputTile->SetupStorageLink(&InputStorage);
+	InputStorage = NewObject<UStationaryResourceStorage>();
+	InputStorage->Init({}, MaximumWeight, InputTile);
+	InputTile->SetupStorageLink(InputStorage);
 }
 
 void AWorkBuilding::RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight)

@@ -32,8 +32,8 @@ public:
 	                                 FacingDirection);
 	TTuple<AClockTower*, UCity*> PlaceClockTower(TArray<AGridHex*>& Hexes, const FVector& Center);
 
-	FResourcePackage GetRoadCost(const uint8 Level) const;
-	FResourcePackage GetBuildingCost(const EBuildingType BuildingType) const;
+	UResourcePackage* GetRoadCost(const uint8 Level) const;
+	UResourcePackage* GetBuildingCost(const EBuildingType BuildingType) const;
 
 private:
 	UPROPERTY()

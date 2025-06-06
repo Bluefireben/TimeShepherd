@@ -2,14 +2,9 @@
 
 // --------------------------- ResourceAmount --------------------------------------
 
-FResourceAmount::FResourceAmount()
+bool UResourceAmount::IsEmpty() const
 {
-	CurrentResources = {};
-}
-
-bool FResourceAmount::IsEmpty() const
-{
-	for (const auto Amount : CurrentResources)
+	for (const auto Amount : StoredResources)
 	{
 		if (Amount.Value != 0)
 		{
@@ -21,46 +16,51 @@ bool FResourceAmount::IsEmpty() const
 
 // --------------------------------- ResourcePackage -----------------------------------
 
-FResourcePackage::FResourcePackage(const TMap<EResourceType, uint32>& Resources)
+UResourcePackage::UResourcePackage(const TMap<EResourceType, uint32>& Resources)
 {
-	CurrentResources = Resources;
+	StoredResources = Resources;
 }
 
-void FResourcePackage::Empty()
+UResourcePackage::UResourcePackage(const TTuple<EResourceType, uint32>& Resources)
 {
-	CurrentResources = {};
+	StoredResources = TMap<EResourceType, uint32>{Resources};
 }
 
-void FResourcePackage::operator-=(const FResourcePackage& OtherResourceAmount)
+void UResourcePackage::Empty()
 {
-	for (const auto ResourcePair : OtherResourceAmount)
+	StoredResources = {};
+}
+
+void UResourcePackage::Add(const UResourcePackage* ResourcePackage)
+{
+	for (auto ResourcePair : *ResourcePackage)
 	{
-		*this -= ResourcePair;
+		Add(ResourcePair);
 	}
 }
 
-void FResourcePackage::operator-=(const TTuple<const EResourceType, const uint32>& Amount)
+void UResourcePackage::Add(const TTuple<EResourceType, uint32>& Amount)
 {
-	checkf(CurrentResources[Amount.Key] >= Amount.Value, TEXT("Removing too many Resources from ResourceAmount"))
-	CurrentResources[Amount.Key] -= Amount.Value;
-}
-
-void FResourcePackage::operator+=(const FResourcePackage& OtherResourceAmount)
-{
-	for (auto [ResourceType, Amount] : OtherResourceAmount)
+	if (StoredResources.Contains(Amount.Key))
 	{
-		CurrentResources[ResourceType] += Amount;
-	}
-}
-
-void FResourcePackage::operator+=(const TTuple<EResourceType, uint32>& ResourceTuple)
-{
-	if (CurrentResources.Contains(ResourceTuple.Key))
-	{
-		CurrentResources[ResourceTuple.Key] += ResourceTuple.Value;
+		StoredResources[Amount.Key] += Amount.Value;
 	}
 	else
 	{
-		CurrentResources.Add(ResourceTuple);
+		StoredResources.Add(Amount);
 	}
+}
+
+void UResourcePackage::Remove(const UResourcePackage* ResourcePackage)
+{
+	for (const auto ResourcePair : *ResourcePackage)
+	{
+		Remove(ResourcePair);
+	}
+}
+
+void UResourcePackage::Remove(const TTuple<EResourceType, uint32>& Amount)
+{
+	checkf(StoredResources[Amount.Key] >= Amount.Value, TEXT("Removing too many Resources from ResourceAmount"))
+	StoredResources[Amount.Key] -= Amount.Value;
 }

@@ -36,7 +36,7 @@ public:
 	//Throughput Handling
 	void RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight);
 	void RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight);
-	
+
 	void SelectRecipe(const URecipeData* NewRecipe);
 	void DeselectRecipe(const URecipeData* RemovedRecipe);
 
@@ -45,9 +45,10 @@ private:
 	TMap<EResourceType, int32> ResourceThroughput;
 	UPROPERTY()
 	AInputTile* InputTile;
-	FStationaryResourceStorage InputStorage;
+	UPROPERTY()
+	UStationaryResourceStorage* InputStorage;
 	FOnThroughputChange OnThroughputChange;
-	
+
 	FVillagerTask* CurrentTask;
 	float CurrentEfficiency;
 	uint8 Priority;

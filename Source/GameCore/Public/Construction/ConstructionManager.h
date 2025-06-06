@@ -68,7 +68,8 @@ private:
 	FVector CurrentCenter;
 	UPROPERTY()
 	TArray<AGridHex*> CurrentHexes;
-	FResourcePackage CurrentCost;
+	UPROPERTY()
+	UResourcePackage* CurrentCost;
 	bool CurrentLocationValidPlacement;
 	UPROPERTY()
 	TArray<AGridHex*> CurrentlyMarkedHexes;
