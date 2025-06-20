@@ -3,8 +3,7 @@
 
 #include "CoreLogic/City/Tasks/TaskBase.h"
 
-void UTaskBase::InitBase(const uint8 NumberOfWorkers, const TArray<ITaskTarget*>& InTaskTargets)
+void UTaskBase::InitBase(const uint8 NumberOfWorkers, const TArray<TTuple<ITaskTarget*, ETaskActionType>>& InTaskTargets)
 {
-	OpenSlots = NumberOfWorkers;
 	TaskTargets = InTaskTargets;
 }

@@ -114,7 +114,7 @@ void UStationaryResourceStorage::Init(const TArray<EResourceType>& InAllowedReso
 	StoragePosition = InStoragePosition;
 	MaxWeight = InMaxWeight;
 }
-
+/* TODO Deprecated
 UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResourcePackage* Resources)
 {
 	auto ResourcesToReserve = NewObject<UResourcePackage>();
@@ -128,6 +128,38 @@ UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResource
 	const auto ResourceRetrievalTicket = NewObject<UResourceRetrievalTicket>();
 	ResourceRetrievalTicket->Init(StoragePosition, this);
 	return ResourceRetrievalTicket;
+}*/
+
+TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(UResourcePackage* ResourcesRequested, uint32 MaxWeight, uint32 CurWeight)
+{
+	auto SuppliedWeight = 0;
+	auto GetCurWeight = [=]{return SuppliedWeight + CurWeight;};
+	const auto ResourcePackage = NewObject<UResourcePackage>();
+	for (const auto [ResourceType, Amount] : *ResourcesRequested)
+	{
+		if (!AvailableResources.Contains(ResourceType)) continue;
+		const auto NumReservableResources = FMath::Min(AvailableResources[ResourceType], Amount);
+		const auto ResourceWeight = FResourceUtility::GetWeight(ResourceType);
+		if (NumReservableResources * ResourceWeight + GetCurWeight() > MaxWeight) {
+			const auto NumTransportableResources = FMath::Floor((MaxWeight - GetCurWeight()) / ResourceWeight);
+			SuppliedWeight += NumTransportableResources * ResourceWeight;
+			AvailableResources[ResourceType] -= Amount;
+			ResourcePackage->Add(ResourceType, Amount);
+			ResourcesRequested->Remove(ResourceType, Amount);
+		} else
+		{
+			SuppliedWeight += NumReservableResources * ResourceWeight;
+			AvailableResources[ResourceType] -= Amount;
+			ResourcePackage->Add(ResourceType, Amount);
+			ResourcesRequested->Remove(ResourceType, Amount);
+		}
+	} //TODO Check everything, expand
+
+	const auto RetrievalTicket = NewObject<UResourceRetrievalTicket>();
+	RetrievalTicket->Init(nullptr, this); //TODO GetTile
+	ReservedResources.Add(RetrievalTicket, ResourcePackage);
+
+	return {RetrievalTicket, SuppliedWeight};
 }
 
 void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTicket)
@@ -180,4 +212,15 @@ void UStationaryResourceStorage::AddObserver(FResourceStorageObserver* Observer)
 void UStationaryResourceStorage::RemoveObserver(FResourceStorageObserver* Observer)
 {
 	Observers.Remove(Observer);
+}
+
+TMap<ETaskActionType, UFunction*> UStationaryResourceStorage::GetInteractionFunctions() const
+{
+	auto A = FIND_FUNCTION_ONE_PARAM(UStationaryResourceStorage, Retrieve, UResourceRetrievalTicket*);
+	return {};
+}
+
+const ATileGridInterface* UStationaryResourceStorage::GetTaskTile() const
+{
+	return StoragePosition;
 }

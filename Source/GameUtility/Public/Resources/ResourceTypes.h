@@ -11,8 +11,12 @@ enum class EResourceType
 	NotImplementedYet
 };
 
-static float GetWeightOfResourceUnit(const EResourceType ResourceType)
+class FResourceUtility
 {
-	//TODO ResourceWeight Asset
-	return 1;
-}
+public:
+	static float GetWeight(const EResourceType ResourceType)
+	{
+		//TODO ResourceWeight Asset
+		return 1;
+	}
+};

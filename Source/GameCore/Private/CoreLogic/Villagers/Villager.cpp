@@ -13,10 +13,9 @@ UUIData* AVillager::GetInfo()
 	return VillagerInfo;
 }
 
-void AVillager::ForceAssignTask(const FVillagerTask& Task, const TArray<ATileGridInterface*>& Path)
+void AVillager::AddResources(const UResourcePackage* Resources) const
 {
-	CurrentTask.RemoveWorker(this);
-	CurrentTask = Task;
+	TransportedResources->Add(Resources);
 }
 
 void AVillager::TaskComplete()
@@ -43,6 +42,13 @@ void AVillager::VerifyPath(ATileGridInterface* RemovedTile)
 	//const auto TaskTuple = City->GetTask(this);
 	//CurrentTask = TaskTuple.Key;
 	//CurrentPath = TaskTuple.Value;
+}
+
+void AVillager::PerformTask()
+{
+	auto TaskAction = CurrentTask->TaskActions[ETaskActionType::DeliverResources];
+	CurrentTask->TaskTarget->ProcessEvent(TaskAction, )
+	UFunction* Test = VerifyPath;
 }
 
 void AVillager::Tick(const float DeltaSeconds)

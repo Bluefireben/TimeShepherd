@@ -16,6 +16,9 @@ public:
 	virtual ~UBuildingData() override = default;
 
 	UPROPERTY(EditAnywhere)
+	uint16 WorkTicksRequired;
+
+	UPROPERTY(EditAnywhere)
 	UStaticMesh* PreviewMesh;
 
 	UPROPERTY(EditAnywhere)

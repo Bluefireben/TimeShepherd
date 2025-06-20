@@ -9,12 +9,13 @@ class USimpleTask : public UObject
 {
 	GENERATED_BODY()
 public:
-
-	virtual TSubclassOf<USimpleTask> GetTaskClass() PURE_VIRTUAL(UTask::GetTaskClass(), return nullptr;);
-
 	void MarkTaskDone();
 	void CancelTask();
 	void AssignWorker(AVillager* Villager);
+
+	TMap<ETaskActionType, UFunction*> TaskActions;
+	UPROPERTY()
+	UObject* TaskTarget;
 
 	FVillagerAction OnStart;
 	TOptional<FVillagerAction> OnInterrupt;
@@ -31,7 +32,7 @@ public:
 	float TaskDuration;
 
 	//Construction, Work, Pray, Idle, Sleep
-	static USimpleTask* MakeBasicTask(ATileGridInterface* InTargetTile, uint8* OpenSlots, const TTuple<FVillagerAction, FVillagerAction>& TaskDelegates);
+	static USimpleTask* MakeBasicTask(ATileGridInterface* InTargetTile, uint8* OpenSlots, const TMap<ETaskActionType, UFunction*>& TaskDelegates);
 	static USimpleTask* MakeResourcePickupTask(ATileGridInterface* InTargetTile, uint8 OpenSlots, const TTuple<FVillagerAction, FVillagerAction>& InOnInterrupt);
 	static USimpleTask* MakeResourceDeliveryTask();
 };

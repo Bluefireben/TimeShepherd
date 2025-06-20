@@ -51,6 +51,11 @@ void UResourcePackage::Add(const TTuple<EResourceType, uint32>& Amount)
 	}
 }
 
+void UResourcePackage::Add(const EResourceType ResourceType, const uint32 ResourceAmount)
+{
+	return Add({ResourceType, ResourceAmount});
+}
+
 void UResourcePackage::Remove(const UResourcePackage* ResourcePackage)
 {
 	for (const auto ResourcePair : *ResourcePackage)
@@ -63,4 +68,9 @@ void UResourcePackage::Remove(const TTuple<EResourceType, uint32>& Amount)
 {
 	checkf(StoredResources[Amount.Key] >= Amount.Value, TEXT("Removing too many Resources from ResourceAmount"))
 	StoredResources[Amount.Key] -= Amount.Value;
+}
+
+void UResourcePackage::Remove(const EResourceType ResourceType, const uint32 ResourceAmount)
+{
+	Remove({ResourceType, ResourceAmount});
 }

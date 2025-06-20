@@ -3,7 +3,6 @@
 #include "CoreLogic/City/City.h"
 #include "CoreLogic/Villagers/VillagerBehaviour.h"
 #include "CoreLogic/Villagers/VillagerProperties.h"
-#include "CoreLogic/Villagers/VillagerTask.h"
 #include "Villager.generated.h"
 
 
@@ -20,8 +19,9 @@ public:
 
 	FORCEINLINE ATileGridInterface* GetCurrentTile() const { return CurrentTile; }
 
+	void AddResources(const UResourcePackage* Resources) const;
+
 	//Task Management
-	void ForceAssignTask(const FVillagerTask& Task, const TArray<ATileGridInterface*>& Path);
 	void TaskComplete();
 
 	void IncreaseFrustration(const uint16 Amount);
@@ -34,6 +34,8 @@ private:
 	FVillagerBehaviour Behaviour;
 	UPROPERTY()
 	TObjectPtr<UCity> City;
+	UPROPERTY()
+	UResourcePackage* TransportedResources; //TODO Init on creation
 
 	//Pathfinding
 	UPROPERTY()
@@ -41,10 +43,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<ATileGridInterface> CurrentTile;
 	FVector CurrentTargetPos; // 2 * CurrentPath.Pop() - CurLocation = next tileborder (if curloc is tileborder)
-
 	//Task Management
-	FVillagerTask CurrentTask;
-	TMap<ETaskType, int8> TaskPriorityMap;
+	UPROPERTY()
+	USimpleTask* CurrentTask;
 
 	UPROPERTY()
 	uint16 Belief;
@@ -56,6 +57,8 @@ private:
 
 	void MoveTowards(FVector Target, float DeltaTime);
 	void VerifyPath(ATileGridInterface* RemovedTile);
+	void PerformTask();
+
 	virtual void Tick(const float DeltaSeconds) override;
 };
 

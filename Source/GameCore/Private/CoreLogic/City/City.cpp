@@ -2,7 +2,10 @@
 #include "Construction/ConstructionManager.h"
 #include "TileGridInterface.h"
 #include "Construction/TileSystem/BuildingTile.h"
+#include "CoreLogic/City/Tasks/ResourceTransportTask.h"
 #include "CoreLogic/Villagers/Villager.h"
+#include "Editor/Experimental/EditorInteractiveToolsFramework/Public/Behaviors/2DViewportBehaviorTargets.h"
+#include "Editor/Experimental/EditorInteractiveToolsFramework/Public/Behaviors/2DViewportBehaviorTargets.h"
 
 
 UCity::UCity()
@@ -37,39 +40,24 @@ void UCity::DestroyBuilding(const ABuildingBase* Building)
 	const_cast<ABuildingBase*>(Building)->Destroy(); //TODO Implement
 }
 
-TTuple<FVillagerTask, TArray<ATileGridInterface*>> UCity::GetTask(AVillager* Villager)
+TTuple<USimpleTask*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridInterface* VillagerPosition)
 {
-	TArray<FVillagerTask> RelevantTasks;
-	/*for (auto [Key, Value] : Tasks) TODO
-	{
-		if (Value != 0)
-		{
-			RelevantTasks.Add(Key);
-		}
-	}*/
+	UTaskBase* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
 
-	if (RelevantTasks.Num() == 0)
+	USimpleTask* ActualTask = nullptr;
+
+	if (const auto ResourceTransportTask = Cast<UResourceTransportTask>(SelectedTask))
 	{
-		return {FVillagerTask(), TArray<ATileGridInterface*>()}; //TODO Get Random path for idling
+		const auto RoadLevel = GetRoadLevel(); //TODO ROadLevel as member property
+		auto RetrievalTickets = CityResources.TryReserveResourceChunk(
+			ResourceTransportTask->ResourcesRequested, MaxWeightTable[RoadLevel], MinWeightTable[RoadLevel]);
+		//TODO Nearest storage first
+		const auto RetrievalTask = NewObject<USimpleTask>();
+
+		const auto DeliveryTask = NewObject<UTaskBase>();
+		//TODO Init and set followuptask
 	}
-
-	auto RoutingTable = BreadthFirstSearch(Villager->GetCurrentTile(), RelevantTasks, Villager->GetWeightCarried());
-	TMap<FVillagerTask, uint16> TaskPriorityMap;
-
-	for (auto Task : RelevantTasks)
-	{
-		if (!RoutingTable.Contains(Task)) continue;
-		auto CurrentPathTuple = RoutingTable[Task];
-		auto Distance = CurrentPathTuple.Value;
-		int8 Priority = (GetPriorityValueOfTravelDistance(Distance) + Task.GetPriority()) *
-			GetTooLateMultiplier(Distance, Task);
-		TaskPriorityMap.Add(Task, Priority);
-	}
-	TaskPriorityMap.ValueSort(TGreater<uint16>());
-
-	auto TaskToAssign = TaskPriorityMap.Array()[0].Key; //TODO Find better way
-	//Tasks[TaskToAssign]--; TODO
-	return {TaskToAssign, RoutingTable[TaskToAssign].Key};
+	return {ActualTask, TArray<ATileGridInterface*>()};
 }
 
 void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
@@ -97,12 +85,12 @@ void UCity::IncreaseFrustration(const uint16 Amount)
 	}
 }
 
-void UCity::AddTask(USimpleTask* Task)
+void UCity::AddTask(UTaskBase* Task)
 {
 	PendingTasks.Add(Task);
 }
 
-void UCity::RemoveTask(USimpleTask* Task)
+void UCity::RemoveTask(UTaskBase* Task)
 {
 	PendingTasks.Remove(Task);
 }
@@ -117,6 +105,30 @@ float UCity::GetTooLateMultiplier(const uint16 Distance, const FVillagerTask& Ta
 	const auto EstimatedRemainingTime = TaskToBeDone.GetEstimatedRemainingTimeInSeconds();
 	//TODO Add constant for seconds needed for travelling 1 unit
 	return Distance > EstimatedRemainingTime ? 0 : EstimatedRemainingTime - Distance <= 60 ? 0.1 : 1;
+}
+
+UTaskBase* UCity::CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition)
+{
+
+	/* TODO Salvage old code
+	TMap<FVillagerTask, uint16> TaskPriorityMap;
+
+	for (auto Task : RelevantTasks)
+	{
+		if (!RoutingTable.Contains(Task)) continue;
+		auto CurrentPathTuple = RoutingTable[Task];
+		auto Distance = CurrentPathTuple.Value;
+		int8 Priority = (GetPriorityValueOfTravelDistance(Distance) + Task.GetPriority()) *
+			GetTooLateMultiplier(Distance, Task);
+		TaskPriorityMap.Add(Task, Priority);
+	}
+	TaskPriorityMap.ValueSort(TGreater<uint16>());
+
+	auto TaskToAssign = TaskPriorityMap.Array()[0].Key; //TODO Find better way
+	//Tasks[TaskToAssign]--; TODO
+	return {TaskToAssign, RoutingTable[TaskToAssign].Key};
+	*/
+	return nullptr;
 }
 
 void UCity::UpdateTickBasedProperties()

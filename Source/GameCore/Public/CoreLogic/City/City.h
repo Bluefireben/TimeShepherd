@@ -8,7 +8,7 @@
 #include "Council.h"
 #include "Construction/Buildings/Building.h"
 #include "ResourceManagement/CityResourceManager.h"
-#include "Tasks/SimpleTask.h"
+#include "CoreLogic/City/Tasks/ResourceRetrievalTask.h"
 #include "City.generated.h"
 
 class UResourceRetrievalTicket;
@@ -17,6 +17,8 @@ class AClockTower;
 class ATileGridInterface;
 class AVillager;
 class AConstructionSite;
+
+
 
 UCLASS(Blueprintable)
 class GAMECORE_API UCity final : public UObject
@@ -35,8 +37,9 @@ public:
 
 	//Tasks
 
-	void AddTask(USimpleTask* Task);
-	void RemoveTask(USimpleTask* Task);
+	void AddTask(UTaskBase* Task);
+	void RemoveTask(UTaskBase* Task);
+
 
 	//Modify City Properties
 
@@ -57,10 +60,10 @@ public:
 	bool PayResources(UResourcePackage* Cost) { return CityResources.PayResources(Cost); }
 
 	/**
-	 * @brief Calculates the task with the highest priority concerning this villager and assigns him to the task, does NOT set the villager's values however
-	 * @return A Tuple consisting of the assigned task and the path leading to it from the villager's current square
+	 * @brief Calculates the task with the highest priority
+	 * @return A Tuple consisting of the task and the path leading to it from the given tile
 	 */
-	TTuple<FVillagerTask, TArray<ATileGridInterface*>> GetTask(AVillager* Villager);
+	TTuple<USimpleTask*, TArray<ATileGridInterface*>> GetTask(const ATileGridInterface* VillagerPosition);
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
 	uint8 GetRoadLevel();
@@ -73,7 +76,10 @@ private:
 	UPROPERTY()
 	TArray<ABuildingBase*> CityBuildings;
 	UPROPERTY()
-	TArray<USimpleTask*> PendingTasks;
+	TArray<UTaskBase*> PendingTasks;
+	UPROPERTY()
+	TArray<UResourceRetrievalTask*> PendingResourceRetrievalTasks;
+
 	UPROPERTY()
 	TArray<AVillager*> Inhabitants;
 	FCityResources CityResources;
@@ -122,4 +128,22 @@ private:
 	 * @return The "Too late multiplier": 0 if the task will probably be done by the time of arrival, 0.1 if the task is almost done, 1 otherwise
 	 */
 	static float GetTooLateMultiplier(const uint16 Distance, const FVillagerTask& TaskToBeDone);
+
+	UTaskBase* CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition);
+
+	TArray<uint32> MaxWeightTable = {
+		10,
+		20,
+		30,
+		40,
+		50
+	};
+
+	TArray<uint32> MinWeightTable = {
+		1,
+		2,
+		3,
+		4,
+		5
+	};
 };

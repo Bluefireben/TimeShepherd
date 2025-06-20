@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "CoreLogic/City/Tasks/TaskTarget.h"
 #include "Resources/ResourceAmount.h"
 #include "ResourceStorages.generated.h"
 
@@ -7,7 +8,7 @@ class ATileGridInterface;
 
 class GAMECORE_API FResourceStorageObserver
 {
-public:
+public: //TODO Rework this
 	virtual ~FResourceStorageObserver() = default;
 	virtual void AddResources(const UResourcePackage* ResourcePackage) = 0;
 	virtual void AddResources(const TTuple<EResourceType, uint32>& ResourceTuple) = 0;
@@ -56,7 +57,7 @@ protected:
 };
 
 UCLASS(BlueprintType)
-class GAMECORE_API UStationaryResourceStorage final : public UResourceStorage
+class GAMECORE_API UStationaryResourceStorage final : public UResourceStorage, public ITaskTarget
 {
 	GENERATED_BODY()
 public:
@@ -69,7 +70,9 @@ public:
 	 * @brief Tries to reserve the requested resources and removes the resources it was able to reserve from [Resources]
 	 * @return A Ticket to retrieve the resources later
 	 */
-	UResourceRetrievalTicket* ReserveResources(UResourcePackage* Resources);
+	//UResourceRetrievalTicket* ReserveResources(UResourcePackage* Resources); TODO Deprecated
+
+	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 MaxWeight, uint32 CurWeight = 0);
 
 	//Use a pointer, because access is going to be via a RetrievalTicket call using [this] as param
 	void Retrieve(UResourceRetrievalTicket* RetrievalTicket);
@@ -80,6 +83,11 @@ public:
 
 	void AddObserver(FResourceStorageObserver* Observer);
 	void RemoveObserver(FResourceStorageObserver* Observer);
+
+	virtual TMap<ETaskActionType, UFunction*> GetInteractionFunctions() const override;
+	virtual void BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const override;
+	virtual const ATileGridInterface* GetTaskTile() const override;
+
 private:
 	UPROPERTY()
 	TMap<EResourceType, uint32> AvailableResources;

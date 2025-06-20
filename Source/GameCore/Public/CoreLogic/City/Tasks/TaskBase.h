@@ -15,18 +15,10 @@ UCLASS()
 class GAMECORE_API UTaskBase : public UObject
 {
 	GENERATED_BODY()
-
+public:
 	//TODO const?
 	virtual USimpleTask* GetNextTask() PURE_VIRTUAL(UTaskBase::GetNextTask(), return nullptr;);
-	void InitBase(const uint8 NumberOfWorkers, const TArray<ITaskTarget*>& InTaskTargets);
+	void InitBase(const uint8 NumberOfWorkers, const TArray<TTuple<ITaskTarget*, ETaskActionType>>& InTaskTargets);
 
-protected:
-	UPROPERTY()
-	TArray<AVillager*> AssignedVillagers;
-
-	UPROPERTY()
-	uint8 OpenSlots;
-
-	UPROPERTY()
-	TArray<ITaskTarget*> TaskTargets;
+	TArray<TTuple<ITaskTarget*, ETaskActionType>> TaskTargets;
 };

@@ -52,6 +52,23 @@ bool FCityResources::CanAfford(const UResourcePackage& Cost) const
 	return true;
 }
 
+TArray<UResourceRetrievalTicket*> FCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const uint16 MaxWeight,
+	const uint16 MinWeight)
+{
+	auto CurWeight = 0;
+	TArray<UResourceRetrievalTicket*> RetrievalTickets;
+	for (const auto Storage : Sources)
+	{
+		const auto [RetrievalTicket, SuppliedWeight] = Storage->TrySupply(DesiredResources, MaxWeight, CurWeight);
+		RetrievalTickets.Add(RetrievalTicket);
+		if (DesiredResources->IsEmpty()) return RetrievalTickets;
+
+		CurWeight += SuppliedWeight;
+	}
+	if (CurWeight < MinWeight) return {}; //Not enough for a run to be worth
+	return RetrievalTickets;
+}
+
 TArray<UResourceRetrievalTicket*> FCityResources::RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
 {
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;
@@ -67,7 +84,6 @@ TArray<UResourceRetrievalTicket*> FCityResources::RequestResources(ATileGridInte
 	DistanceMap.ValueSort([](const uint16 A, const uint16 B) { return A < B; });
 	for (auto [Storage, Distance] : DistanceMap)
 	{
-		RetrievalTickets.Add(Storage->ReserveResources(RequiredAmount));
 		if (RequiredAmount->IsEmpty()) return RetrievalTickets;
 	}
 	for (auto RetrievalTicket : RetrievalTickets)
@@ -84,7 +100,7 @@ bool FCityResources::PayResources(UResourcePackage* Cost)
 	Sources = {}; //TODO Debug
 	for (auto Storage : Sources)
 	{
-		RetrievalTickets.Add(Storage->ReserveResources(RemainingCost));
+		//RetrievalTickets.Add(Storage->ReserveResources(RemainingCost)); TODO
 		if (RemainingCost->IsEmpty()) break;
 	}
 

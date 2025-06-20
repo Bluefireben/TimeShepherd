@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
+#include "Tasks/ResourceRetrievalTask.h"
 
 class ATileGridInterface;
 
@@ -18,6 +19,8 @@ public:
 	void AddSource(UStationaryResourceStorage* Source);
 	void RemoveSource(UStationaryResourceStorage* Source);
 	bool CanAfford(const UResourcePackage& Cost) const;
+
+	TArray<UResourceRetrievalTicket*> TryReserveResourceChunk(UResourcePackage* DesiredResources, const uint16 MaxWeight, const uint16 MinWeight);
 
 	TArray<UResourceRetrievalTicket*> RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount);
 	/**

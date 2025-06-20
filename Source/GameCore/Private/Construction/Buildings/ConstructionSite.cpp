@@ -4,6 +4,8 @@
 #include "Construction/TileSystem/BuildingTile.h"
 #include "BuildingAssets/BuildingData.h"
 #include "GridHex.h"
+#include "CoreLogic/City/City.h"
+#include "CoreLogic/City/Tasks/TaskBase.h"
 #include "GameUI/UIInterfaces/ConstructionSiteUIInterface.h"
 
 AConstructionSite::AConstructionSite()
@@ -15,7 +17,12 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	SelectionComponent->Init(InBuildingData->ConstructionSiteMesh);
 	BuildingData = InBuildingData;
 	FacingDirection = InFacingDirection;
+	ConstructionTicksRemaining = BuildingData->WorkTicksRequired;
 
+	auto ConstructionTask = NewObject<UTaskBase>();
+
+
+	//City->AddTask()
 	//TODO Register Construction Task
 }
 
@@ -39,6 +46,16 @@ void AConstructionSite::Destroyed()
 void AConstructionSite::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
+}
+
+void AConstructionSite::BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const
+{
+	return {};
+}
+
+ATileGridInterface* AConstructionSite::GetTaskTile() const
+{
+	return nullptr;
 }
 
 void AConstructionSite::PlaceBuilding()

@@ -17,6 +17,8 @@ public:
 	TMap<EResourceType, uint32>::TRangedForIterator begin() { return StoredResources.begin(); }
 	TMap<EResourceType, uint32>::TRangedForIterator end() { return StoredResources.end(); }
 
+	uint32 Get(const EResourceType ResourceType) const {return StoredResources.Contains(ResourceType) ? StoredResources[ResourceType] : 0;}
+
 	bool IsEmpty() const;
 };
 
@@ -35,6 +37,8 @@ public:
 
 	void Add(const UResourcePackage* ResourcePackage);
 	void Add(const TTuple<EResourceType, uint32>& Amount);
+	void Add(const EResourceType ResourceType, const uint32 ResourceAmount);
 	void Remove(const UResourcePackage* ResourcePackage);
 	void Remove(const TTuple<EResourceType, uint32>& Amount);
+	void Remove(const EResourceType ResourceType, const uint32 ResourceAmount);
 };

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "BuildingBase.h"
+#include "CoreLogic/City/Tasks/TaskTarget.h"
 #include "Interfaces/ObjectSelection.h"
 #include "ConstructionSite.generated.h"
 
@@ -8,7 +9,7 @@ class UCity;
 class ABuildingTile;
 
 UCLASS()
-class AConstructionSite : public ABuildingBase
+class AConstructionSite : public ABuildingBase, public ITaskTarget
 {
 	GENERATED_BODY()
 
@@ -21,7 +22,16 @@ public:
 	virtual void Destroyed() override; //Soundeffect and immediate reaction
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; //Cleanup
 
+	//ITaskTarget
+	virtual void BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const override;
+	virtual ATileGridInterface* GetTaskTile() const override;
+
+
+
 private:
+	UPROPERTY()
+	uint16 ConstructionTicksRemaining;
+
 	UPROPERTY()
 	TArray<ABuildingTile*> BuildingTiles;
 
