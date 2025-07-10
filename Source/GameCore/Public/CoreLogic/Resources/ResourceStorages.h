@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "CoreLogic/City/Tasks/TaskTarget.h"
+#include "CoreLogic/City/Tasks/TaskBuilding.h"
 #include "Resources/ResourceAmount.h"
 #include "ResourceStorages.generated.h"
 
@@ -57,7 +57,7 @@ protected:
 };
 
 UCLASS(BlueprintType)
-class GAMECORE_API UStationaryResourceStorage final : public UResourceStorage, public ITaskTarget
+class GAMECORE_API UStationaryResourceStorage final : public UResourceStorage, public ITaskBuilding
 {
 	GENERATED_BODY()
 public:
@@ -72,7 +72,7 @@ public:
 	 */
 	//UResourceRetrievalTicket* ReserveResources(UResourcePackage* Resources); TODO Deprecated
 
-	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 MaxWeight, uint32 CurWeight = 0);
+	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight = 0);
 
 	//Use a pointer, because access is going to be via a RetrievalTicket call using [this] as param
 	void Retrieve(UResourceRetrievalTicket* RetrievalTicket);
@@ -83,9 +83,7 @@ public:
 
 	void AddObserver(FResourceStorageObserver* Observer);
 	void RemoveObserver(FResourceStorageObserver* Observer);
-
-	virtual TMap<ETaskActionType, UFunction*> GetInteractionFunctions() const override;
-	virtual void BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const override;
+	
 	virtual const ATileGridInterface* GetTaskTile() const override;
 
 private:

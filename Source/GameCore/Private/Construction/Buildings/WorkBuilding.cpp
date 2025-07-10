@@ -28,16 +28,6 @@ void AWorkBuilding::Exit(AVillager* Villager)
 void AWorkBuilding::Tick(const float DeltaSeconds)
 {
 	ABuilding::Tick(DeltaSeconds);
-
-	if (CurrentTask)
-	{
-		CurrentTask->Tick();
-	}
-}
-
-void AWorkBuilding::SelectTask(FVillagerTask* Task)
-{
-	CurrentTask = Task;
 }
 
 void AWorkBuilding::RecalculateEfficiency()

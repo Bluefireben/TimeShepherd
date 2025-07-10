@@ -6,6 +6,8 @@
 #include "Villager.generated.h"
 
 
+class UTaskBase;
+
 UCLASS(Blueprintable)
 class GAMECORE_API AVillager final : public APawn
 {
@@ -45,7 +47,7 @@ private:
 	FVector CurrentTargetPos; // 2 * CurrentPath.Pop() - CurLocation = next tileborder (if curloc is tileborder)
 	//Task Management
 	UPROPERTY()
-	USimpleTask* CurrentTask;
+	UTaskBase* CurrentTask;
 
 	UPROPERTY()
 	uint16 Belief;

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "BuildingBase.h"
-#include "CoreLogic/City/Tasks/TaskTarget.h"
+#include "CoreLogic/City/Tasks/TaskBuilding.h"
 #include "Interfaces/ObjectSelection.h"
 #include "ConstructionSite.generated.h"
 
@@ -9,7 +9,7 @@ class UCity;
 class ABuildingTile;
 
 UCLASS()
-class AConstructionSite : public ABuildingBase, public ITaskTarget
+class AConstructionSite : public ABuildingBase, public ITaskBuilding
 {
 	GENERATED_BODY()
 
@@ -23,7 +23,6 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; //Cleanup
 
 	//ITaskTarget
-	virtual void BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const override;
 	virtual ATileGridInterface* GetTaskTile() const override;
 
 

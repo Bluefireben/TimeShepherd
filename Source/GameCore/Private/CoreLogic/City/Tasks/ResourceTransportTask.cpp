@@ -3,7 +3,7 @@
 
 #include "CoreLogic/City/Tasks/ResourceTransportTask.h"
 
-void UResourceTransportTask::Init(UResourcePackage* InResourcesRequested, ITaskTarget* InTarget, const uint8 InPriority)
+void UResourceTransportTask::Init(UResourcePackage* InResourcesRequested, ITaskBuilding* InTarget, const uint8 InPriority)
 {
 	ResourcesRequested = InResourcesRequested;
 	Target = InTarget;

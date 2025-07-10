@@ -14,5 +14,4 @@ class GAMECORE_API USingleTargetTask : public UTaskBase
 {
 	GENERATED_BODY()
 public:
-	virtual USimpleTask* GetNextTask() override;
 };

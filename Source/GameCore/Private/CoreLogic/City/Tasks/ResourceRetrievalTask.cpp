@@ -3,6 +3,9 @@
 
 #include "CoreLogic/City/Tasks/ResourceRetrievalTask.h"
 
-void UResourceRetrievalTask::Init(UResourcePackage* ResourcesToBeRetrieved, ITaskTarget* DeliveryTarget)
+void UResourceRetrievalTask::Init(
+	const ATileGridInterface* InTargetPosition, const TArray<UResourceRetrievalTicket*>& InRetrievalTickets)
 {
+	TargetPosition = InTargetPosition;
+	RetrievalTickets = InRetrievalTickets;
 }

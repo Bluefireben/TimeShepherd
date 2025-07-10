@@ -3,7 +3,11 @@
 
 #include "CoreLogic/City/Tasks/TaskBase.h"
 
-void UTaskBase::InitBase(const uint8 NumberOfWorkers, const TArray<TTuple<ITaskTarget*, ETaskActionType>>& InTaskTargets)
+void UTaskBase::CancelTask()
 {
-	TaskTargets = InTaskTargets;
+	OnCancel.Execute();
+}
+
+void UTaskBase::TaskDone()
+{
 }

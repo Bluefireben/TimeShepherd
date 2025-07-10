@@ -2,7 +2,6 @@
 #include "GameFramework/Actor.h"
 
 #include "CoreLogic/Villagers/Job.h"
-#include "CoreLogic/Villagers/VillagerTask.h"
 #include "Resources/ResourceAmount.h"
 #include "CityResources.h"
 #include "Council.h"
@@ -52,10 +51,7 @@ public:
 
 	//Resource Management
 	bool CanAfford(const UResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
-	TArray<UResourceRetrievalTicket*> RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
-	{
-		return CityResources.RequestResources(SourcePosition, RequiredAmount);
-	}
+	TArray<UResourceRetrievalTicket*> RequestResources(const ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount);
 
 	bool PayResources(UResourcePackage* Cost) { return CityResources.PayResources(Cost); }
 
@@ -63,7 +59,7 @@ public:
 	 * @brief Calculates the task with the highest priority
 	 * @return A Tuple consisting of the task and the path leading to it from the given tile
 	 */
-	TTuple<USimpleTask*, TArray<ATileGridInterface*>> GetTask(const ATileGridInterface* VillagerPosition);
+	TTuple<UTaskBase*, TArray<ATileGridInterface*>> GetTask(const ATileGridInterface* VillagerPosition);
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
 	uint8 GetRoadLevel();
@@ -115,7 +111,7 @@ private:
 	 * @brief Calculates a "RoutingTable" for the given tasks
 	 * @return A Map containing a matching of Tasks to their respective paths and pathlengths
 	 */
-	static TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>> BreadthFirstSearch(ATileGridInterface* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight);
+	static TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>> BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskBase*> AvailableTasks, const uint16 Weight);
 
 
 	/**
@@ -127,7 +123,7 @@ private:
 	 * @brief Calculates a multiplier used to avoid Villagers pathing to tasks that would be done by the time they arrive
 	 * @return The "Too late multiplier": 0 if the task will probably be done by the time of arrival, 0.1 if the task is almost done, 1 otherwise
 	 */
-	static float GetTooLateMultiplier(const uint16 Distance, const FVillagerTask& TaskToBeDone);
+	static float GetTooLateMultiplier(const uint16 Distance, const UTaskBase* TaskToBeDone);
 
 	UTaskBase* CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition);
 

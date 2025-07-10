@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "TaskBase.h"
-#include "Resources/ResourceAmount.h"
+#include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 #include "ResourceRetrievalTask.generated.h"
 
 /**
@@ -15,7 +15,10 @@ class GAMECORE_API UResourceRetrievalTask : public UTaskBase
 {
 	GENERATED_BODY()
 public:
-	void Init(UResourcePackage* ResourcesToBeRetrieved, ITaskTarget* DeliveryTarget, const uint8 Priority);
-
-	UResourceRetrievalTask* MakeBatch(UResourcePackage* ResourceBatch);
+	void Init(const ATileGridInterface* InTargetPosition, const TArray<UResourceRetrievalTicket*>& InRetrievalTickets);
+	
+	UPROPERTY()
+	const ATileGridInterface* TargetPosition;
+	UPROPERTY()
+	TArray<UResourceRetrievalTicket*> RetrievalTickets;
 };

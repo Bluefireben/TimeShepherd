@@ -4,8 +4,6 @@
 #include "Construction/TileSystem/BuildingTile.h"
 #include "CoreLogic/City/Tasks/ResourceTransportTask.h"
 #include "CoreLogic/Villagers/Villager.h"
-#include "Editor/Experimental/EditorInteractiveToolsFramework/Public/Behaviors/2DViewportBehaviorTargets.h"
-#include "Editor/Experimental/EditorInteractiveToolsFramework/Public/Behaviors/2DViewportBehaviorTargets.h"
 
 
 UCity::UCity()
@@ -40,21 +38,16 @@ void UCity::DestroyBuilding(const ABuildingBase* Building)
 	const_cast<ABuildingBase*>(Building)->Destroy(); //TODO Implement
 }
 
-TTuple<USimpleTask*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridInterface* VillagerPosition)
+TTuple<UTaskBase*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridInterface* VillagerPosition)
 {
 	UTaskBase* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
 
-	USimpleTask* ActualTask = nullptr;
+	UTaskBase* ActualTask = nullptr;
 
 	if (const auto ResourceTransportTask = Cast<UResourceTransportTask>(SelectedTask))
 	{
 		const auto RoadLevel = GetRoadLevel(); //TODO ROadLevel as member property
-		auto RetrievalTickets = CityResources.TryReserveResourceChunk(
-			ResourceTransportTask->ResourcesRequested, MaxWeightTable[RoadLevel], MinWeightTable[RoadLevel]);
-		//TODO Nearest storage first
-		const auto RetrievalTask = NewObject<USimpleTask>();
-
-		const auto DeliveryTask = NewObject<UTaskBase>();
+		const auto RetrievalTask = NewObject<UTaskBase>();
 		//TODO Init and set followuptask
 	}
 	return {ActualTask, TArray<ATileGridInterface*>()};
@@ -85,6 +78,12 @@ void UCity::IncreaseFrustration(const uint16 Amount)
 	}
 }
 
+TArray<UResourceRetrievalTicket*> UCity::RequestResources(const ATileGridInterface* SourcePosition,
+	UResourcePackage* RequiredAmount)
+{
+	return CityResources.TryReserveResourceChunk(RequiredAmount, SourcePosition, MaxWeightTable[1], MinWeightTable[1]); //TODO RoadLevel
+}
+
 void UCity::AddTask(UTaskBase* Task)
 {
 	PendingTasks.Add(Task);
@@ -100,9 +99,9 @@ uint16 UCity::GetPriorityValueOfTravelDistance(const float Distance)
 	return log(Distance); //TODO find good function
 }
 
-float UCity::GetTooLateMultiplier(const uint16 Distance, const FVillagerTask& TaskToBeDone) //TODO Convert all values to constants => easier tweaking
+float UCity::GetTooLateMultiplier(const uint16 Distance, const UTaskBase* TaskToBeDone) //TODO Convert all values to constants => easier tweaking
 {
-	const auto EstimatedRemainingTime = TaskToBeDone.GetEstimatedRemainingTimeInSeconds();
+	const auto EstimatedRemainingTime = 0; //TODO Fix
 	//TODO Add constant for seconds needed for travelling 1 unit
 	return Distance > EstimatedRemainingTime ? 0 : EstimatedRemainingTime - Distance <= 60 ? 0.1 : 1;
 }
@@ -160,13 +159,13 @@ void UCity::UpdateTickBasedProperties()
 	AvgHappiness = HappinessSum / Inhabitants.Num();
 }
 
-TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>> UCity::BreadthFirstSearch(ATileGridInterface* StartTile, TArray<FVillagerTask> AvailableTasks, const uint16 Weight)
+TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>> UCity::BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskBase*> AvailableTasks, const uint16 Weight)
 {
-	auto RoutingTable = TMap<FVillagerTask, TTuple<TArray<ATileGridInterface*>, uint32>>();
+	auto RoutingTable = TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>>();
 	TArray<ATileGridInterface*> TargetTiles;
 	for (auto Task : AvailableTasks)
 	{
-		TargetTiles.Add(Task.TaskTile);
+		TargetTiles.Add(nullptr); //TODO Fix this stuff
 	}
 
 	TArray<ATileGridInterface*> ProcessingHeap = {};

@@ -46,9 +46,6 @@ void AVillager::VerifyPath(ATileGridInterface* RemovedTile)
 
 void AVillager::PerformTask()
 {
-	auto TaskAction = CurrentTask->TaskActions[ETaskActionType::DeliverResources];
-	CurrentTask->TaskTarget->ProcessEvent(TaskAction, )
-	UFunction* Test = VerifyPath;
 }
 
 void AVillager::Tick(const float DeltaSeconds)

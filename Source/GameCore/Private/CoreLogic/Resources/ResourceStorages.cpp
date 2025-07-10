@@ -44,7 +44,7 @@ UResourcePackage* UResourceStorage::GetTransferableAmount(UResourceAmount* Sourc
 	{
 		TransportableAmount->Add({
 			ResourceType,
-			FMath::Min(AvailableAmount, GetWeightOfResourceUnit(ResourceType) - StoredResources[ResourceType])
+			FMath::Min(AvailableAmount, FResourceUtility::GetWeight(ResourceType) - StoredResources[ResourceType])
 		});
 	}
 	return TransportableAmount;
@@ -55,7 +55,7 @@ UResourcePackage* UResourceStorage::Transfer(UResourcePackage* PackageToTakeFrom
 	auto ResourcesTransferred = NewObject<UResourcePackage>();
 	for (auto [ResourceType, Amount] : *PackageToTakeFrom)
 	{
-		const uint32 OpenSpace = OpenWeight() / GetWeightOfResourceUnit(ResourceType);
+		const uint32 OpenSpace = OpenWeight() / FResourceUtility::GetWeight(ResourceType);
 		const uint32 AmountToBeTransferred = FMath::Min(Amount, OpenSpace);
 		ResourcesTransferred->Add({ResourceType, AmountToBeTransferred});
 		StoredResources[ResourceType] += AmountToBeTransferred;
@@ -130,7 +130,7 @@ UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResource
 	return ResourceRetrievalTicket;
 }*/
 
-TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(UResourcePackage* ResourcesRequested, uint32 MaxWeight, uint32 CurWeight)
+TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight)
 {
 	auto SuppliedWeight = 0;
 	auto GetCurWeight = [=]{return SuppliedWeight + CurWeight;};
@@ -140,8 +140,8 @@ TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(
 		if (!AvailableResources.Contains(ResourceType)) continue;
 		const auto NumReservableResources = FMath::Min(AvailableResources[ResourceType], Amount);
 		const auto ResourceWeight = FResourceUtility::GetWeight(ResourceType);
-		if (NumReservableResources * ResourceWeight + GetCurWeight() > MaxWeight) {
-			const auto NumTransportableResources = FMath::Floor((MaxWeight - GetCurWeight()) / ResourceWeight);
+		if (NumReservableResources * ResourceWeight + GetCurWeight() > TransportableWeight) {
+			const auto NumTransportableResources = FMath::Floor((TransportableWeight - GetCurWeight()) / ResourceWeight);
 			SuppliedWeight += NumTransportableResources * ResourceWeight;
 			AvailableResources[ResourceType] -= Amount;
 			ResourcePackage->Add(ResourceType, Amount);
@@ -212,12 +212,6 @@ void UStationaryResourceStorage::AddObserver(FResourceStorageObserver* Observer)
 void UStationaryResourceStorage::RemoveObserver(FResourceStorageObserver* Observer)
 {
 	Observers.Remove(Observer);
-}
-
-TMap<ETaskActionType, UFunction*> UStationaryResourceStorage::GetInteractionFunctions() const
-{
-	auto A = FIND_FUNCTION_ONE_PARAM(UStationaryResourceStorage, Retrieve, UResourceRetrievalTicket*);
-	return {};
 }
 
 const ATileGridInterface* UStationaryResourceStorage::GetTaskTile() const

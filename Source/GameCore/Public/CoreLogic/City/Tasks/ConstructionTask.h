@@ -3,9 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "SimpleTask.h"
 #include "TaskBase.h"
 #include "Resources/ResourceAmount.h"
+#include "TaskUtils.h"
+#include "CoreLogic/City/City.h"
 #include "ConstructionTask.generated.h"
 
 /**
@@ -16,16 +17,28 @@ class GAMECORE_API UConstructionTask : public UTaskBase
 {
 	GENERATED_BODY()
 public:
-	virtual USimpleTask* GetNextTask() override;
-	void Init(UResourcePackage* InCost, uint32 InNumWorkTicksRequired);
+	//FTaskUtils GetNextTaskDetails();
+	virtual FTaskQueryResult GetNextTask() override;
+	virtual void CancelTask() override;
+	void Init(const AConstructionSite* InConstructionSite, UResourcePackage* InCost, const uint8 InMaxNumWorkersOnSite, UCity* InCity);
 
 private:
 	UPROPERTY()
-	UResourcePackage* Cost;
-
+	TArray<UTaskBase*> ActiveSubtasks;
+	UPROPERTY()
+	UResourcePackage* PendingResources;
+	UPROPERTY()
+	UResourcePackage* ResourcesInTransit; //TODO Convert to some sort of map, RetrievalTicket to estimated time or sth
+	UPROPERTY()
+	const AConstructionSite* ConstructionSite;
 	UPROPERTY()
 	uint32 NumWorkTicksRequired;
-
 	UPROPERTY()
-	TArray<USimpleTask*> Tasks;
+	uint8 CurWorkersOnSite;
+	UPROPERTY()
+	uint8 MaxNumWorkersOnSite;
+	UPROPERTY()
+	UResourcePackage* DeliveredResources;
+	UPROPERTY()
+	UCity* City;
 };

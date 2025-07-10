@@ -3,22 +3,32 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "SimpleTask.h"
-#include "TaskTarget.h"
+#include "CoreLogic/City/Tasks/TaskUtils.h"
 #include "UObject/Object.h"
 #include "TaskBase.generated.h"
 
 /**
  *
  */
+
+
 UCLASS()
 class GAMECORE_API UTaskBase : public UObject
 {
 	GENERATED_BODY()
-public:
-	//TODO const?
-	virtual USimpleTask* GetNextTask() PURE_VIRTUAL(UTaskBase::GetNextTask(), return nullptr;);
-	void InitBase(const uint8 NumberOfWorkers, const TArray<TTuple<ITaskTarget*, ETaskActionType>>& InTaskTargets);
 
-	TArray<TTuple<ITaskTarget*, ETaskActionType>> TaskTargets;
+public:
+	virtual FTaskQueryResult GetNextTask() PURE_VIRTUAL(UTaskBase::GetNextTask(), return FTaskQueryResult();); //TODO const?
+	virtual void CancelTask();
+	virtual void TaskDone(); //TODO
+	
+	template<typename TaskClass, typename... Params>
+	static TaskClass* MakeTask(UObject* Outer, Params&&... TaskParameters)
+	{
+		auto Task = NewObject<TaskClass>(Outer);
+		Task->Init(Forward<Params>(TaskParameters)...);
+		return Task;
+	}
+	
+	FSimpleDelegate OnCancel;
 };

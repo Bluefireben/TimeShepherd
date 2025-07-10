@@ -5,6 +5,7 @@
 #include "BuildingAssets/BuildingData.h"
 #include "GridHex.h"
 #include "CoreLogic/City/City.h"
+#include "CoreLogic/City/Tasks/ConstructionTask.h"
 #include "CoreLogic/City/Tasks/TaskBase.h"
 #include "GameUI/UIInterfaces/ConstructionSiteUIInterface.h"
 
@@ -19,7 +20,8 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	FacingDirection = InFacingDirection;
 	ConstructionTicksRemaining = BuildingData->WorkTicksRequired;
 
-	auto ConstructionTask = NewObject<UTaskBase>();
+	UResourcePackage* Cost; //TODO
+	auto ConstructionTask = UTaskBase::MakeTask<UConstructionTask>(this, this, Cost, 4, City);
 
 
 	//City->AddTask()
@@ -46,11 +48,6 @@ void AConstructionSite::Destroyed()
 void AConstructionSite::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
-}
-
-void AConstructionSite::BindToStartAndStopDelegates(FVillagerAction StartDelegate, FVillagerAction StopDelegate) const
-{
-	return {};
 }
 
 ATileGridInterface* AConstructionSite::GetTaskTile() const

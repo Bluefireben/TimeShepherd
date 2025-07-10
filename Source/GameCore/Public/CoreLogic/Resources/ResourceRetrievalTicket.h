@@ -23,7 +23,7 @@ public:
 	UStationaryResourceStorage* Source;
 
 	void Fill(UResourcePackage* Package);
-	void Retrieve(UResourceStorage* ContainerToFillInto); //TODO Validate at extraction point? (Same Storage, same tile etc.)
+	void Retrieve(UResourceStorage* ContainerToFillInto);
 	void ReleaseResources();
 	void DeleteResources();
 	const ATileGridInterface* GetTargetTile() const;

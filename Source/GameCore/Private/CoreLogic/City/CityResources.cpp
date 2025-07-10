@@ -52,8 +52,8 @@ bool FCityResources::CanAfford(const UResourcePackage& Cost) const
 	return true;
 }
 
-TArray<UResourceRetrievalTicket*> FCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const uint16 MaxWeight,
-	const uint16 MinWeight)
+TArray<UResourceRetrievalTicket*> FCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile,
+                                                                          const uint16 MaxWeight, const uint16 MinWeight)
 {
 	auto CurWeight = 0;
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;

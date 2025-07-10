@@ -2,7 +2,6 @@
 #include "Building.h"
 #include "DistributionHandler.h"
 #include "CoreLogic/Resources/ResourceStorages.h"
-#include "CoreLogic/Villagers/VillagerTask.h"
 #include "RecipeAssets/RecipeData.h"
 #include "Resources/ResourceTypes.h"
 #include "WorkBuilding.generated.h"
@@ -49,7 +48,6 @@ private:
 	UStationaryResourceStorage* InputStorage;
 	FOnThroughputChange OnThroughputChange;
 
-	FVillagerTask* CurrentTask;
 	float CurrentEfficiency;
 	uint8 Priority;
 
@@ -58,7 +56,6 @@ private:
 
 	virtual void Tick(const float DeltaSeconds) override;
 
-	void SelectTask(FVillagerTask* Task);
 	void RecalculateEfficiency();
 };
 
