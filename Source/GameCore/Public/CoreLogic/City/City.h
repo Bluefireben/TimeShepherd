@@ -7,7 +7,6 @@
 #include "Council.h"
 #include "Construction/Buildings/Building.h"
 #include "ResourceManagement/CityResourceManager.h"
-#include "CoreLogic/City/Tasks/ResourceRetrievalTask.h"
 #include "City.generated.h"
 
 class UResourceRetrievalTicket;
@@ -37,12 +36,13 @@ public:
 	//Tasks
 
 	void AddTask(UTaskBase* Task);
-	void RemoveTask(UTaskBase* Task);
+	void CancelTask(UTaskBase* Task);
 
 
 	//Modify City Properties
 
 	FORCEINLINE uint16 GetAmountOfInhabitants() const { return Inhabitants.Num(); }
+	FORCEINLINE uint8 GetRoadLevel() const { return RoadLevel; }
 	FORCEINLINE void AddResourceStorage(UStationaryResourceStorage* NewStorage) { CityResources.AddSource(NewStorage); }
 	FORCEINLINE void RemoveResourceStorage(UStationaryResourceStorage* OldStorage) { CityResources.AddSource(OldStorage); }
 
@@ -51,7 +51,7 @@ public:
 
 	//Resource Management
 	bool CanAfford(const UResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
-	TArray<UResourceRetrievalTicket*> RequestResources(const ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount);
+	TArray<UResourceRetrievalTicket*> RequestResources(const ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount, const bool RespectResourceLock = true);
 
 	bool PayResources(UResourcePackage* Cost) { return CityResources.PayResources(Cost); }
 
@@ -62,7 +62,6 @@ public:
 	TTuple<UTaskBase*, TArray<ATileGridInterface*>> GetTask(const ATileGridInterface* VillagerPosition);
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
-	uint8 GetRoadLevel();
 
 private:
 	FCouncil CityCouncil;
@@ -71,10 +70,11 @@ private:
 	TArray<TObjectPtr<ATileGridInterface>> CityTiles;
 	UPROPERTY()
 	TArray<ABuildingBase*> CityBuildings;
+	//Tasks
 	UPROPERTY()
 	TArray<UTaskBase*> PendingTasks;
 	UPROPERTY()
-	TArray<UResourceRetrievalTask*> PendingResourceRetrievalTasks;
+	TArray<const UResourcePackage*> LockedResources;
 
 	UPROPERTY()
 	TArray<AVillager*> Inhabitants;
@@ -85,6 +85,8 @@ private:
 	TObjectPtr<AClockTower> CityClockTower;
 	UPROPERTY()
 	TObjectPtr<AClockTower> PrimaryClockTower;
+
+	uint8 RoadLevel;
 
 	//Stat Display Properties
 	UPROPERTY()
@@ -126,20 +128,4 @@ private:
 	static float GetTooLateMultiplier(const uint16 Distance, const UTaskBase* TaskToBeDone);
 
 	UTaskBase* CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition);
-
-	TArray<uint32> MaxWeightTable = {
-		10,
-		20,
-		30,
-		40,
-		50
-	};
-
-	TArray<uint32> MinWeightTable = {
-		1,
-		2,
-		3,
-		4,
-		5
-	};
 };

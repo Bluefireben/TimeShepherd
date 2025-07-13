@@ -1,10 +1,10 @@
 ﻿#pragma once
+#include "SimpleTasks.h"
 #include "Construction/Buildings/ConstructionSite.h"
-#include "CoreLogic/City/Tasks/TaskBase.h"
 #include "TaskBuildingTask.generated.h"
 
 UCLASS()
-class UTaskBuildingTask : public UTaskBase
+class UTaskBuildingTask : public USimpleTask
 {
 	GENERATED_BODY()
 public:

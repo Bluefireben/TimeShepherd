@@ -130,13 +130,14 @@ UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResource
 	return ResourceRetrievalTicket;
 }*/
 
-TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight)
+TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(UResourcePackage* ResourcesRequested, const uint32 TransportableWeight, const uint32 CurWeight, const TArray<const UResourcePackage*>& LockedResources)
 {
 	auto SuppliedWeight = 0;
 	auto GetCurWeight = [=]{return SuppliedWeight + CurWeight;};
 	const auto ResourcePackage = NewObject<UResourcePackage>();
 	for (const auto [ResourceType, Amount] : *ResourcesRequested)
 	{
+		//if (LockedResources.Contains(ResourceType)) continue; TODO
 		if (!AvailableResources.Contains(ResourceType)) continue;
 		const auto NumReservableResources = FMath::Min(AvailableResources[ResourceType], Amount);
 		const auto ResourceWeight = FResourceUtility::GetWeight(ResourceType);
@@ -157,14 +158,15 @@ TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(
 
 	const auto RetrievalTicket = NewObject<UResourceRetrievalTicket>();
 	RetrievalTicket->Init(nullptr, this); //TODO GetTile
-	ReservedResources.Add(RetrievalTicket, ResourcePackage);
+	const auto ReservationEntry = FReservationEntry(ResourcePackage, ResourcesRequested);
+	Reservations.Add(RetrievalTicket, ReservationEntry);
 
 	return {RetrievalTicket, SuppliedWeight};
 }
 
 void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTicket)
 {
-	const auto ResourcesToRetrieve = ReservedResources.FindAndRemoveChecked(RetrievalTicket);
+	const auto ResourcesToRetrieve = Reservations.FindAndRemoveChecked(RetrievalTicket).ReservedResources;
 	for (auto [ResourceType, AmountToBeRetrieved] : *ResourcesToRetrieve)
 	{
 		StoredResources[ResourceType] -= AmountToBeRetrieved;
@@ -181,9 +183,14 @@ void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTic
 
 void UStationaryResourceStorage::ReleaseResources(const UResourceRetrievalTicket* ResourceRetrievalTicket)
 {
-	for (const auto [ResourceType, AmountToBeReleased] : *ReservedResources.FindAndRemoveChecked(ResourceRetrievalTicket))
+	const auto [ReservedResources, CorrespondingCostPackage] = Reservations.FindAndRemoveChecked(ResourceRetrievalTicket);
+	for (const auto [ResourceType, Amount] : *ReservedResources)
 	{
-		AvailableResources[ResourceType] += AmountToBeReleased;
+		AvailableResources[ResourceType] += Amount;
+	}
+	if (CorrespondingCostPackage.IsValid())
+	{
+		CorrespondingCostPackage->Add(ReservedResources);
 	}
 }
 

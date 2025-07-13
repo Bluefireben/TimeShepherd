@@ -17,18 +17,18 @@ class GAMECORE_API UConstructionTask : public UTaskBase
 {
 	GENERATED_BODY()
 public:
-	//FTaskUtils GetNextTaskDetails();
-	virtual FTaskQueryResult GetNextTask() override;
+	//FTaskUtils GetNextTaskDetails(); TODO for advanced decision making
+	virtual FTaskStatus NextStep() override;
 	virtual void CancelTask() override;
 	void Init(const AConstructionSite* InConstructionSite, UResourcePackage* InCost, const uint8 InMaxNumWorkersOnSite, UCity* InCity);
 
 private:
 	UPROPERTY()
+	UResourceGatheringTask* ResourceGatheringTask;
+	UPROPERTY()
+	bool ResourceGatheringComplete;
+	UPROPERTY()
 	TArray<UTaskBase*> ActiveSubtasks;
-	UPROPERTY()
-	UResourcePackage* PendingResources;
-	UPROPERTY()
-	UResourcePackage* ResourcesInTransit; //TODO Convert to some sort of map, RetrievalTicket to estimated time or sth
 	UPROPERTY()
 	const AConstructionSite* ConstructionSite;
 	UPROPERTY()

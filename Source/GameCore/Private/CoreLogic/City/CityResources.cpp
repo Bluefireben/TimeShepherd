@@ -53,19 +53,19 @@ bool FCityResources::CanAfford(const UResourcePackage& Cost) const
 }
 
 TArray<UResourceRetrievalTicket*> FCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile,
-                                                                          const uint16 MaxWeight, const uint16 MinWeight)
+                                                                          const uint16 RoadLevel, const TArray<const UResourcePackage*>& LockedResources)
 {
-	auto CurWeight = 0;
+	uint8 CurWeight = 0;
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;
 	for (const auto Storage : Sources)
 	{
-		const auto [RetrievalTicket, SuppliedWeight] = Storage->TrySupply(DesiredResources, MaxWeight, CurWeight);
+		const auto [RetrievalTicket, SuppliedWeight] = Storage->TrySupply(DesiredResources, MaxWeightTable[RoadLevel], CurWeight, LockedResources);
 		RetrievalTickets.Add(RetrievalTicket);
 		if (DesiredResources->IsEmpty()) return RetrievalTickets;
 
 		CurWeight += SuppliedWeight;
 	}
-	if (CurWeight < MinWeight) return {}; //Not enough for a run to be worth
+	if (CurWeight < MinWeightTable[RoadLevel]) return {}; //Not enough for a run to be worth
 	return RetrievalTickets;
 }
 

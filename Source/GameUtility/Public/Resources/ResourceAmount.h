@@ -41,4 +41,5 @@ public:
 	void Remove(const UResourcePackage* ResourcePackage);
 	void Remove(const TTuple<EResourceType, uint32>& Amount);
 	void Remove(const EResourceType ResourceType, const uint32 ResourceAmount);
+	TArray<EResourceType> GetResourceTypes() const; //TODO Deprecated?
 };

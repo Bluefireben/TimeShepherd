@@ -17,6 +17,20 @@ public: //TODO Rework this
 	//TODO Check whether true virtual function is fine
 };
 
+USTRUCT()
+struct FReservationEntry
+{
+	GENERATED_BODY()
+
+	FReservationEntry() = default;
+	explicit FReservationEntry(UResourcePackage* ReservedResources, UResourcePackage* CorrespondingCostPackage)
+		: ReservedResources(ReservedResources), CorrespondingCostPackage(CorrespondingCostPackage){}
+	
+	UPROPERTY()
+	UResourcePackage* ReservedResources;
+	TWeakObjectPtr<UResourcePackage> CorrespondingCostPackage; // Used to return resources to cost package if reservation is canceled
+};
+
 UCLASS(BlueprintType)
 class GAMECORE_API UResourceStorage : public UResourceAmount
 {
@@ -72,7 +86,7 @@ public:
 	 */
 	//UResourceRetrievalTicket* ReserveResources(UResourcePackage* Resources); TODO Deprecated
 
-	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight = 0);
+	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight, const TArray<const UResourcePackage*>& LockedResources);
 
 	//Use a pointer, because access is going to be via a RetrievalTicket call using [this] as param
 	void Retrieve(UResourceRetrievalTicket* RetrievalTicket);
@@ -90,5 +104,6 @@ private:
 	UPROPERTY()
 	TMap<EResourceType, uint32> AvailableResources;
 	UPROPERTY()
-	TMap<UResourceRetrievalTicket*, UResourcePackage*> ReservedResources;
+	TMap<UResourceRetrievalTicket*, FReservationEntry> Reservations;
+
 };

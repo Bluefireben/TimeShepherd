@@ -21,11 +21,8 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	ConstructionTicksRemaining = BuildingData->WorkTicksRequired;
 
 	UResourcePackage* Cost; //TODO
-	auto ConstructionTask = UTaskBase::MakeTask<UConstructionTask>(this, this, Cost, 4, City);
-
-
-	//City->AddTask()
-	//TODO Register Construction Task
+	ConstructionTask = UTaskBase::MakeTask<UConstructionTask>(this, this, Cost, 4, City);
+	City->AddTask(ConstructionTask);
 }
 
 UUIData* AConstructionSite::GetInfo() const
@@ -37,6 +34,7 @@ UUIData* AConstructionSite::GetInfo() const
 
 void AConstructionSite::Destroy()
 {
+	City->CancelTask(ConstructionTask);
 	AActor::Destroy();
 }
 
@@ -52,7 +50,7 @@ void AConstructionSite::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 ATileGridInterface* AConstructionSite::GetTaskTile() const
 {
-	return nullptr;
+	return BuildingTiles[0]; //TODO Entry
 }
 
 void AConstructionSite::PlaceBuilding()

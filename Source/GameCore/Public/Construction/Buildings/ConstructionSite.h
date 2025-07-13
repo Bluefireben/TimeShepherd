@@ -5,6 +5,7 @@
 #include "Interfaces/ObjectSelection.h"
 #include "ConstructionSite.generated.h"
 
+class UConstructionTask;
 class UCity;
 class ABuildingTile;
 
@@ -22,7 +23,7 @@ public:
 	virtual void Destroyed() override; //Soundeffect and immediate reaction
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; //Cleanup
 
-	//ITaskTarget
+	//ITaskBuilding
 	virtual ATileGridInterface* GetTaskTile() const override;
 
 
@@ -36,6 +37,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UBuildingData> BuildingData;
+
+	UPROPERTY()
+	TObjectPtr<UConstructionTask> ConstructionTask;
 
 	UPROPERTY()
 	UStaticMesh* BuildingMesh;

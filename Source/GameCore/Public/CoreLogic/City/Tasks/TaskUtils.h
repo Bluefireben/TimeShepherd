@@ -1,39 +1,55 @@
 ﻿#pragma once
+#include "Resources/ResourceTypes.h"
 
 enum class ETaskResultType
 {
 	TaskDone,
 	TaskWaiting,
+	TaskUnaffordable,
+	ResourceGatheringComplete,
 	FollowupTask
 };
 
-struct FTaskQueryResult
+struct FTaskStatus
 {
-	using FResultType = TVariant<class UTaskBase*, float>;
+	using FResultType = TVariant<class USimpleTask*, float, const class UResourcePackage*>;
 	FResultType Value;
 	ETaskResultType ResultType;
 	
-	explicit FTaskQueryResult() : Value(FResultType()), ResultType(ETaskResultType::TaskDone)
+	explicit FTaskStatus() : Value(FResultType()), ResultType(ETaskResultType::TaskDone)
 	{}
 
-	static FTaskQueryResult MakeFollowUp(UTaskBase* Task)
+	static FTaskStatus MakeFollowUp(USimpleTask* Task)
 	{
-		FTaskQueryResult Result;
-		Result.Value.Set<UTaskBase*>(Task);
-		Result.ResultType = ETaskResultType::FollowupTask;
-		return Result;
+		return MakeStatus(Task, ETaskResultType::FollowupTask);
 	}
 
-	static FTaskQueryResult MakeWait(const float Seconds)
+	static FTaskStatus MakeWait(const float Seconds)
 	{
-		FTaskQueryResult Result;
-		Result.Value.Set<float>(Seconds);
-		Result.ResultType = ETaskResultType::TaskWaiting;
-		return Result;
+		return MakeStatus(Seconds, ETaskResultType::TaskWaiting);
 	}
 
-	static FTaskQueryResult MakeFinished()
+	static FTaskStatus MakeFinished()
 	{
-		return FTaskQueryResult();
+		return FTaskStatus();
+	}
+
+	static FTaskStatus MakeUnaffordable(const UResourcePackage* CostPackage)
+	{
+		return MakeStatus(CostPackage, ETaskResultType::TaskUnaffordable);
+	}
+
+	static FTaskStatus MakeResourceGatheringComplete(const UResourcePackage* CostPackage)
+	{
+		return MakeStatus(CostPackage, ETaskResultType::ResourceGatheringComplete);
+	}
+	
+	template<typename ValueType>
+	static FTaskStatus MakeStatus(const ValueType Value, const ETaskResultType ResultType)
+	{
+		FTaskStatus Result;
+		Result.Value.Set<ValueType>(Value);
+		Result.ResultType = ResultType;
+		return Result;
 	}
 };

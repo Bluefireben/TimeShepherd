@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
-#include "Tasks/ResourceRetrievalTask.h"
+#include "Tasks/ResourceGatheringTask.h"
 
 class ATileGridInterface;
 
@@ -20,7 +20,8 @@ public:
 	void RemoveSource(UStationaryResourceStorage* Source);
 	bool CanAfford(const UResourcePackage& Cost) const;
 
-	TArray<UResourceRetrievalTicket*> TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile, const uint16 MaxWeight, const uint16 MinWeight);
+	TArray<UResourceRetrievalTicket*> TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile, const uint16 RoadLevel, const TArray<const UResourcePackage*>
+	                                                          & LockedResources); //TODO Add ReturnOnCancel param?
 
 	TArray<UResourceRetrievalTicket*> RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount);
 	/**
@@ -31,4 +32,20 @@ public:
 private:
 	TArray<UStationaryResourceStorage*> Sources;
 	UResourcePackage* TotalResources;
+
+	TArray<uint32> MaxWeightTable = {
+		10,
+		20,
+		30,
+		40,
+		50
+	};
+
+	TArray<uint32> MinWeightTable = {
+		1,
+		2,
+		3,
+		4,
+		5
+	};
 };

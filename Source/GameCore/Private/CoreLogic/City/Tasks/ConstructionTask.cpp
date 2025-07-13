@@ -5,32 +5,23 @@
 #include "CoreLogic/City/Tasks/TaskBuildingTask.h"
 
 
-FTaskQueryResult UConstructionTask::GetNextTask()
+FTaskStatus UConstructionTask::NextStep()
 {
 	//Phase 1: Acquire resources
-	if (!PendingResources->IsEmpty())
+	if (!ResourceGatheringComplete)
 	{
-		const auto ConstructionLocation = ConstructionSite->GetTaskTile();
-		const auto BatchTickets = City->RequestResources(ConstructionLocation, PendingResources);
-		const auto RetrievalTask = NewObject<UResourceRetrievalTask>();
-		RetrievalTask->Init(ConstructionLocation, BatchTickets);
-		RetrievalTask->OnCancel.BindLambda([this]{}); //TODO ReInsert resources how?
-		return FTaskQueryResult::MakeFollowUp(RetrievalTask);
-	}
-	if (!ResourcesInTransit->IsEmpty()) //Wait for resources
-	{
-		return FTaskQueryResult::MakeWait(10); //TODO Wait duration
+		return ResourceGatheringTask->NextStep();
 	}
 	//Phase 2: Construct building
 	if (CurWorkersOnSite < MaxNumWorkersOnSite) {
 		CurWorkersOnSite++;
 		const auto ConstructionTask = NewObject<UTaskBuildingTask>();
 		ConstructionTask->Init(ConstructionSite);
-		ConstructionTask->OnCancel.BindLambda([this]{CurWorkersOnSite--;});
-		return FTaskQueryResult::MakeFollowUp(ConstructionTask);
+		//ConstructionTask->OnCancel.BindLambda([this]{CurWorkersOnSite--;}); TODO BuildingTask?
+		return FTaskStatus::MakeFollowUp(ConstructionTask);
 	}
 	
-	return FTaskQueryResult::MakeWait(10); //Cancels when done anyway?, TODO Design
+	return FTaskStatus::MakeWait(10); //Cancels when done anyway?, TODO Design
 }
 
 void UConstructionTask::CancelTask()
@@ -43,11 +34,11 @@ void UConstructionTask::CancelTask()
 
 void UConstructionTask::Init(const AConstructionSite* InConstructionSite, UResourcePackage* InCost, const uint8 InMaxNumWorkersOnSite, UCity* InCity)
 {
-	PendingResources = InCost;
-	ResourcesInTransit = NewObject<UResourcePackage>(this);
 	ConstructionSite = InConstructionSite;
 	MaxNumWorkersOnSite = InMaxNumWorkersOnSite;
 	City = InCity;
 	
-	//Fill Tasks
+	ResourceGatheringTask = NewObject<UResourceGatheringTask>();
+	ResourceGatheringTask->Init(ConstructionSite->GetTaskTile(), InCost, City);
+	ResourceGatheringTask->OnTaskDone.BindLambda([this]{ResourceGatheringComplete = true;});
 }

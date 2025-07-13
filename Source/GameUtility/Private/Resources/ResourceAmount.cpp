@@ -74,3 +74,14 @@ void UResourcePackage::Remove(const EResourceType ResourceType, const uint32 Res
 {
 	Remove({ResourceType, ResourceAmount});
 }
+
+TArray<EResourceType> UResourcePackage::GetResourceTypes() const
+{
+	TArray<EResourceType> ResourceTypes;
+	for (const auto [ResourceType, Amount] : StoredResources)
+	{
+		if (Amount == 0) continue;
+		ResourceTypes.Add(ResourceType);
+	}
+	return ResourceTypes;
+}

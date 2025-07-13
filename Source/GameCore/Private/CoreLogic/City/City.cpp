@@ -2,7 +2,6 @@
 #include "Construction/ConstructionManager.h"
 #include "TileGridInterface.h"
 #include "Construction/TileSystem/BuildingTile.h"
-#include "CoreLogic/City/Tasks/ResourceTransportTask.h"
 #include "CoreLogic/Villagers/Villager.h"
 
 
@@ -42,26 +41,29 @@ TTuple<UTaskBase*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridIn
 {
 	UTaskBase* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
 
-	UTaskBase* ActualTask = nullptr;
-
-	if (const auto ResourceTransportTask = Cast<UResourceTransportTask>(SelectedTask))
+	const auto TaskStatus = SelectedTask->NextStep();
+	switch (TaskStatus.ResultType)
 	{
-		const auto RoadLevel = GetRoadLevel(); //TODO ROadLevel as member property
-		const auto RetrievalTask = NewObject<UTaskBase>();
-		//TODO Init and set followuptask
+	case ETaskResultType::TaskDone:
+		break;
+	case ETaskResultType::TaskWaiting:
+		break;
+	case ETaskResultType::TaskUnaffordable:
+		LockedResources.Add(TaskStatus.Value.Get<const UResourcePackage*>());
+		break;
+	case ETaskResultType::ResourceGatheringComplete:
+		LockedResources.Remove(TaskStatus.Value.Get<const UResourcePackage*>());
+	case ETaskResultType::FollowupTask:
+		break;
 	}
-	return {ActualTask, TArray<ATileGridInterface*>()};
+	
+	return {SelectedTask, TArray<ATileGridInterface*>()};
 }
 
 void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
 {
 	//TODO Increase performance as required
 
-}
-
-uint8 UCity::GetRoadLevel()
-{
-	return 0; //TODO Implement
 }
 
 void UCity::UpdateFaith(const AVillager* Villager, const uint32 NewAmount)
@@ -79,9 +81,9 @@ void UCity::IncreaseFrustration(const uint16 Amount)
 }
 
 TArray<UResourceRetrievalTicket*> UCity::RequestResources(const ATileGridInterface* SourcePosition,
-	UResourcePackage* RequiredAmount)
+                                                          UResourcePackage* RequiredAmount, const bool RespectResourceLock)
 {
-	return CityResources.TryReserveResourceChunk(RequiredAmount, SourcePosition, MaxWeightTable[1], MinWeightTable[1]); //TODO RoadLevel
+	return CityResources.TryReserveResourceChunk(RequiredAmount, SourcePosition, RoadLevel, RespectResourceLock ? LockedResources : TArray<const UResourcePackage*>());
 }
 
 void UCity::AddTask(UTaskBase* Task)
@@ -89,9 +91,10 @@ void UCity::AddTask(UTaskBase* Task)
 	PendingTasks.Add(Task);
 }
 
-void UCity::RemoveTask(UTaskBase* Task)
+void UCity::CancelTask(UTaskBase* Task)
 {
 	PendingTasks.Remove(Task);
+	Task->CancelTask();
 }
 
 uint16 UCity::GetPriorityValueOfTravelDistance(const float Distance)

@@ -18,7 +18,7 @@ class GAMECORE_API UTaskBase : public UObject
 	GENERATED_BODY()
 
 public:
-	virtual FTaskQueryResult GetNextTask() PURE_VIRTUAL(UTaskBase::GetNextTask(), return FTaskQueryResult();); //TODO const?
+	virtual FTaskStatus NextStep() PURE_VIRTUAL(UTaskBase::GetNextTask(), return FTaskStatus();); //TODO const?
 	virtual void CancelTask();
 	virtual void TaskDone(); //TODO
 	
@@ -31,4 +31,5 @@ public:
 	}
 	
 	FSimpleDelegate OnCancel;
+	FSimpleDelegate OnTaskDone;
 };
