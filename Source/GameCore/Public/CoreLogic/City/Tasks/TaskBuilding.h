@@ -23,6 +23,6 @@ class GAMECORE_API ITaskBuilding
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	
-	virtual void WorkOnTask(class AVillager* Villager, class UTaskBase* Task) PURE_VIRTUAL(ITaskBuilding::WorkOnTask());
+	virtual void WorkOnTask(class AVillager* Villager, class UTaskWrapper* Task) PURE_VIRTUAL(ITaskBuilding::WorkOnTask());
 	virtual const class ATileGridInterface* GetTaskTile() const PURE_VIRTUAL(ITaskBuilding::GetTaskTile(), return nullptr;);
 };

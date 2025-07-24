@@ -1,10 +1,14 @@
 #include "CoreLogic/Villagers/Villager.h"
 
+#include "CoreLogic/Villagers/VillagerController.h"
 #include "GameFramework/FloatingPawnMovement.h"
 
 AVillager::AVillager()
 {
 	CreateDefaultSubobject<USelectionComponent>("SelectionComponent");
+	MovementComponent = CreateDefaultSubobject<UFloatingPawnMovement>("FloatingPawnMovement");
+	AIControllerClass = AVillagerController::StaticClass();
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
 }
 
 UUIData* AVillager::GetInfo()
@@ -44,8 +48,52 @@ void AVillager::VerifyPath(ATileGridInterface* RemovedTile)
 	//CurrentPath = TaskTuple.Value;
 }
 
+void AVillager::SetTask(USimpleTask* Task)
+{
+	if (const auto OrderTargetsTask = Cast<UOrderTargetsTask>(Task))
+	{
+		auto Targets = OrderTargetsTask->TargetTiles;
+		OrderTargets(Targets);
+		Cast<UMultiTargetTask>(CurrentTask)->ReorderTargets(Targets);
+		PerformTaskStep();
+	}
+	else if (const auto WalkingTask = Cast<UWalkingTask>(Task))
+	{
+		const auto Target = WalkingTask->TargetTile;
+		const auto Path = CurrentTile->ResolvePath(Target);
+		AIController->SetPath(Path);
+	}
+	else if (const auto ResourcePickupTask = Cast<UResourcePickupTask>(Task))
+	{
+		const auto Storage = ResourcePickupTask->Storage;
+		const auto RetrievalTicket = ResourcePickupTask->RetrievalTicket;
+		TransportedResources->Add(Storage->Retrieve(RetrievalTicket));
+		//TODO Wait ~1 sec?
+		PerformTaskStep();
+	} else if (const auto ResourceDropOffTask = Cast<UResourceDropOffTask>(Task))
+	{
+		const auto Storage = ResourceDropOffTask->Storage;
+		Storage->Transfer(TransportedResources);
+		PerformTaskStep();
+	}
+}
+
+void AVillager::PerformTaskStep()
+{
+	const auto NextStep = CurrentTask->GetNextStep(); //TODO Check if done etc.
+	SetTask(NextStep);
+}
+
+void AVillager::OrderTargets(TArray<const ATileGridInterface*>& Targets)
+{
+		//TODO Order Targets
+}
+
 void AVillager::PerformTask()
 {
+	auto Task = City->GetTask(CurrentTile);
+
+	AIController->SetPath(CurrentTile->ResolvePath(nullptr)); //TODO TargetBuilding
 }
 
 void AVillager::Tick(const float DeltaSeconds)
@@ -54,12 +102,7 @@ void AVillager::Tick(const float DeltaSeconds)
 	{
 		//TODO Add rest
 	}
-
-	if (auto PawnComp = GetComponentByClass(UPawnMovementComponent::StaticClass()))
-	{
-		Cast<UPawnMovementComponent>(PawnComp)->AddInputVector(FVector(1, 0, 0));
-	}
-}
+} 
 
 
 UVillagerInfo::UVillagerInfo()

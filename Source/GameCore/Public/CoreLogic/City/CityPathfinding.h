@@ -1,10 +1,14 @@
 #pragma once
 
+#include "CityPathfinding.generated.h"
+
 class ATileGridInterface;
 class AWorkBuilding;
 
-class FPathfinding
+UCLASS()
+class UCityPathfinding : public UObject
 {
+	GENERATED_BODY()
 public:
 	/**
  * @brief Calculates a path between two tiles using A*. If no path is found an empty array is returned
@@ -22,4 +26,5 @@ public:
 private:
 	//Resets the G and H Values of all Tiles reachable from the StartTile
 	static void FlushGrid(ATileGridInterface* StartTile);
+	
 };

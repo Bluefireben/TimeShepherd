@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
-#include "Tasks/ResourceGatheringTask.h"
+#include "Tasks/ResourceGatheringTaskWrapper.h"
 
 class ATileGridInterface;
 

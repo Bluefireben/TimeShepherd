@@ -164,7 +164,7 @@ TTuple<UResourceRetrievalTicket*, uint32> UStationaryResourceStorage::TrySupply(
 	return {RetrievalTicket, SuppliedWeight};
 }
 
-void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTicket)
+UResourcePackage* UStationaryResourceStorage::Retrieve(const UResourceRetrievalTicket* RetrievalTicket)
 {
 	const auto ResourcesToRetrieve = Reservations.FindAndRemoveChecked(RetrievalTicket).ReservedResources;
 	for (auto [ResourceType, AmountToBeRetrieved] : *ResourcesToRetrieve)
@@ -178,7 +178,7 @@ void UStationaryResourceStorage::Retrieve(UResourceRetrievalTicket* RetrievalTic
 			} //TODO Remove Observer if null to avoid stacking the array, find a way to avoid invalidating the iteration
 		}
 	}
-	RetrievalTicket->Fill(ResourcesToRetrieve);
+	return ResourcesToRetrieve;
 }
 
 void UStationaryResourceStorage::ReleaseResources(const UResourceRetrievalTicket* ResourceRetrievalTicket)

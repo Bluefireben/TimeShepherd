@@ -23,7 +23,7 @@ public:
 	virtual void AddNeighborPreview(ERelativePosition RelativePosition) override;
 	virtual void RemoveNeighborPreview() const override;
 	//Recursively returns the remaining (total as for the starting RoadTile) path to target building
-	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
+	virtual TArray<const ATileGridInterface*> ResolvePath(const ATileGridInterface* TargetTile) const override;
 
 	void Init(const TMap<ERoadType, UStaticMesh*>& InBaseMeshes, const TMap<ERoadType, UStaticMesh*>& InPreviewMeshes);
 
@@ -49,7 +49,7 @@ private:
 	bool Active;
 
 	//TODO
-	TMap<IPathfindingNode*, TTuple<ATileGridInterface*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
+	TMap<ATileGridInterface*, TTuple<ATileGridInterface*, uint32>> RoutingTable; //Maps target to <NextTile, Distance>
 
 
 	virtual void HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePosition RelativePosition) override;

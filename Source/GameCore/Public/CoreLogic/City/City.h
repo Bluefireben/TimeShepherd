@@ -35,8 +35,8 @@ public:
 
 	//Tasks
 
-	void AddTask(UTaskBase* Task);
-	void CancelTask(UTaskBase* Task);
+	void AddTask(UTaskWrapper* Task);
+	void CancelTask(UTaskWrapper* Task);
 
 
 	//Modify City Properties
@@ -59,7 +59,10 @@ public:
 	 * @brief Calculates the task with the highest priority
 	 * @return A Tuple consisting of the task and the path leading to it from the given tile
 	 */
-	TTuple<UTaskBase*, TArray<ATileGridInterface*>> GetTask(const ATileGridInterface* VillagerPosition);
+	UTaskWrapper* GetTask(const ATileGridInterface* VillagerPosition);
+	void SetTaskState(const UTaskWrapper* TaskWrapper, const ENextTaskStep TaskStatus);
+
+	TArray<ATileGridInterface*> CalculatePath(const ATileGridInterface* PositionA, const ATileGridInterface* PositionB) const;
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
 
@@ -72,7 +75,7 @@ private:
 	TArray<ABuildingBase*> CityBuildings;
 	//Tasks
 	UPROPERTY()
-	TArray<UTaskBase*> PendingTasks;
+	TArray<UTaskWrapper*> PendingTasks;
 	UPROPERTY()
 	TArray<const UResourcePackage*> LockedResources;
 
@@ -113,7 +116,7 @@ private:
 	 * @brief Calculates a "RoutingTable" for the given tasks
 	 * @return A Map containing a matching of Tasks to their respective paths and pathlengths
 	 */
-	static TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>> BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskBase*> AvailableTasks, const uint16 Weight);
+	static TMap<UTaskWrapper*, TTuple<TArray<ATileGridInterface*>, uint32>> BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskWrapper*> AvailableTasks, const uint16 Weight);
 
 
 	/**
@@ -125,7 +128,7 @@ private:
 	 * @brief Calculates a multiplier used to avoid Villagers pathing to tasks that would be done by the time they arrive
 	 * @return The "Too late multiplier": 0 if the task will probably be done by the time of arrival, 0.1 if the task is almost done, 1 otherwise
 	 */
-	static float GetTooLateMultiplier(const uint16 Distance, const UTaskBase* TaskToBeDone);
+	static float GetTooLateMultiplier(const uint16 Distance, const UTaskWrapper* TaskToBeDone);
 
-	UTaskBase* CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition);
+	UTaskWrapper* CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition);
 };

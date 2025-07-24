@@ -1,8 +1,22 @@
 ﻿#include "CoreLogic/City/Tasks/SimpleTasks.h"
 
-void UResourceGatheringSimpleTask::Init(const ATileGridInterface* InTargetTile,
-	const TArray<UResourceRetrievalTicket*>& InRetrievalTickets)
+void UResourcePickupTask::Init(UStationaryResourceStorage* InStorage, UResourceRetrievalTicket* InRetrievalTicket)
+{
+	Storage = InStorage;
+	RetrievalTicket = InRetrievalTicket;
+}
+
+void UResourceDropOffTask::Init(UStationaryResourceStorage* InStorage)
+{
+	Storage = InStorage;
+}
+
+void UWalkingTask::Init(const ATileGridInterface* InTargetTile)
 {
 	TargetTile = InTargetTile;
-	RetrievalTickets = InRetrievalTickets;
+}
+
+void UOrderTargetsTask::Init(const TArray<const ATileGridInterface*>& InTargetTiles)
+{
+	TargetTiles = InTargetTiles;
 }

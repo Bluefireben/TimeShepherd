@@ -1,7 +1,7 @@
-#include "CoreLogic/City/Pathfinding.h"
+#include "CoreLogic/City/CityPathfinding.h"
 #include "TileGridInterface.h"
 
-TArray<ATileGridInterface*> FPathfinding::GetPath(ATileGridInterface* Start, const ATileGridInterface* Target)
+TArray<ATileGridInterface*> UCityPathfinding::GetPath(ATileGridInterface* Start, const ATileGridInterface* Target)
 {
 /*
 	FlushGrid(Start);
@@ -50,7 +50,7 @@ TArray<ATileGridInterface*> FPathfinding::GetPath(ATileGridInterface* Start, con
 	return TArray<ATileGridInterface*>();
 }
 
-void FPathfinding::FlushGrid(ATileGridInterface* StartTile)
+void UCityPathfinding::FlushGrid(ATileGridInterface* StartTile)
 {
 	TArray<ATileGridInterface*> FlushedTiles;
 	//StartTile->Flush(FlushedTiles);

@@ -24,7 +24,7 @@ public:
 
 	FORCEINLINE virtual ETileType GetTileType() const override { return ETileType::Entry; }
 
-	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
+	virtual TArray<const ATileGridInterface*> ResolvePath(const ATileGridInterface* TargetTile) const override;
 
 	//FORCEINLINE bool Enter(AVillager* Villager) const {return Building->Enter(Villager);};
 private:

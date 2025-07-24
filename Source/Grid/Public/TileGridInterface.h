@@ -39,7 +39,7 @@ public:
 	virtual void RemoveNeighborPreview() const PURE_VIRTUAL(ATile::RemoveNeighborPreview())
 
 	//Pathfinding
-	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const PURE_VIRTUAL(ATile::ResolvePath(), return {};)
+	virtual TArray<const ATileGridInterface*> ResolvePath(const ATileGridInterface* TargetTile) const PURE_VIRTUAL(ATile::ResolvePath(), return {};)
 protected:
 	virtual void HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativePosition ConnectionPosition) PURE_VIRTUAL(ATile::HandleConnectionLogic())
 

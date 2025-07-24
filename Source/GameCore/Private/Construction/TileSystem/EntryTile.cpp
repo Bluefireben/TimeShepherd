@@ -27,7 +27,7 @@ void AEntryTile::HandleConnectionLogic(ATileGridInterface* OtherTile, ERelativeP
 	//TODO
 }
 
-TArray<const ATileGridInterface*> AEntryTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
+TArray<const ATileGridInterface*> AEntryTile::ResolvePath(const ATileGridInterface* TargetTile) const
 {
-	return AdjacentTiles[EntryPosition]->ResolvePath(TargetBuilding);
+	return AdjacentTiles[EntryPosition]->ResolvePath(TargetTile);
 }

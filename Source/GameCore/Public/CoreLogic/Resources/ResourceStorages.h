@@ -88,8 +88,7 @@ public:
 
 	TTuple<UResourceRetrievalTicket*, uint32> TrySupply(UResourcePackage* ResourcesRequested, uint32 TransportableWeight, uint32 CurWeight, const TArray<const UResourcePackage*>& LockedResources);
 
-	//Use a pointer, because access is going to be via a RetrievalTicket call using [this] as param
-	void Retrieve(UResourceRetrievalTicket* RetrievalTicket);
+	UResourcePackage* Retrieve(const UResourceRetrievalTicket* RetrievalTicket);
 	void ReleaseResources(const UResourceRetrievalTicket* ResourceRetrievalTicket);
 
 	virtual bool CanAfford(const TTuple<EResourceType, uint32>& ResourceTuple) override;

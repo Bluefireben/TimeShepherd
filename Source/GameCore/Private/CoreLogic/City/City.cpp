@@ -37,11 +37,11 @@ void UCity::DestroyBuilding(const ABuildingBase* Building)
 	const_cast<ABuildingBase*>(Building)->Destroy(); //TODO Implement
 }
 
-TTuple<UTaskBase*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridInterface* VillagerPosition)
+UTaskWrapper* UCity::GetTask(const ATileGridInterface* VillagerPosition)
 {
-	UTaskBase* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
+	UTaskWrapper* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
 
-	const auto TaskStatus = SelectedTask->NextStep();
+	const auto TaskStatus = SelectedTask->GetTask();
 	switch (TaskStatus.ResultType)
 	{
 	case ETaskResultType::TaskDone:
@@ -51,13 +51,19 @@ TTuple<UTaskBase*, TArray<ATileGridInterface*>> UCity::GetTask(const ATileGridIn
 	case ETaskResultType::TaskUnaffordable:
 		LockedResources.Add(TaskStatus.Value.Get<const UResourcePackage*>());
 		break;
-	case ETaskResultType::ResourceGatheringComplete:
-		LockedResources.Remove(TaskStatus.Value.Get<const UResourcePackage*>());
 	case ETaskResultType::FollowupTask:
-		break;
+		
+		return TaskStatus.Value.Get<UTaskWrapper*>();
 	}
-	
-	return {SelectedTask, TArray<ATileGridInterface*>()};
+
+	LockedResources.Empty();
+	return SelectedTask;
+}
+
+TArray<ATileGridInterface*> UCity::CalculatePath(const ATileGridInterface* PositionA,
+	const ATileGridInterface* PositionB) const
+{
+	return {};
 }
 
 void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
@@ -86,12 +92,12 @@ TArray<UResourceRetrievalTicket*> UCity::RequestResources(const ATileGridInterfa
 	return CityResources.TryReserveResourceChunk(RequiredAmount, SourcePosition, RoadLevel, RespectResourceLock ? LockedResources : TArray<const UResourcePackage*>());
 }
 
-void UCity::AddTask(UTaskBase* Task)
+void UCity::AddTask(UTaskWrapper* Task)
 {
 	PendingTasks.Add(Task);
 }
 
-void UCity::CancelTask(UTaskBase* Task)
+void UCity::CancelTask(UTaskWrapper* Task)
 {
 	PendingTasks.Remove(Task);
 	Task->CancelTask();
@@ -102,14 +108,14 @@ uint16 UCity::GetPriorityValueOfTravelDistance(const float Distance)
 	return log(Distance); //TODO find good function
 }
 
-float UCity::GetTooLateMultiplier(const uint16 Distance, const UTaskBase* TaskToBeDone) //TODO Convert all values to constants => easier tweaking
+float UCity::GetTooLateMultiplier(const uint16 Distance, const UTaskWrapper* TaskToBeDone) //TODO Convert all values to constants => easier tweaking
 {
 	const auto EstimatedRemainingTime = 0; //TODO Fix
 	//TODO Add constant for seconds needed for travelling 1 unit
 	return Distance > EstimatedRemainingTime ? 0 : EstimatedRemainingTime - Distance <= 60 ? 0.1 : 1;
 }
 
-UTaskBase* UCity::CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition)
+UTaskWrapper* UCity::CalculateHighestPriorityTask(const ATileGridInterface* VillagerPosition)
 {
 
 	/* TODO Salvage old code
@@ -162,9 +168,9 @@ void UCity::UpdateTickBasedProperties()
 	AvgHappiness = HappinessSum / Inhabitants.Num();
 }
 
-TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>> UCity::BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskBase*> AvailableTasks, const uint16 Weight)
+TMap<UTaskWrapper*, TTuple<TArray<ATileGridInterface*>, uint32>> UCity::BreadthFirstSearch(ATileGridInterface* StartTile, TArray<UTaskWrapper*> AvailableTasks, const uint16 Weight)
 {
-	auto RoutingTable = TMap<UTaskBase*, TTuple<TArray<ATileGridInterface*>, uint32>>();
+	auto RoutingTable = TMap<UTaskWrapper*, TTuple<TArray<ATileGridInterface*>, uint32>>();
 	TArray<ATileGridInterface*> TargetTiles;
 	for (auto Task : AvailableTasks)
 	{

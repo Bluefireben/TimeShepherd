@@ -28,7 +28,7 @@ public:
 	virtual void RemoveNeighborPreview() const override {} //TODO
 	FORCEINLINE ABuilding* GetBuilding() const { return Building; }
 
-	virtual TArray<const ATileGridInterface*> ResolvePath(const IPathfindingNode* TargetBuilding) const override;
+	virtual TArray<const ATileGridInterface*> ResolvePath(const ATileGridInterface* TargetTile) const override;
 
 	virtual void SetActive(bool InActive) override;
 protected:

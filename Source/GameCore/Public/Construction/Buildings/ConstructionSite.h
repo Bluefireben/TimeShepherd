@@ -2,10 +2,11 @@
 
 #include "BuildingBase.h"
 #include "CoreLogic/City/Tasks/TaskBuilding.h"
+#include "CoreLogic/Resources/ResourceStorages.h"
 #include "Interfaces/ObjectSelection.h"
 #include "ConstructionSite.generated.h"
 
-class UConstructionTask;
+class UConstructionTaskWrapper;
 class UCity;
 class ABuildingTile;
 
@@ -26,6 +27,13 @@ public:
 	//ITaskBuilding
 	virtual ATileGridInterface* GetTaskTile() const override;
 
+	FORCEINLINE UStationaryResourceStorage* GetResourceStorage() const
+	{
+		return nullptr;
+	}
+
+	//TODO Proxy
+
 
 
 private:
@@ -39,7 +47,7 @@ private:
 	TObjectPtr<UBuildingData> BuildingData;
 
 	UPROPERTY()
-	TObjectPtr<UConstructionTask> ConstructionTask;
+	TObjectPtr<UConstructionTaskWrapper> ConstructionTask;
 
 	UPROPERTY()
 	UStaticMesh* BuildingMesh;

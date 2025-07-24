@@ -1,12 +1,14 @@
 #pragma once
+#include "VillagerController.h"
 #include "Interfaces/ObjectSelection.h"
 #include "CoreLogic/City/City.h"
 #include "CoreLogic/Villagers/VillagerBehaviour.h"
 #include "CoreLogic/Villagers/VillagerProperties.h"
+#include "GameFramework/FloatingPawnMovement.h"
 #include "Villager.generated.h"
 
 
-class UTaskBase;
+class UTaskWrapper;
 
 UCLASS(Blueprintable)
 class GAMECORE_API AVillager final : public APawn
@@ -55,13 +57,27 @@ private:
 	UPROPERTY()
 	uint16 Frustration;
 
+
+	UPROPERTY()
+	UFloatingPawnMovement* MovementComponent;
+	UPROPERTY()
+	AVillagerController* AIController;
+
 	bool IsSleeping;
 
 	void MoveTowards(FVector Target, float DeltaTime);
 	void VerifyPath(ATileGridInterface* RemovedTile);
+	void SetTask(USimpleTask* Task);
+	void PerformTaskStep();
+
+	void OrderTargets(TArray<const ATileGridInterface*>& Targets);
+
+	
 	void PerformTask();
 
 	virtual void Tick(const float DeltaSeconds) override;
+
+	friend class AVillagerController;
 };
 
 

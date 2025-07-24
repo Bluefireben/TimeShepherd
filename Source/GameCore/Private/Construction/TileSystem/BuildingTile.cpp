@@ -13,7 +13,7 @@ void ABuildingTile::Init(const UTileData* TileData, ABuilding* InBuilding)
 	Building = InBuilding;
 }
 
-TArray<const ATileGridInterface*> ABuildingTile::ResolvePath(const IPathfindingNode* TargetBuilding) const
+TArray<const ATileGridInterface*> ABuildingTile::ResolvePath(const ATileGridInterface* TargetTile) const
 {
 	LOG_DEBUG("Trying to resolve path with connection-less BuildingTile")
 	return {};
