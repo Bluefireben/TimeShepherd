@@ -1,6 +1,7 @@
 #pragma once
 #include "Building.h"
 #include "DistributionHandler.h"
+#include "CoreLogic/Resources/ResourceStorageComponent.h"
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "RecipeAssets/RecipeData.h"
 #include "Resources/ResourceTypes.h"
@@ -33,8 +34,7 @@ public:
 	void ReserveProduction(const TMap<AWorkBuilding*, TTuple<EResourceType, float>>& ReservedProduction);
 
 	//Throughput Handling
-	void RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight);
-	void RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight);
+	void RegisterInputTile(const AInputTile* InInputTile, const float MaximumWeight);
 
 	void SelectRecipe(const URecipeData* NewRecipe);
 	void DeselectRecipe(const URecipeData* RemovedRecipe);
@@ -42,14 +42,14 @@ public:
 
 private:
 	TMap<EResourceType, int32> ResourceThroughput;
-	UPROPERTY()
-	AInputTile* InputTile;
-	UPROPERTY()
-	UStationaryResourceStorage* InputStorage;
 	FOnThroughputChange OnThroughputChange;
+	
+	UPROPERTY()
+	UResourceStorageComponent* ResourceStorageComponent;
 
 	float CurrentEfficiency;
 	uint8 Priority;
+
 
 	//TODO Find better name for DistributionHandler
 	FDistributionHandler ResourceDistributionHandler; //Everything concerning resource distribution and acquisition

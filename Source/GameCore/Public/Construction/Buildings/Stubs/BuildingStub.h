@@ -30,8 +30,8 @@ public:
 	//Getters
 	TArray<UTileData*> GetTileDataArray() const {return TileDataArray;}
 
-private:
 	ERelativePosition FacingDirection;
+private:
 
 	void HideAllConnections();
 	void DisplayConnection(uint8 Index, const FVector& TileLocation, ERelativePosition RelativePosition);

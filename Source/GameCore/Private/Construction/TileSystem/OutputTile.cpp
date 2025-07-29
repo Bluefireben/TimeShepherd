@@ -8,7 +8,7 @@ AOutputTile::AOutputTile()
 	OutputPosition = TopRight;
 }
 
-void AOutputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
+void AOutputTile::Init(const UTileData* TileData, const ERelativePosition InFacingDirection)
 {
 }
 

@@ -8,9 +8,9 @@ ABuildingTile::ABuildingTile()
 {
 }
 
-void ABuildingTile::Init(const UTileData* TileData, ABuilding* InBuilding)
+void ABuildingTile::Init(const UTileData* TileData, const ERelativePosition InFacingDirection)
 {
-	Building = InBuilding;
+	FacingDirection = InFacingDirection;
 }
 
 TArray<const ATileGridInterface*> ABuildingTile::ResolvePath(const ATileGridInterface* TargetTile) const
@@ -22,5 +22,5 @@ TArray<const ATileGridInterface*> ABuildingTile::ResolvePath(const ATileGridInte
 void ABuildingTile::SetActive(const bool InActive)
 {
 	Super::SetActive(InActive);
-	Building->SetActive(InActive);
+	//TODO Set Building -> Delegate
 }

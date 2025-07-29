@@ -2,14 +2,19 @@
 #include "CoreLogic/Resources/ResourceStorages.h"
 #include "CoreLogic/Resources/ResourceRetrievalTicket.h"
 #include "Tasks/ResourceGatheringTaskWrapper.h"
+#include "CityResources.generated.h"
 
 class ATileGridInterface;
 
-class FCityResources final : FResourceStorageObserver
+UCLASS()
+class UCityResources final : public UObject, public FResourceStorageObserver
 {
+	GENERATED_BODY()
 public:
-	FCityResources();
+	UCityResources();
 
+	void Init(uint8* InRoadLevel);
+	
 	//FResourceStorageObserver Implementation
 	virtual void AddResources(const TTuple<EResourceType, uint32>& ResourceTuple) override;
 	virtual void AddResources(const UResourcePackage* ResourcePackage) override;
@@ -20,8 +25,7 @@ public:
 	void RemoveSource(UStationaryResourceStorage* Source);
 	bool CanAfford(const UResourcePackage& Cost) const;
 
-	TArray<UResourceRetrievalTicket*> TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile, const uint16 RoadLevel, const TArray<const UResourcePackage*>
-	                                                          & LockedResources); //TODO Add ReturnOnCancel param?
+	TArray<UResourceRetrievalTicket*> TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile); //TODO Add ReturnOnCancel param?
 
 	TArray<UResourceRetrievalTicket*> RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount);
 	/**
@@ -30,8 +34,12 @@ public:
 	bool PayResources(UResourcePackage* Cost); //TODO Rename properly and append other functions to cover all functionality
 
 private:
+	UPROPERTY()
 	TArray<UStationaryResourceStorage*> Sources;
+	UPROPERTY()
 	UResourcePackage* TotalResources;
+
+	uint8* RoadLevel;
 
 	TArray<uint32> MaxWeightTable = {
 		10,

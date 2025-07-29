@@ -4,8 +4,6 @@
 
 #include "CoreMinimal.h"
 #include "TileGridInterface.h"
-#include "BuildingAssets/TileSpecificInfo.h"
-#include "Construction/Buildings/Building.h"
 #include "BuildingTile.generated.h"
 
 class UTileData;
@@ -16,24 +14,16 @@ class ABuildingTile : public ATileGridInterface
 {
 	GENERATED_BODY()
 
-protected:
-	UPROPERTY()
-	ABuilding* Building; //TODO Constable?
-
 public:
 	ABuildingTile();
 
-	virtual void Init(const UTileData* TileData, ABuilding* InBuilding);
+	virtual void Init(const UTileData* TileData, ERelativePosition InFacingDirection);
 
 	virtual void RemoveNeighborPreview() const override {} //TODO
-	FORCEINLINE ABuilding* GetBuilding() const { return Building; }
 
 	virtual TArray<const ATileGridInterface*> ResolvePath(const ATileGridInterface* TargetTile) const override;
 
 	virtual void SetActive(bool InActive) override;
 protected:
-	//For property access in subclasses
-	ERelativePosition GetFacingDirection() const {return Building->FacingDirection;}
-
-private:
+	ERelativePosition FacingDirection;
 };

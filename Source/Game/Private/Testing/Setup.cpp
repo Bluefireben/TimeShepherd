@@ -10,8 +10,6 @@
 
 void USetup::BasicSetup()
 {
-
-
 	BuildingFactory = GetWorld()->GetSubsystem<UBuildingFactory>();
 	const auto AssetDatabase = GetWorld()->GetGameInstance()->GetSubsystem<UAssetDatabase>();
 
@@ -26,15 +24,20 @@ void USetup::BasicSetup()
 	auto BuildingBHexes = FConstructionUtility::ResolveGraphOnGrid(HexGridArea[Right * 4], BuildingData->Tiles);
 
 	auto ClockTowerHexes = GetClockTowerHexes(HexGridArea);
-	const auto ClockTowerTuple = BuildingFactory->PlaceClockTower(ClockTowerHexes, ClockTowerHexes[0]->GetActorLocation());
+	const auto ClockTowerTuple = BuildingFactory->PlaceClockTower(ClockTowerHexes,
+	                                                              ClockTowerHexes[0]->GetActorLocation());
 	City = ClockTowerTuple.Value;
 	checkf(City, TEXT("Invalid City"))
 	GetWorld()->GetSubsystem<UConstructionManager>()->SetCity(City); //TODO Cleaner
 
-	const auto GoldMineData = AssetDatabase->GetBuildingData(EBuildingType::GoldMine);
+	const auto ResourceStorageData = AssetDatabase->GetBuildingData(EBuildingType::ResourceStorage);
 
-	const auto BuildingA = PlaceBuilding(GoldMineData, BuildingAHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner), BuildingAHexes);
-	const auto BuildingB = PlaceBuilding(GoldMineData, BuildingBHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner), BuildingBHexes);
+	const auto BuildingA = PlaceBuilding(ResourceStorageData,
+	                                     BuildingAHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner),
+	                                     BuildingAHexes);
+	const auto BuildingB = PlaceBuilding(ResourceStorageData,
+	                                     BuildingBHexes[0]->GetNodeWorldPosition(EPositionInHex::NorthCorner),
+	                                     BuildingBHexes);
 
 	PlaceRoad(HexGridArea[TopLeft * 2 + Left * 3], 0);
 	PlaceRoad(HexGridArea[TopLeft * 2 + Left * 2], 0);
@@ -51,9 +54,17 @@ void USetup::PreSetup()
 {
 }
 
-ABuilding* USetup::PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter, TArray<AGridHex*>& Hexes)
+ABuilding* USetup::PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter,
+                                 const TArray<AGridHex*>& Hexes) const
 {
-	const auto Building = BuildingFactory->PlaceBuilding(BuildingData, Hexes, MeshCenter, City, TopRight);
+	const auto BuildingParams = FBuildingParams(
+		Hexes,
+		{},
+		MeshCenter,
+		TopRight,
+		City
+	);
+	const auto Building = BuildingFactory->PlaceBuilding(BuildingData, BuildingParams);
 	City->RegisterBuilding(Building);
 	return Building;
 }

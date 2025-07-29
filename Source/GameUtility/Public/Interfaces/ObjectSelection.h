@@ -19,7 +19,8 @@ UENUM(BlueprintType)
 enum class EUIFunctionType : uint8
 {
 	Destroy,
-	PlaceBuilding
+	PlaceBuilding,
+	DebugAction
 };
 
 DECLARE_DELEGATE(UIFunction)

@@ -24,7 +24,7 @@ enum class ENextTaskStep
 
 struct FTaskStatus
 { //TODO add string as task description
-	using FResultType = TVariant<class UTaskWrapper*, float, const class UResourcePackage*>;
+	using FResultType = TVariant<class UTaskBase*, float, const class UResourcePackage*>;
 	
 	FResultType Value;
 	ETaskResultType ResultType;
@@ -32,7 +32,7 @@ struct FTaskStatus
 	explicit FTaskStatus() : Value(FResultType()), ResultType(ETaskResultType::TaskDone)
 	{}
 
-	static FTaskStatus MakeFollowUp(UTaskWrapper* Task)
+	static FTaskStatus MakeFollowUp(UTaskBase* Task)
 	{
 		return MakeStatus(ETaskResultType::FollowupTask, Task);
 	}

@@ -1,44 +1,49 @@
 #include "CoreLogic/City/CityResources.h"
 #include "CoreLogic/City/City.h"
 
-FCityResources::FCityResources()
+UCityResources::UCityResources()
 {
 	TotalResources = NewObject<UResourcePackage>();
 }
 
-void FCityResources::AddResources(const TTuple<EResourceType, uint32>& ResourceTuple)
+void UCityResources::Init(uint8* InRoadLevel)
+{
+	RoadLevel = InRoadLevel;
+}
+
+void UCityResources::AddResources(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
 	TotalResources->Add(ResourceTuple);
 }
 
-void FCityResources::AddResources(const UResourcePackage* ResourcePackage)
+void UCityResources::AddResources(const UResourcePackage* ResourcePackage)
 {
 	TotalResources->Add(ResourcePackage);
 }
 
-void FCityResources::RemoveResources(const TTuple<EResourceType, uint32>& ResourceTuple)
+void UCityResources::RemoveResources(const TTuple<EResourceType, uint32>& ResourceTuple)
 {
 	TotalResources->Remove(ResourceTuple);
 }
 
-void FCityResources::RemoveResources(const UResourcePackage* ResourcePackage)
+void UCityResources::RemoveResources(const UResourcePackage* ResourcePackage)
 {
 	TotalResources->Remove(ResourcePackage);
 }
 
-void FCityResources::AddSource(UStationaryResourceStorage* Source)
+void UCityResources::AddSource(UStationaryResourceStorage* Source)
 {
 	Source->AddObserver(this);
 	Sources.Add(Source);
 }
 
-void FCityResources::RemoveSource(UStationaryResourceStorage* Source)
+void UCityResources::RemoveSource(UStationaryResourceStorage* Source)
 {
 	Source->RemoveObserver(this);
 	Sources.Remove(Source);
 }
 
-bool FCityResources::CanAfford(const UResourcePackage& Cost) const
+bool UCityResources::CanAfford(const UResourcePackage& Cost) const
 {
 	for (auto [ResourceType, Amount] : Cost)
 	{
@@ -52,24 +57,23 @@ bool FCityResources::CanAfford(const UResourcePackage& Cost) const
 	return true;
 }
 
-TArray<UResourceRetrievalTicket*> FCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile,
-                                                                          const uint16 RoadLevel, const TArray<const UResourcePackage*>& LockedResources)
+TArray<UResourceRetrievalTicket*> UCityResources::TryReserveResourceChunk(UResourcePackage* DesiredResources, const ATileGridInterface* TargetTile)
 {
 	uint8 CurWeight = 0;
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;
 	for (const auto Storage : Sources)
-	{
-		const auto [RetrievalTicket, SuppliedWeight] = Storage->TrySupply(DesiredResources, MaxWeightTable[RoadLevel], CurWeight, LockedResources);
+	{//TODO Locked Resources
+		const auto [RetrievalTicket, SuppliedWeight] = Storage->TrySupply(DesiredResources, MaxWeightTable[*RoadLevel], CurWeight, {});
 		RetrievalTickets.Add(RetrievalTicket);
 		if (DesiredResources->IsEmpty()) return RetrievalTickets;
 
 		CurWeight += SuppliedWeight;
 	}
-	if (CurWeight < MinWeightTable[RoadLevel]) return {}; //Not enough for a run to be worth
+	if (CurWeight < MinWeightTable[*RoadLevel]) return {}; //Not enough for a run to be worth
 	return RetrievalTickets;
 }
 
-TArray<UResourceRetrievalTicket*> FCityResources::RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
+TArray<UResourceRetrievalTicket*> UCityResources::RequestResources(ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount)
 {
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;
 	TMap<UStationaryResourceStorage*, uint16> DistanceMap;
@@ -93,7 +97,7 @@ TArray<UResourceRetrievalTicket*> FCityResources::RequestResources(ATileGridInte
 	return TArray<UResourceRetrievalTicket*>();
 }
 
-bool FCityResources::PayResources(UResourcePackage* Cost)
+bool UCityResources::PayResources(UResourcePackage* Cost)
 {
 	auto RemainingCost = Cost;
 	TArray<UResourceRetrievalTicket*> RetrievalTickets;

@@ -10,6 +10,11 @@
 
 class UTaskWrapper;
 
+struct FVillagerSpawnParams
+{
+	//TODO Name, visuals, etc.
+};
+
 UCLASS(Blueprintable)
 class GAMECORE_API AVillager final : public APawn
 {
@@ -18,10 +23,12 @@ class GAMECORE_API AVillager final : public APawn
 public:
 	AVillager();
 
+	void Init(const ATileGridInterface* InitialTile, const FVillagerSpawnParams& SpawnParams);
+
 	UFUNCTION(BlueprintCallable)
 	virtual UUIData* GetInfo();
 
-	FORCEINLINE ATileGridInterface* GetCurrentTile() const { return CurrentTile; }
+	FORCEINLINE const ATileGridInterface* GetCurrentTile() const { return CurrentTile; }
 
 	void AddResources(const UResourcePackage* Resources) const;
 
@@ -45,7 +52,7 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<ATileGridInterface>> CurrentPath; //Stack of PathTiles (final target is first entry)
 	UPROPERTY()
-	TObjectPtr<ATileGridInterface> CurrentTile;
+	const ATileGridInterface* CurrentTile;
 	FVector CurrentTargetPos; // 2 * CurrentPath.Pop() - CurLocation = next tileborder (if curloc is tileborder)
 	//Task Management
 	UPROPERTY()
@@ -65,7 +72,6 @@ private:
 
 	bool IsSleeping;
 
-	void MoveTowards(FVector Target, float DeltaTime);
 	void VerifyPath(ATileGridInterface* RemovedTile);
 	void SetTask(USimpleTask* Task);
 	void PerformTaskStep();

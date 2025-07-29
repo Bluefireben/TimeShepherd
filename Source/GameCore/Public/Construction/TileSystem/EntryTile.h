@@ -16,7 +16,7 @@ class GAMECORE_API AEntryTile : public ABuildingTile
 	GENERATED_BODY()
 
 public:
-	virtual void Init(const UTileData* TileData, ABuilding* InBuilding) override;
+	virtual void Init(const UTileData* TileData, const ERelativePosition InFacingDirection) override;
 
 	virtual bool CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, ERelativePosition RelativePosition) override;
 	virtual void AddNeighborPreview(ERelativePosition RelativePosition) override;

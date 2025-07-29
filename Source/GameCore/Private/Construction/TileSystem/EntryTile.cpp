@@ -6,11 +6,11 @@
 #include "Construction/TileSystem/RoadTile.h"
 #include "Construction/Util/ConstructionUtility.h"
 
-void AEntryTile::Init(const UTileData* TileData, ABuilding* InBuilding)
+void AEntryTile::Init(const UTileData* TileData, const ERelativePosition InFacingDirection)
 {
-	Super::Init(TileData, InBuilding);
+	Super::Init(TileData, InFacingDirection);
 	const auto ConnectionInformation = Cast<UConnectionInformation>(TileData->OptionalTileData[HasConnection]);
-	EntryPosition = ConnectionInformation->ConnectionPosition + GetFacingDirection(); //TODO nullptr excp
+	EntryPosition = ConnectionInformation->ConnectionPosition + FacingDirection; //TODO nullptr excp
 }
 
 bool AEntryTile::CanConnect(const TSubclassOf<ATileGridInterface> OtherTileClass, const ERelativePosition RelativePosition)

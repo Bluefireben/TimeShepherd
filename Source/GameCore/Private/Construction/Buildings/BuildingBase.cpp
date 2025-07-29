@@ -1,7 +1,32 @@
 #include "Construction/Buildings/BuildingBase.h"
 
 #include "Construction/TileSystem/BuildingTile.h"
+#include "Construction/TileSystem/EntryTile.h"
 #include "DataStructures/ZipContainer.h"
+
+FBuildingTiles::FBuildingTiles(const TArray<ABuildingTile*>& InBuildingTiles)
+{
+	BuildingTiles = InBuildingTiles;
+
+	for (const auto BuildingTile : BuildingTiles)
+	{
+		if (BuildingTile->GetTileType() == ETileType::Entry)
+		{
+			EntryTile = BuildingTile;
+			break;
+		}
+	}
+}
+
+ABuildingTile* FBuildingTiles::operator[](const uint8 Index) const
+{
+	return BuildingTiles[Index];
+}
+
+ABuildingTile*& FBuildingTiles::operator[](const uint8 Index)
+{
+	return BuildingTiles[Index];
+}
 
 ABuildingBase::ABuildingBase()
 {
@@ -13,7 +38,7 @@ ABuildingBase::ABuildingBase()
 	SelectionComponent->UIDataDelegate.BindLambda([this] {return GetInfoWithDebug();}); //Lambda for dynamic resolve
 }
 
-void ABuildingBase::InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
+void ABuildingBase::InitBase(const FBuildingTiles& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
 {
 	Tiles = InTiles;
 	Hexes = InHexes;

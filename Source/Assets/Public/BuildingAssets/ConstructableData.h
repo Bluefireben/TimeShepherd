@@ -1,7 +1,6 @@
 #pragma once
 #include "TileData.h"
 #include "Resources/ResourceAmount.h"
-#include "Enums/ConstructionEnums.h"
 #include "GridHex.h"
 #include "ConstructableData.generated.h"
 

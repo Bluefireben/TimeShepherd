@@ -37,7 +37,7 @@ class AClockTower : public ABuilding
 public:
 	AClockTower();
 
-	virtual void InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity) override;
+	virtual void InitBase(const FBuildingTiles& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity) override;
 	void SetClockCoreSlots(const int NewSlotAmount);
 	void SelectClockCore(AClockCore* ClockCore, const int Index, uint8 PercentUsage);
 

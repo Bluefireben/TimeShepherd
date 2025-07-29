@@ -17,12 +17,11 @@ FTaskStatus UResourceGatheringTaskWrapper::GetTask()
 {
 	if (!PendingResources->IsEmpty())
 	{
-		const auto BatchTickets = City->RequestResources(TargetStorage->GetTaskTile(), PendingResources);
+		const auto BatchTickets = City->GetCityResources()->TryReserveResourceChunk(PendingResources, TargetStorage->GetTaskTile());
 		if (BatchTickets.IsEmpty()) return FTaskStatus::MakeUnaffordable(PendingResources);
 		const auto RetrievalTask = NewObject<UResourceGatheringTask>();
 		RetrievalTask->Init(TargetStorage, BatchTickets);
-		//return FTaskStatus::MakeFollowUp(RetrievalTask);
-		return FTaskStatus::MakeWait(1); //TODO
+		return FTaskStatus::MakeFollowUp(RetrievalTask);
 	}
 	if (!ResourcesInTransit->IsEmpty())
 	{
@@ -48,7 +47,7 @@ void UResourceGatheringTask::Init(UStationaryResourceStorage* InTargetStorage,
 	{
 		RetrievalTicketLocations.Add(Ticket->GetTargetTile(), Ticket);
 	}
-	NextTaskStep = ENextTaskStep::PlanRoute; //TODO Common code?
+	NextTaskStep = ENextTaskStep::PlanRoute; //TODO Common code?, Super::Init() ?
 }
 
 USimpleTask* UResourceGatheringTask::GetNextStep()
@@ -66,8 +65,15 @@ USimpleTask* UResourceGatheringTask::GetNextStep()
 	case ENextTaskStep::FollowRoute:
 		{
 			const auto WalkingTask = NewObject<UWalkingTask>();
-			WalkingTask->Init(RemainingTargets[0]);
-			NextTaskStep = ENextTaskStep::PickUpResources; //TODO PickingUpResources?
+			if (!RemainingTargets.IsEmpty())
+			{
+				WalkingTask->Init(RemainingTargets[0]);
+				NextTaskStep = ENextTaskStep::PickUpResources;
+			} else
+			{
+				WalkingTask->Init(TargetStorage->GetTaskTile());
+				NextTaskStep = ENextTaskStep::DropOffResources;
+			}
 			return WalkingTask;
 		}
 	case ENextTaskStep::PickUpResources:

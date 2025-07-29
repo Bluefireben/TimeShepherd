@@ -16,6 +16,26 @@ class ABuilding;
 class ABuildingTile;
 class UCity;
 
+struct FBuildingBaseParams
+{
+	FBuildingBaseParams() = default;
+	FBuildingBaseParams(const TArray<AGridHex*>& InHexes, const ERelativePosition InFacingDirection, UCity* InCorrespondingCity)
+		: Hexes(InHexes), FacingDirection(InFacingDirection), CorrespondingCity(InCorrespondingCity) {}
+	
+	TArray<AGridHex*> Hexes;
+	ERelativePosition FacingDirection;
+	UCity* CorrespondingCity;
+};
+
+struct FBuildingParams : FBuildingBaseParams
+{ ///TODO Order of initialization?, constructor?
+	FBuildingParams(const TArray<AGridHex*>& InHexes, const FBuildingTiles& InBuildingTiles, const FVector& InCenter, const ERelativePosition InFacingDirection, UCity* InCorrespondingCity)
+		: FBuildingBaseParams(InHexes, InFacingDirection, InCorrespondingCity), Center(InCenter), BuildingTiles(InBuildingTiles) {}
+	
+	FVector Center;
+	FBuildingTiles BuildingTiles;
+};
+
 UCLASS()
 class GAMECORE_API UBuildingFactory : public UWorldSubsystem
 {
@@ -27,10 +47,9 @@ public:
 	ARoadStub* CreateRoadStub(const uint8 Level, const FVector& Position) const;
 
 	ARoadTile* PlaceRoad(uint8 RoadLevel, AGridHex* Hex, const FVector& Center, UCity* CorrespondingCity);
-	AConstructionSite* PlaceConstructionSite(const ABuildingStub* StubToStore, TArray<AGridHex*> Hexes, ERelativePosition FacingDirection, UCity* CorrespondingCity);
-	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, TArray<AGridHex*>& Hexes, const FVector& Center, UCity* CorrespondingCity, ERelativePosition
-	                                 FacingDirection);
-	TTuple<AClockTower*, UCity*> PlaceClockTower(TArray<AGridHex*>& Hexes, const FVector& Center);
+	AConstructionSite* PlaceConstructionSite(const ABuildingStub* StubToStore, const FBuildingBaseParams& BuildingParams);
+	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, const FBuildingParams& BuildingParams);
+	TTuple<AClockTower*, UCity*> PlaceClockTower(const TArray<AGridHex*>& Hexes, const FVector& Center);
 
 	UResourcePackage* GetRoadCost(const uint8 Level) const;
 	UResourcePackage* GetBuildingCost(const EBuildingType BuildingType) const;
@@ -43,6 +62,5 @@ private:
 	FVector CurrentCenter = FVector();
 	ERelativePosition CurrentFacingDirection = TopRight;
 
-	TArray<ABuildingTile*> GenerateConstructionSiteTiles(const TArray<UTileData*>& TileArray) const;
-	TArray<ABuildingTile*> GenerateBuildingTileArray(const TArray<UTileData*>& TileArray, ABuilding* Building) const;
+	FBuildingTiles GenerateBuildingTiles(const TArray<UTileData*>& TileArray) const;
 };

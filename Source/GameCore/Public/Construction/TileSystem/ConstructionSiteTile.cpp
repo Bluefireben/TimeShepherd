@@ -3,9 +3,9 @@
 #include "EntryTile.h"
 #include "RoadTile.h"
 
-void AConstructionSiteTile::Init(const UTileData* TileData, ABuilding* InBuilding)
+void AConstructionSiteTile::Init(const UTileData* TileData, const ERelativePosition InFacingDirection)
 {
-	ABuildingTile::Init(TileData, InBuilding);
+	ABuildingTile::Init(TileData, InFacingDirection);
 	BuildingTileType = TileData->TileType;
 }
 

@@ -1,10 +1,10 @@
 ﻿#pragma once
-#include "SimpleTasks.h"
+#include "TaskBase.h"
 #include "Construction/Buildings/ConstructionSite.h"
 #include "TaskBuildingTask.generated.h"
 
 UCLASS()
-class UTaskBuildingTask : public USimpleTask
+class UTaskBuildingTask : public UTaskBase //TODO Implement
 {
 	GENERATED_BODY()
 public:

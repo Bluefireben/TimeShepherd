@@ -9,6 +9,13 @@ AVillager::AVillager()
 	MovementComponent = CreateDefaultSubobject<UFloatingPawnMovement>("FloatingPawnMovement");
 	AIControllerClass = AVillagerController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+	AActor::SetActorTickEnabled(false);
+}
+
+void AVillager::Init(const ATileGridInterface* InitialTile, const FVillagerSpawnParams& SpawnParams)
+{
+	CurrentTile = InitialTile; //TODO TObjectPtr? Why not possible to init
+	SetActorTickEnabled(true);
 }
 
 UUIData* AVillager::GetInfo()

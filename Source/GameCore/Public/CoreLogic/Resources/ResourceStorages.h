@@ -76,7 +76,9 @@ class GAMECORE_API UStationaryResourceStorage final : public UResourceStorage, p
 	GENERATED_BODY()
 public:
 	UStationaryResourceStorage();
-	void Init(const TArray<EResourceType>& InAllowedResourceTypes, const float MaxWeight, const ATileGridInterface* InStoragePosition);
+	//TODO Check if required. Need for resourcefilter?
+	void Init(const TArray<EResourceType>& InAllowedResourceTypes, const float InMaxWeight, const ATileGridInterface* InStoragePosition);
+	void Init(const float InMaxWeight, const ATileGridInterface* InStoragePosition);
 	UPROPERTY()
 	const ATileGridInterface* StoragePosition;
 

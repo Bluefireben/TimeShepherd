@@ -19,6 +19,7 @@ enum class EBuildingType : uint8
 {
 	Uninitialized,
 	ClockTower,
+	ResourceStorage,
 	//Producers
 	GoldMine,
 

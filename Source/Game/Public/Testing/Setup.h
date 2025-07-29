@@ -25,7 +25,7 @@ private:
 
 	void PreSetup();
 
-	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter, TArray<AGridHex*>& Hexes);
+	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter, const TArray<AGridHex*>& Hexes) const;
 
 	ARoadTile* PlaceRoad(AGridHex* TargetHex, uint8 RoadLevel) const;
 

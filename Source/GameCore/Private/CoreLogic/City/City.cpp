@@ -8,14 +8,17 @@
 UCity::UCity()
 {
 	CityCouncil = FCouncil();
+	CityResources = CreateDefaultSubobject<UCityResources>("CityResources");
 }
 
 void UCity::Init(AClockTower* ClockTower)
 {
 	CityClockTower = ClockTower;
+	
+	CityResources->Init(&RoadLevel);
 }
 
-void UCity::RegisterConstructionSite(const AConstructionSite* ConstructionSite)
+void UCity::RegisterConstructionSite(const AConstructionSite* ConstructionSite) const
 {
 	CityClockTower->RegisterTimeComponent(ConstructionSite->GetAffectedByTimeComponent(), ConstructionSite->GetHexes());
 }
@@ -37,7 +40,7 @@ void UCity::DestroyBuilding(const ABuildingBase* Building)
 	const_cast<ABuildingBase*>(Building)->Destroy(); //TODO Implement
 }
 
-UTaskWrapper* UCity::GetTask(const ATileGridInterface* VillagerPosition)
+UTaskBase* UCity::GetTask(const ATileGridInterface* VillagerPosition)
 {
 	UTaskWrapper* SelectedTask = CalculateHighestPriorityTask(VillagerPosition);
 
@@ -53,15 +56,19 @@ UTaskWrapper* UCity::GetTask(const ATileGridInterface* VillagerPosition)
 		break;
 	case ETaskResultType::FollowupTask:
 		
-		return TaskStatus.Value.Get<UTaskWrapper*>();
+		return TaskStatus.Value.Get<UTaskBase*>();
 	}
 
 	LockedResources.Empty();
-	return SelectedTask;
+	return nullptr;
+}
+
+void UCity::SetTaskState(const UTaskWrapper* TaskWrapper, const ENextTaskStep TaskStatus)
+{
 }
 
 TArray<ATileGridInterface*> UCity::CalculatePath(const ATileGridInterface* PositionA,
-	const ATileGridInterface* PositionB) const
+                                                 const ATileGridInterface* PositionB) const
 {
 	return {};
 }
@@ -70,6 +77,12 @@ void UCity::OnRemoveRoad(const ARoadTile* RoadTile)
 {
 	//TODO Increase performance as required
 
+}
+
+void UCity::SpawnVillager(const ATileGridInterface* TargetTile)
+{
+	auto Villager = GetWorld()->SpawnActor<AVillager>(AVillager::StaticClass(), TargetTile->GetActorLocation(), FRotator::ZeroRotator);
+	Villager->Init(TargetTile, FVillagerSpawnParams()); //TODO Default spawn params
 }
 
 void UCity::UpdateFaith(const AVillager* Villager, const uint32 NewAmount)
@@ -84,12 +97,6 @@ void UCity::IncreaseFrustration(const uint16 Amount)
 	{
 		Villager->IncreaseFrustration(Amount);
 	}
-}
-
-TArray<UResourceRetrievalTicket*> UCity::RequestResources(const ATileGridInterface* SourcePosition,
-                                                          UResourcePackage* RequiredAmount, const bool RespectResourceLock)
-{
-	return CityResources.TryReserveResourceChunk(RequiredAmount, SourcePosition, RoadLevel, RespectResourceLock ? LockedResources : TArray<const UResourcePackage*>());
 }
 
 void UCity::AddTask(UTaskWrapper* Task)

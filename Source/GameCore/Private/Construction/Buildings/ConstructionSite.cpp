@@ -11,6 +11,7 @@
 
 AConstructionSite::AConstructionSite()
 {
+	ResourceStorageComponent = CreateDefaultSubobject<UResourceStorageComponent>("ResourceStorageComponent");
 }
 
 void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosition InFacingDirection)
@@ -19,10 +20,11 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	BuildingData = InBuildingData;
 	FacingDirection = InFacingDirection;
 	ConstructionTicksRemaining = BuildingData->WorkTicksRequired;
-
-	UResourcePackage* Cost; //TODO
-	ConstructionTask = UTaskWrapper::MakeTask<UConstructionTaskWrapper>(this, this, Cost, 4, City);
+	//TODO Number of workers on constr site, config file with constants?
+	ConstructionTask = UTaskWrapper::MakeTask<UConstructionTaskWrapper>(this, this, BuildingData->Cost, 4, City);
 	City->AddTask(ConstructionTask);
+
+	ResourceStorageComponent->Init(Tiles.EntryTile, {{EResourceStorageType::Input, 10}}, City); //TODO InputWeight
 }
 
 UUIData* AConstructionSite::GetInfo() const
@@ -50,7 +52,12 @@ void AConstructionSite::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 ATileGridInterface* AConstructionSite::GetTaskTile() const
 {
-	return BuildingTiles[0]; //TODO Entry
+	return Tiles.EntryTile; //TODO Entry
+}
+
+UStationaryResourceStorage* AConstructionSite::GetResourceStorage() const
+{
+	return ResourceStorageComponent->Storages[EResourceStorageType::Input];
 }
 
 void AConstructionSite::PlaceBuilding()
@@ -59,8 +66,14 @@ void AConstructionSite::PlaceBuilding()
 	{
 		Hex->RemoveTile(); //Cleanup own tiles
 	}
-	GetWorld()->GetSubsystem<UBuildingFactory>()->PlaceBuilding(BuildingData, Hexes,Hexes[0]->GetNodeWorldPosition
-		(BuildingData->CenterPositionType), City, FacingDirection);
+	const auto BuildingParams = FBuildingParams(
+		Hexes,
+		Tiles,
+		GetActorLocation(),
+		FacingDirection,
+		City
+	);
+	GetWorld()->GetSubsystem<UBuildingFactory>()->PlaceBuilding(BuildingData, BuildingParams);
 
 	Destroy();
 }

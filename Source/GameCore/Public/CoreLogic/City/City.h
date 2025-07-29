@@ -28,7 +28,7 @@ public:
 	UCity();
 	void Init(AClockTower* ClockTower);
 
-	void RegisterConstructionSite(const AConstructionSite* ConstructionSite);
+	void RegisterConstructionSite(const AConstructionSite* ConstructionSite) const;
 	void RegisterBuilding(ABuildingBase* Building);
 	void RegisterRoad(const ARoadTile* Road);
 	void DestroyBuilding(const ABuildingBase* Building);
@@ -43,28 +43,25 @@ public:
 
 	FORCEINLINE uint16 GetAmountOfInhabitants() const { return Inhabitants.Num(); }
 	FORCEINLINE uint8 GetRoadLevel() const { return RoadLevel; }
-	FORCEINLINE void AddResourceStorage(UStationaryResourceStorage* NewStorage) { CityResources.AddSource(NewStorage); }
-	FORCEINLINE void RemoveResourceStorage(UStationaryResourceStorage* OldStorage) { CityResources.AddSource(OldStorage); }
 
 	void UpdateFaith(const AVillager* Villager, uint32 NewAmount);
 	void IncreaseFrustration(const uint16 Amount);
-
-	//Resource Management
-	bool CanAfford(const UResourcePackage& Cost) const { return CityResources.CanAfford(Cost); }
-	TArray<UResourceRetrievalTicket*> RequestResources(const ATileGridInterface* SourcePosition, UResourcePackage* RequiredAmount, const bool RespectResourceLock = true);
-
-	bool PayResources(UResourcePackage* Cost) { return CityResources.PayResources(Cost); }
 
 	/**
 	 * @brief Calculates the task with the highest priority
 	 * @return A Tuple consisting of the task and the path leading to it from the given tile
 	 */
-	UTaskWrapper* GetTask(const ATileGridInterface* VillagerPosition);
+	UTaskBase* GetTask(const ATileGridInterface* VillagerPosition);
 	void SetTaskState(const UTaskWrapper* TaskWrapper, const ENextTaskStep TaskStatus);
 
 	TArray<ATileGridInterface*> CalculatePath(const ATileGridInterface* PositionA, const ATileGridInterface* PositionB) const;
 
 	void OnRemoveRoad(const ARoadTile* RoadTile);
+
+	//Debugging
+	void SpawnVillager(const ATileGridInterface* TargetTile);
+
+	UCityResources* GetCityResources() const { return CityResources; }
 
 private:
 	FCouncil CityCouncil;
@@ -81,7 +78,8 @@ private:
 
 	UPROPERTY()
 	TArray<AVillager*> Inhabitants;
-	FCityResources CityResources;
+	UPROPERTY()
+	UCityResources* CityResources;
 	FCityResourceManager CityResourceManager;
 
 	UPROPERTY()

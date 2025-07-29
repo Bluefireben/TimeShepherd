@@ -6,7 +6,7 @@
 enum class ESimpleTaskType
 {
 	ResourcePickup,
-	ResourceDropoff,
+	ResourceDropOff,
 	Walk,
 	
 };

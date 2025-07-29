@@ -24,7 +24,7 @@ AClockTower::AClockTower()
 {
 }
 
-void AClockTower::InitBase(const TArray<ABuildingTile*>& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
+void AClockTower::InitBase(const FBuildingTiles& InTiles, const TArray<AGridHex*>& InHexes, UCity* InCity)
 {
 	Super::InitBase(InTiles, InHexes, InCity);
 	InitHexDistances(8);

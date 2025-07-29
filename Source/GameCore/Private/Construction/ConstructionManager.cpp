@@ -84,7 +84,7 @@ void UConstructionManager::PlaceConstructable()
 	if (!CurrentConstructableStub || !CurrentLocationValidPlacement)
 		LOG_RETURN(LogCycleConstruction, Display, "Invalid Placement")
 
-	if (!City->PayResources(CurrentConstructableStub->GetCost()))
+	if (!City->GetCityResources()->PayResources(CurrentConstructableStub->GetCost()))
 	{
 		LOG(LogCycleConstruction, Display, "Paying Resources Failed")
 		//TODO return
@@ -98,8 +98,13 @@ void UConstructionManager::PlaceConstructable()
 	}
 	else //Building
 	{
-		const auto ConstructionSite = BuildingFactory->PlaceConstructionSite(Cast<ABuildingStub>(CurrentConstructableStub),
-				CurrentHexes, TopRight, City); //TODO Facing Direction
+		const auto ConstructionSiteParams = FBuildingBaseParams {
+			CurrentHexes,
+			Cast<ABuildingStub>(CurrentConstructableStub)->FacingDirection, //TODO Cast immediately as part of if
+			City
+		};
+		const auto ConstructionSite = BuildingFactory->PlaceConstructionSite(
+			Cast<ABuildingStub>(CurrentConstructableStub), ConstructionSiteParams); 
 		City->RegisterBuilding(ConstructionSite);
 	}
 	CheckValidPlacement(); //Placement position just became invalid, mark as such

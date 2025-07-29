@@ -114,6 +114,13 @@ void UStationaryResourceStorage::Init(const TArray<EResourceType>& InAllowedReso
 	StoragePosition = InStoragePosition;
 	MaxWeight = InMaxWeight;
 }
+
+void UStationaryResourceStorage::Init(const float InMaxWeight, const ATileGridInterface* InStoragePosition)
+{
+	StoragePosition = InStoragePosition;
+	MaxWeight = InMaxWeight;
+}
+
 /* TODO Deprecated
 UResourceRetrievalTicket* UStationaryResourceStorage::ReserveResources(UResourcePackage* Resources)
 {

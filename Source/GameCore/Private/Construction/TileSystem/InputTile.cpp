@@ -7,7 +7,7 @@ AInputTile::AInputTile()
 	InputPosition = TopRight;
 }
 
-void AInputTile::Init(const UTileData* TileData, ABuilding* InBuilding)
+void AInputTile::Init(const UTileData* TileData, const ERelativePosition InFacingDirection)
 {
 }
 

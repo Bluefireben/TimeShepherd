@@ -7,6 +7,8 @@ AWorkBuilding::AWorkBuilding()
 {
 	CurrentEfficiency = 1;
 	Priority = 1;
+
+	ResourceStorageComponent = CreateDefaultSubobject<UResourceStorageComponent>("ResourceStorageComponent");
 }
 
 bool AWorkBuilding::Enter(AVillager* Villager)
@@ -48,17 +50,9 @@ void AWorkBuilding::ReserveProduction(const TMap<AWorkBuilding*, TTuple<EResourc
 	ResourceDistributionHandler.CalibrateDistribution(ReservedProduction);
 }
 
-void AWorkBuilding::RegisterInputTile(AInputTile* InInputTile, const float MaximumWeight)
+void AWorkBuilding::RegisterInputTile(const AInputTile* InInputTile, const float MaximumWeight)
 {
-	InputTile = InInputTile;
-	InputStorage = NewObject<UStationaryResourceStorage>();
-	InputStorage->Init({}, MaximumWeight, InputTile);
-	InputTile->SetupStorageLink(InputStorage);
-}
-
-void AWorkBuilding::RegisterOutputTile(AOutputTile* InInputTile, const float MaximumWeight)
-{
-	//TODO
+	ResourceStorageComponent->Init(InInputTile, {{EResourceStorageType::Input, MaximumWeight}}, City);
 }
 
 void AWorkBuilding::SelectRecipe(const URecipeData* NewRecipe)
