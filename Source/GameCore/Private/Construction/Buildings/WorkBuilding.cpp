@@ -74,7 +74,3 @@ void AWorkBuilding::DeselectRecipe(const URecipeData* RemovedRecipe)
 	//TODO Return stored resources to warehouse via city if not required for any recipe
 	OnThroughputChange.Execute(ResourceThroughput);
 }
-
-UWorkBuildingInfo::UWorkBuildingInfo()
-{
-}

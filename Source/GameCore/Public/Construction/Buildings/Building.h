@@ -45,7 +45,7 @@ public:
 	void SetActive(const bool InActive);
 
 	//UI Info
-	virtual UUIData* GetInfo() const override;
+	virtual UUIData* GetInterface() override;
 
 protected:
 	bool Active;
@@ -60,17 +60,4 @@ protected:
 
 	//IAffectedByTime overrides
 	virtual void Tick(float DeltaSeconds) override;
-};
-
-
-
-UCLASS(BlueprintType)
-class GAMECORE_API UBuildingInfo : public UGeneralObjectInfo
-{
-	GENERATED_BODY()
-public:
-	UBuildingInfo();
-
-	FIntVector2 Size;
-	//TODO Implement
 };

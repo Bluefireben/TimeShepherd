@@ -35,7 +35,6 @@ struct GAMECORE_API FBuildingTiles
 	FORCEINLINE bool IsEmpty() const {return BuildingTiles.IsEmpty();}
 };
 
-
 UCLASS(Abstract)
 class GAMECORE_API ABuildingBase :  public AActor, public IPathfindingNode
 {
@@ -48,8 +47,9 @@ public:
 	TArray<AGridHex*> GetHexes() const { return Hexes; }
 	UTimeComponent* GetAffectedByTimeComponent() const {return TimeComponent;}
 
-	virtual UUIData* GetInfo() const PURE_VIRTUAL(ABuildingBase::GetInfo(), return nullptr;)
-	virtual UUIData* GetInfoWithDebug() const;
+	virtual UUIData* GetInterface() PURE_VIRTUAL(ABuildingBase::GetInterface(), return nullptr;)
+	
+	virtual UUIData* GetInfoWithDebug();
 
 protected:
 	UPROPERTY()
@@ -61,7 +61,7 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UCity> City;
 
-	ERelativePosition FacingDirection; //TODO Init here?
+	ERelativePosition FacingDirection; //TODO Not required?
 
 	UPROPERTY()
 	TObjectPtr<USelectionComponent> SelectionComponent;

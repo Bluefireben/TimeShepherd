@@ -58,25 +58,3 @@ private:
 
 	void RecalculateEfficiency();
 };
-
-
-
-UCLASS(BlueprintType)
-class GAMECORE_API UWorkBuildingInfo : public UBuildingInfo
-{
-	GENERATED_BODY()
-
-public:
-	UWorkBuildingInfo();
-
-	UPROPERTY(BlueprintReadOnly)
-	int RecipeSlots;
-
-	UPROPERTY(BlueprintReadOnly)
-	TArray<URecipeData*> ActiveRecipes; //0 = top, n = bottom
-
-	UPROPERTY(BlueprintReadOnly)
-	TArray<URecipeData*> AvailableRecipes;
-
-	TArray<AVillager*>* Workers; //Ptr to array so changes to origin are shown in UI
-};

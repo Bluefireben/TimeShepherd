@@ -24,7 +24,7 @@ void ABuilding::Init(UStaticMesh* StaticMesh)
 	Active = true;
 }
 
-UUIData* ABuilding::GetInfo() const
+UUIData* ABuilding::GetInterface()
 {
 	const auto BuildingInfo = NewObject<UWorkBuildingUIInterface>(); //TODO
 	BuildingInfo->UIWindowType = EUIWindowType::Basic;
@@ -91,9 +91,4 @@ void ABuilding::SetActive(const bool InActive)
 void ABuilding::Tick(const float DeltaSeconds)
 {
 	AActor::Tick(DeltaSeconds);
-}
-
-UBuildingInfo::UBuildingInfo()
-{
-	UIWindowType = EUIWindowType::Basic;
 }

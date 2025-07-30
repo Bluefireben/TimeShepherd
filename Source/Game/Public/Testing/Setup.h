@@ -25,11 +25,10 @@ private:
 
 	void PreSetup();
 
-	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, const FVector& MeshCenter, const TArray<AGridHex*>& Hexes) const;
+	ABuilding* PlaceBuilding(const UBuildingData* BuildingData, AGridHex* CenterHex) const;
 
 	ARoadTile* PlaceRoad(AGridHex* TargetHex, uint8 RoadLevel) const;
 
-	FVector CalculateCenter(const TArray<AGridHex*>& Hexes);
 	void SetCamera(const FVector& Position, const FRotator& Rotation);
 
 	TArray<AGridHex*> GetClockTowerHexes(const FHexGridArea& Hexes);

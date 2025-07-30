@@ -27,9 +27,9 @@ void AConstructionSite::Init(UBuildingData* InBuildingData, const ERelativePosit
 	ResourceStorageComponent->Init(Tiles.EntryTile, {{EResourceStorageType::Input, 10}}, City); //TODO InputWeight
 }
 
-UUIData* AConstructionSite::GetInfo() const
+UUIData* AConstructionSite::GetInterface()
 {
-	const auto ConstructionSiteUIInterface = NewObject<UConstructionSiteUIInterface>();
+	const auto ConstructionSiteUIInterface = NewObject<UConstructionSiteUIInterface>(); //TODO Common code, template it?
 	ConstructionSiteUIInterface->Init(this);
 	return ConstructionSiteUIInterface;
 }

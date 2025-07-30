@@ -45,7 +45,7 @@ void ABuildingBase::InitBase(const FBuildingTiles& InTiles, const TArray<AGridHe
 	City = InCity;
 }
 
-UUIData* ABuildingBase::GetInfoWithDebug() const
+UUIData* ABuildingBase::GetInfoWithDebug()
 {
 	UE_LOG(LogTemp, Warning, TEXT("GetInfoWithDebug"))
 	for (const auto [Tile, Hex] : TZipContainer(Tiles, Hexes))
@@ -59,5 +59,5 @@ UUIData* ABuildingBase::GetInfoWithDebug() const
 		}
 	}
 
-	return GetInfo();
+	return GetInterface();
 }

@@ -20,7 +20,8 @@ public:
 	AConstructionSite();
 	void Init(UBuildingData* InBuildingData, ERelativePosition InFacingDirection);
 
-	virtual UUIData* GetInfo() const override;
+	virtual UUIData* GetInterface() override;
+	
 	void Destroy(); //Manual Destruction
 	virtual void Destroyed() override; //Soundeffect and immediate reaction
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; //Cleanup

@@ -15,15 +15,17 @@ enum class EUIWindowType : uint8
 	Villager
 };
 
-UENUM(BlueprintType)
-enum class EUIFunctionType : uint8
+UCLASS()
+class UUIActionNames : public UBlueprintFunctionLibrary
 {
-	Destroy,
-	PlaceBuilding,
-	DebugAction
+	GENERATED_BODY()
+public:
+	UFUNCTION(BlueprintCallable, Category="UI Actions")
+	static FName Destroy() {return "Destroy";}
+	
+	UFUNCTION(BlueprintCallable, Category="UI Actions")
+	static FName FillResources() {return "FillResources";}
 };
-
-DECLARE_DELEGATE(UIFunction)
 
 UCLASS(BlueprintType, Abstract)
 class GAMEUTILITY_API UUIData : public UObject
@@ -33,24 +35,6 @@ class GAMEUTILITY_API UUIData : public UObject
 public:
 	UPROPERTY(BlueprintReadOnly)
 	EUIWindowType UIWindowType = EUIWindowType::Uninitialized;
-
-	TMap<EUIFunctionType, UIFunction> UIFunctions;
-
-	template<typename UserClass>
-	void BindFunctions(UserClass* ObjectContext, TMap<EUIFunctionType, void(UserClass::*)()> Functions)
-	{
-		for (auto [FunctionType, Function] : Functions)
-		{
-			UIFunctions.Add(FunctionType);
-			UIFunctions[FunctionType].BindLambda([=]{ObjectContext->Function();});
-		}
-	}
-
-	UFUNCTION(BlueprintCallable)
-	void CallFunction(const EUIFunctionType UIFunctionType)
-	{
-		UIFunctions[UIFunctionType].Execute();
-	}
 };
 
 //TODO Organize the abstraction layers
